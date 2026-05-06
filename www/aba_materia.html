@@ -364,6 +364,16 @@
     <button class="back-link" onclick="location.href='dashboard.html'">← Voltar</button>
     <div class="topbar-divider"></div>
     <div class="topbar-materia" id="topbarNome">📘 Matéria</div>
+    <!-- <CT_DEV_TOOLS_ABA_MATERIA_TOOLBAR> -->
+    <div class="ia-toolbar-actions">
+      <button class="topbar-cadernos-btn" data-dev-tool onclick="copiarPromptLinksIA()">Prompt IA</button>
+      <button class="topbar-cadernos-btn" data-dev-tool onclick="exportarEstruturaLinksIA()">Exportar IA</button>
+      <button class="topbar-cadernos-btn" data-dev-tool onclick="importarLinksIA()">Importar Links</button>
+      <button class="topbar-cadernos-btn" onclick="zerarLinksMateriaDev()" style="border-color:rgba(245,90,90,0.45);color:#ffb3b3">Zerar Links</button>
+    </div>
+    <input type="file" id="fileImportLinksIa" accept=".json,application/json" style="display:none" onchange="importarArquivoLinksIA(this)">
+    <!-- </CT_DEV_TOOLS_ABA_MATERIA_TOOLBAR> -->
+
 
 
 
@@ -604,6 +614,123 @@ document.addEventListener('DOMContentLoaded', () => {
   updateProgresso();
   ensureAjusteHistoryHost();
 });
+
+// <CT_DEV_TOOLS_ABA_MATERIA_FUNCTIONS>
+async function exportarEstruturaLinksIA() {
+  const res = await CT.exportarMateriaLinksIA(mId);
+  if (res && res.ok) {
+    CT.toast(`Estrutura IA exportada: ${res.quantidade || 1} arquivo.`, '📤');
+    return;
+  }
+  if (res && res.motivo && res.motivo !== 'cancelado') {
+    alert('Nao foi possivel exportar a estrutura para IA: ' + res.motivo);
+  }
+}
+
+async function copiarPromptLinksIA() {
+  const prompt = CT.gerarPromptLinksMateriaIA(mId);
+  try {
+    await navigator.clipboard.writeText(prompt);
+    CT.toast('Prompt IA copiado.', '🤖');
+  } catch (e) {
+    const area = document.createElement('textarea');
+    area.value = prompt;
+    area.setAttribute('readonly', 'readonly');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand('copy');
+    document.body.removeChild(area);
+    CT.toast('Prompt IA copiado.', '🤖');
+  }
+}
+
+function resumoImportacaoLinksIA(res) {
+  return [
+    'Importacao de links concluida.',
+    `Adicionados: ${res.adicionados || 0}`,
+    `Repetidos no mesmo destino: ${res.repetidosIgnorados || 0}`,
+    `Ignorados por regra (topico com subtopicos): ${res.ignoradosPorRegra || 0}`,
+    `Destinos nao encontrados: ${res.destinosNaoEncontrados || 0}`,
+    `Links invalidos: ${res.linksInvalidos || 0}`
+  ].join('\n');
+}
+
+function aplicarImportacaoLinksIA(conteudo) {
+  const res = CT.importarLinksMateriaIA(conteudo, mId);
+  if (!res || !res.ok) {
+    alert('Nao foi possivel importar os links: ' + ((res && res.erro) || 'erro desconhecido'));
+    return;
+  }
+  materia = CT.getMateria(mId);
+  renderCadernos();
+  renderTopicos();
+  updateProgresso();
+  alert(resumoImportacaoLinksIA(res));
+}
+
+async function importarLinksIA() {
+  if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.selecionar_arquivo_json === 'function') {
+    const res = await window.pywebview.api.selecionar_arquivo_json();
+    if (res && res.ok) {
+      aplicarImportacaoLinksIA(res.conteudo);
+      return;
+    }
+    if (res && res.motivo !== 'cancelado') {
+      alert('Nao foi possivel abrir o arquivo JSON: ' + res.motivo);
+    }
+    return;
+  }
+  document.getElementById('fileImportLinksIa').click();
+}
+
+function importarArquivoLinksIA(input) {
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = event => {
+    aplicarImportacaoLinksIA(event.target.result);
+    input.value = '';
+  };
+  reader.onerror = () => {
+    input.value = '';
+    alert('Nao foi possivel ler o arquivo selecionado.');
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+// ── PROGRESSO ─────────────────────────────
+function resumoLimpezaLinksMateria(res) {
+  return [
+    'Limpeza de links concluida.',
+    `Links removidos: ${res.linksRemovidos || 0}`,
+    `Materia afetada: ${res.materiaAtualizada ? 'sim' : 'nao'}`,
+    `Topicos afetados: ${res.topicosAtualizados || 0}`,
+    `Subtopicos afetados: ${res.subtopicosAtualizados || 0}`
+  ].join('\n');
+}
+
+function zerarLinksMateriaDev() {
+  const ok = confirm(
+    'Tem certeza que deseja apagar TODOS os links desta materia?\n\n' +
+    'Isso vai limpar os materiais da materia, dos topicos e dos subtopicos desta materia.'
+  );
+  if (!ok) return;
+
+  const res = CT.limparLinksMateriaCompleta(mId);
+  if (!res || !res.ok) {
+    alert('Nao foi possivel zerar os links: ' + ((res && res.erro) || 'erro desconhecido'));
+    return;
+  }
+
+  materia = CT.getMateria(mId);
+  renderCadernos();
+  renderTopicos();
+  updateProgresso();
+  alert(resumoLimpezaLinksMateria(res));
+}
+// </CT_DEV_TOOLS_ABA_MATERIA_FUNCTIONS>
 
 function updateProgresso() {
   const topicos   = CT.getTopicos(mId);

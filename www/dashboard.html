@@ -1417,6 +1417,22 @@
           <div style="display:flex;justify-content:flex-end">
             <button class="btn-modal primary" onclick="salvarInfoConcursoDashboard()">Salvar informações</button>
           </div>
+          <!-- <CT_DEV_TOOLS_DASHBOARD_HTML> -->
+          <div class="report-card" data-dev-tool style="margin-top:8px">
+            <label style="display:flex;align-items:center;gap:10px;color:var(--text2);font-size:13px;font-weight:700;cursor:pointer">
+              <input id="chkMostrarFerramentasDashboard" type="checkbox" onchange="setFerramentasDashboardVisiveis(this.checked)">
+              Mostrar ferramentas avancadas
+            </label>
+          </div>
+          <div id="dashboardAdvancedTools" data-dev-tool style="display:none;flex-direction:column;gap:14px">
+            <div id="exportTemplateInlineCard" class="report-card" style="margin-top:15px;display:block">
+              <label style="display:flex;align-items:center;gap:10px;color:var(--text2);font-size:13px;font-weight:600;cursor:pointer">
+                <input id="chkExportIncludeLinksInline" type="checkbox" checked>
+                Incluir links dos materiais
+              </label>
+            </div>
+          </div>
+          <!-- </CT_DEV_TOOLS_DASHBOARD_HTML> -->
           <div id="fusionToolCard" class="report-card">
             <div class="report-card-label">J&aacute; realizou a prova desse concurso?</div>
             <div style="font-size:12px;color:var(--text3);line-height:1.45;margin-bottom:10px">Se sim, fusione as estat&iacute;sticas deste pr&eacute;-edital com o card de Concurso J&aacute; Realizado correspondente.</div>
@@ -1436,7 +1452,9 @@
           </div>
         </div>
         <div class="report-footer" style="justify-content:space-between">
-          <div style="display:flex;gap:12px">
+          
+          <button id="btnExportTemplate" class="btn-modal secondary" data-dev-tool onclick="exportarTemplateDoModal()" style="display:none">Exportar Template</button>
+<div style="display:flex;gap:12px">
             <button class="btn-modal secondary" onclick="fecharModalMerge()">Fechar</button>
             <button class="btn-modal primary" id="btnConfirmMerge" disabled onclick="executarMerge()">Confirmar e
               Fusionar</button>
@@ -4121,6 +4139,10 @@
       const label = document.getElementById('modalLabel');
       const fusionBox = document.getElementById('fusionToolCard');
       const btnFusion = document.getElementById('btnConfirmMerge');
+      // <CT_DEV_TOOLS_DASHBOARD_CONSTS>
+      const exportCard = document.getElementById('exportTemplateInlineCard');
+      const btnExport = document.getElementById('btnExportTemplate');
+      // </CT_DEV_TOOLS_DASHBOARD_CONSTS>
       document.getElementById('infoBanca').value = c.banca || '';
       document.getElementById('infoVagas').value = c.vagas ?? '';
       document.getElementById('infoDataProva').value = c.dataProva || '';
@@ -4129,6 +4151,12 @@
       document.getElementById('infoSalario').value = c.salario || '';
       document.getElementById('infoLinkEdital').value = c.linkEdital || '';
       document.getElementById('infoObs').value = c.obs || '';
+      // <CT_DEV_TOOLS_DASHBOARD_STATE>
+      const devToolsOn = !!(window.CT && CT.isDevToolsEnabled && CT.isDevToolsEnabled());
+      const toolsVisible = devToolsOn && localStorage.getItem('ct_dashboard_actions_visible') === '1';
+      const toolsCheck = document.getElementById('chkMostrarFerramentasDashboard');
+      if (toolsCheck) toolsCheck.checked = toolsVisible;
+      // </CT_DEV_TOOLS_DASHBOARD_STATE>
 
       if (c.preEdital) {
         label.textContent = "✦ Informações do Pré-Edital";
@@ -4149,7 +4177,12 @@
         btnFusion.style.display = 'none';
         btnFusion.dataset.allowed = '0';
         document.getElementById('mergePreview').style.display = 'none';
-      }
+      }      // <CT_DEV_TOOLS_DASHBOARD_VISIBILITY>
+      if (exportCard) exportCard.style.display = devToolsOn ? 'block' : 'none';
+      if (btnExport) btnExport.style.display = devToolsOn ? 'inline-flex' : 'none';
+      if (window.CT && CT.applyDevToolsVisibility) CT.applyDevToolsVisibility();
+      setFerramentasDashboardVisiveis(toolsVisible);
+      // </CT_DEV_TOOLS_DASHBOARD_VISIBILITY>
 
       document.getElementById('modalMerge').classList.add('visible');
     }
@@ -4168,6 +4201,21 @@
       CT.saveConcurso(c);
       CT.toast('Informações do concurso salvas.', '✅');
     }
+    // <CT_DEV_TOOLS_DASHBOARD_FUNCTIONS>
+    function setFerramentasDashboardVisiveis(visivel) {
+      const devToolsOn = !!(window.CT && CT.isDevToolsEnabled && CT.isDevToolsEnabled());
+      localStorage.setItem('ct_dashboard_actions_visible', devToolsOn && visivel ? '1' : '0');
+      const box = document.getElementById('dashboardAdvancedTools');
+      const btnExport = document.getElementById('btnExportTemplate');
+      if (box) box.style.display = devToolsOn && visivel ? 'flex' : 'none';
+      if (btnExport) btnExport.style.display = devToolsOn && visivel ? 'inline-flex' : 'none';
+    }
+
+    function exportarTemplateDoModal() {
+      const includeLinks = !!document.getElementById('chkExportIncludeLinksInline')?.checked;
+      CT.exportarConcurso(cId, { includeLinks });
+    }
+    // </CT_DEV_TOOLS_DASHBOARD_FUNCTIONS>
     function fecharModalMerge() {
       document.getElementById('modalMerge').classList.remove('visible');
     }

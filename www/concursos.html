@@ -639,6 +639,10 @@
         <div class="btn-tooltip">Salva o perfil ativo atual e cria um backup de segurança sem sobrescrever os anteriores.<br>Atalho rápido: <kbd>Ctrl</kbd> + <kbd>S</kbd></div>
       </div>
       <button class="btn-outline" id="btnImport" title="Restaurar o perfil principal a partir de um backup de segurança">Restaurar Backup</button>
+      <!-- <CT_DEV_TOOLS_BUTTONS> -->
+      <button class="btn-outline" data-dev-tool onclick="exportarPromptTemplateIA()" title="Copiar e exportar o prompt para uma IA gerar templates importÃ¡veis">ðŸ¤– Prompt Template IA</button>
+      <button class="btn-outline" data-dev-tools-toggle onclick="CT.toggleDevTools()" style="display:none">DEV Tools: OFF</button>
+      <!-- </CT_DEV_TOOLS_BUTTONS> -->
       <button class="btn-outline premium-import" onclick="importarEditalUnico()" title="Importar um template premium de concurso sem trazer estatísticas do usuário">📦 Importar Edital Premium</button>
       <input type="file" id="fileBackup" accept=".json" style="display:none">
       <input type="file" id="filePremiumImport" accept=".json,application/json" style="display:none">
@@ -688,6 +692,9 @@
 </div>
 
 <script src="data.js"></script>
+<!-- <CT_DEV_TOOLS_SCRIPT> -->
+<script src="dev_template_ia.js"></script>
+<!-- </CT_DEV_TOOLS_SCRIPT> -->
 <script src="nav.js"></script>
 <script>
 let _perfilGeneroAtual = 'masculino';
@@ -927,6 +934,23 @@ function editarRealizado(id) {
 function importarEditalUnico() {
   abrirModalImportPremium();
 }
+
+// <CT_DEV_TOOLS_PROMPT_FN>
+async function exportarPromptTemplateIA() {
+  if (!CT.gerarPromptTemplateEditalIA || !CT.exportarPacotePromptTemplateEditalIA) {
+    alert('Ferramenta de Template IA indisponÃ­vel nesta versÃ£o.');
+    return;
+  }
+  const prompt = CT.gerarPromptTemplateEditalIA();
+  copiarTextoPremium(prompt, 'Prompt Template IA copiado para a Ã¡rea de transferÃªncia.');
+  const res = await CT.exportarPacotePromptTemplateEditalIA();
+  if (res && res.ok) {
+    CT.toast('Pacote Prompt Template IA exportado.', 'ðŸ¤–');
+  } else if (res && res.motivo !== 'cancelado') {
+    CT.toast('Erro ao exportar pacote IA: ' + (res.motivo || 'desconhecido'), 'âŒ');
+  }
+}
+// </CT_DEV_TOOLS_PROMPT_FN>
 function formatarTamanhoArquivo(bytes){
   const num = Number(bytes || 0);
   if (!num || num < 1) return '';

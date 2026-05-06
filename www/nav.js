@@ -537,6 +537,9 @@
   ensureFlashcardsNavItem();
   ensureSidebarConcursoClickable();
   installSoftBackNavigation();
+  // <CT_DEV_TOOLS_NAV>
+  if (window.CT && typeof CT.applyDevToolsVisibility === 'function') CT.applyDevToolsVisibility();
+  // </CT_DEV_TOOLS_NAV>
   window.addEventListener('load', openPendingConcursoOptions);
 
   // Adiciona navegação em todos os .nav-item que tiverem data-nav

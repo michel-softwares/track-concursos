@@ -16,6 +16,42 @@
  */
 
 const CT = {
+  // <CT_DEV_TOOLS_DATA_JS>
+  DEV_TOOLS_BUTTON_ENABLED: true,
+  DEV_TOOLS_STORAGE_KEY: 'ct_dev_tools_enabled',
+
+  isDevToolsButtonEnabled() {
+    return this.DEV_TOOLS_BUTTON_ENABLED === true;
+  },
+
+  isDevToolsEnabled() {
+    return this.isDevToolsButtonEnabled() && localStorage.getItem(this.DEV_TOOLS_STORAGE_KEY) === '1';
+  },
+
+  setDevToolsEnabled(enabled) {
+    if (!this.isDevToolsButtonEnabled()) enabled = false;
+    localStorage.setItem(this.DEV_TOOLS_STORAGE_KEY, enabled ? '1' : '0');
+    this.applyDevToolsVisibility();
+  },
+
+  applyDevToolsVisibility() {
+    const enabled = this.isDevToolsEnabled();
+    const buttonEnabled = this.isDevToolsButtonEnabled();
+    document.querySelectorAll('[data-dev-tool]').forEach(el => {
+      el.style.display = enabled ? (el.dataset.devDisplay || '') : 'none';
+    });
+    document.querySelectorAll('[data-dev-tools-toggle]').forEach(btn => {
+      btn.style.display = buttonEnabled ? (btn.dataset.devDisplay || 'inline-flex') : 'none';
+      btn.textContent = enabled ? 'DEV Tools: ON' : 'DEV Tools: OFF';
+      btn.classList.toggle('active', enabled);
+      btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+    });
+  },
+
+  toggleDevTools() {
+    this.setDevToolsEnabled(!this.isDevToolsEnabled());
+  },
+  // </CT_DEV_TOOLS_DATA_JS>
 _get(key) {
     try { return JSON.parse(localStorage.getItem(key)) || []; }
     catch { return []; }
@@ -622,6 +658,486 @@ _get(key) {
     }
     return null;
   },
+
+  // <CT_DEV_TOOLS_LINKS_IA_METHODS>
+  _normalizeIaImportUrl(url) {
+    const raw = String(url || '').trim().replace(/^["']+|["']+$/g, '');
+    if (!raw) return '';
+
+    const drivePatterns = [
+      /drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i,
+      /drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/i,
+      /drive\.google\.com\/uc\?(?:[^#]*&)?id=([a-zA-Z0-9_-]+)/i,
+      /drive\.google\.com\/thumbnail\?(?:[^#]*&)?id=([a-zA-Z0-9_-]+)/i,
+      /[?&]id=([a-zA-Z0-9_-]{10,})/i
+    ];
+    for (const pattern of drivePatterns) {
+      const match = raw.match(pattern);
+      if (match && match[1]) return `gdrive:${match[1]}`;
+    }
+
+    try {
+      const parsed = new URL(raw);
+      parsed.hash = '';
+      const keepParams = [];
+      parsed.searchParams.forEach((value, key) => {
+        const normalizedKey = String(key || '').trim().toLowerCase();
+        if (!['usp', 'pli', 'authuser'].includes(normalizedKey)) {
+          keepParams.push([normalizedKey, value]);
+        }
+      });
+      keepParams.sort((a, b) => `${a[0]}=${a[1]}`.localeCompare(`${b[0]}=${b[1]}`));
+      const query = keepParams.length
+        ? '?' + keepParams.map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`).join('&')
+        : '';
+      const pathname = (parsed.pathname || '/').replace(/\/+$/, '') || '/';
+      return `url:${parsed.protocol.toLowerCase()}//${parsed.hostname.toLowerCase()}${pathname}${query}`;
+    } catch (e) {
+      return raw.replace(/\/+$/, '').toLowerCase();
+    }
+  },
+
+  _sanitizeIaLinkItem(item) {
+    const rawItem = typeof item === 'string' ? { tipo: 'PDF', url: item } : (item || {});
+    const url = String(rawItem.url || rawItem.link || rawItem.href || '').trim().replace(/^["']+|["']+$/g, '');
+    if (!url) return null;
+
+    const meta = this._linkIaTypeMeta(rawItem.tipo || rawItem.rotulo || rawItem.type || rawItem.categoria);
+    if (!meta) return null;
+
+    const nome = String(rawItem.nome || rawItem.titulo || rawItem.title || meta.nome).trim() || meta.nome;
+    return {
+      rotulo: meta.rotulo,
+      nome,
+      emoji: meta.emoji,
+      url
+    };
+  },
+
+  _buildIaLinkDedupKey(item) {
+    const normalizedUrl = this._normalizeIaImportUrl(item && item.url);
+    const rotulo = String((item && (item.rotulo || item.tipo || item.type)) || '').trim().toUpperCase();
+    if (!normalizedUrl || !rotulo) return '';
+    return `${rotulo}::${normalizedUrl}`;
+  },
+
+  _serializeIaLinkList(cadernos) {
+    return (Array.isArray(cadernos) ? cadernos : []).map(item => ({
+      tipo: item.rotulo || '',
+      nome: item.nome || '',
+      url: item.url || ''
+    }));
+  },
+
+  _buildMateriaLinksIaMaps(materiaId) {
+    const topicosById = {};
+    const topicosByCode = {};
+    const subtopicosById = {};
+    const subtopicosByCode = {};
+    const pad = value => String(value).padStart(2, '0');
+
+    this.getTopicos(materiaId).forEach((topico, topicoIndex) => {
+      const topicoCode = `T${pad(topicoIndex + 1)}`;
+      topicosById[topico.id] = topico;
+      topicosByCode[topicoCode] = topico;
+
+      this.getSubtopicos(topico.id).forEach((subtopico, subtopicoIndex) => {
+        const subtopicoCode = `${topicoCode}.S${pad(subtopicoIndex + 1)}`;
+        subtopicosById[subtopico.id] = subtopico;
+        subtopicosByCode[subtopicoCode] = subtopico;
+      });
+    });
+
+    return { topicosById, topicosByCode, subtopicosById, subtopicosByCode };
+  },
+
+  _mergeIaLinksIntoTarget(target, rawLinks, saveFn) {
+    const result = { adicionados: 0, repetidos: 0, invalidos: 0 };
+    if (!target || !Array.isArray(rawLinks) || rawLinks.length === 0) return result;
+
+    const cadernos = Array.isArray(target.cadernos) ? [...target.cadernos] : [];
+    rawLinks.forEach(rawItem => {
+      const link = this._sanitizeIaLinkItem(rawItem);
+      if (!link) {
+        result.invalidos += 1;
+        return;
+      }
+
+      const dedupKey = this._buildIaLinkDedupKey(link);
+      if (!dedupKey) {
+        result.invalidos += 1;
+        return;
+      }
+
+      const exists = cadernos.some(existing => this._buildIaLinkDedupKey(existing) === dedupKey);
+      if (exists) {
+        result.repetidos += 1;
+        return;
+      }
+
+      cadernos.push(link);
+      result.adicionados += 1;
+    });
+
+    if (result.adicionados > 0) {
+      target.cadernos = cadernos;
+      saveFn(target);
+    }
+    return result;
+  },
+
+  gerarPromptLinksMateriaIA(materiaId) {
+    const materia = this.getMateria(materiaId);
+    const nomeMateria = materia ? materia.nome : 'a materia exportada';
+    return [
+      `Voce vai receber um JSON exportado pelo Track Concursos da materia "${nomeMateria}".`,
+      'Analise os topicos e subtopicos dessa materia usando os arquivos do Google Drive.',
+      'Regras obrigatorias:',
+      '1. Preserve todo o JSON exatamente como veio. Nao remova campos, nao renomeie campos, nao altere ids, codigos ou a estrutura.',
+      '2. Preencha apenas os arrays "linksSugeridos".',
+      '3. Se um topico NAO tiver subtopicos, voce pode preencher linksSugeridos no proprio topico.',
+      '4. Se um topico tiver subtopicos, use o topico apenas como contexto e preencha linksSugeridos somente nos subtopicos.',
+      '5. Se encontrar mais de um PDF ou mais de um material valido para o mesmo destino, adicione varios itens no array.',
+      '6. Cada item de linksSugeridos deve seguir este formato: {"tipo":"PDF|VIDEO|FLASH|QUEST","nome":"nome curto do material","url":"link completo"}',
+      '7. Nao apague nem altere linksExistentes.',
+      '8. Retorne apenas o JSON final, sem explicacoes antes ou depois.',
+      '9. Nao use bloco de codigo Markdown.',
+      '10. Nao escape caracteres visuais do Markdown no JSON. Nao escreva \\_, \\[, \\], \\{ ou \\}.'
+    ].join('\n');
+  },
+
+  _countMateriaIaBatchUnits(topico) {
+    const subtopicos = Array.isArray(topico && topico.subtopicos) ? topico.subtopicos : [];
+    return Math.max(1, subtopicos.length);
+  },
+
+  _splitMateriaLinksIaPayload(payload, maxUnits = 15) {
+    const topicos = Array.isArray(payload && payload.topicos) ? payload.topicos : [];
+    if (!topicos.length) return [];
+
+    const batches = [];
+    let currentTopicos = [];
+    let currentUnits = 0;
+
+    const flushBatch = () => {
+      if (!currentTopicos.length) return;
+      batches.push({
+        topicos: currentTopicos,
+        unidades: currentUnits
+      });
+      currentTopicos = [];
+      currentUnits = 0;
+    };
+
+    topicos.forEach(topico => {
+      const units = this._countMateriaIaBatchUnits(topico);
+      const wouldOverflow = currentTopicos.length > 0 && (currentUnits + units > maxUnits);
+      if (wouldOverflow) flushBatch();
+      currentTopicos.push(topico);
+      currentUnits += units;
+      if (units >= maxUnits) flushBatch();
+    });
+    flushBatch();
+
+    return batches.map((batch, index) => {
+      const total = batches.length;
+      const numero = index + 1;
+      const codigoInicial = batch.topicos[0] ? batch.topicos[0].codigo : '';
+      const codigoFinal = batch.topicos[batch.topicos.length - 1] ? batch.topicos[batch.topicos.length - 1].codigo : '';
+      return {
+        ...payload,
+        lote: {
+          numero,
+          total,
+          codigo: `L${String(numero).padStart(2, '0')}`,
+          estrategia: 'max_15_subtopicos',
+          limiteSubtopicos: maxUnits,
+          unidadesNoLote: batch.unidades,
+          codigoInicial,
+          codigoFinal,
+          topicosIncluidos: batch.topicos.map(topico => topico.codigo)
+        },
+        topicos: batch.topicos
+      };
+    });
+  },
+
+  _buildMateriaLinksIaReadme(materia, lotes, maxUnits) {
+    const linhas = [
+      '# Lotes Exportados para IA',
+      '',
+      `Materia: ${materia && materia.nome ? materia.nome : 'Materia'}`,
+      `Estrategia: topicos inteiros agrupados em lotes de ate ${maxUnits} subtópicos uteis`,
+      '',
+      'Cada arquivo JSON ja pode ser enviado separadamente para o Gemini.',
+      'Como a importacao do Track Concursos e aditiva, os retornos podem ser importados lote por lote.',
+      '',
+      '## Lotes'
+    ];
+
+    lotes.forEach(lote => {
+      const info = lote.lote || {};
+      linhas.push(
+        `- ${info.codigo || 'L??'}: ${info.codigoInicial || '?'} ate ${info.codigoFinal || '?'} | topicos: ${(info.topicosIncluidos || []).join(', ')} | unidades: ${info.unidadesNoLote || 0}`
+      );
+    });
+
+    linhas.push(
+      '',
+      '## Prompt curto sugerido',
+      '',
+      'Leia integralmente o JSON anexado e processe este lote inteiro.',
+      'Preencha somente linksSugeridos com PDFs.',
+      'Retorne somente JSON puro.'
+    );
+
+    return linhas.join('\n');
+  },
+
+  async exportarMateriaLinksIA(materiaId) {
+    const materia = this.getMateria(materiaId);
+    if (!materia) return { ok: false, motivo: 'Materia nao encontrada.' };
+
+    const concurso = this.getConcurso(materia.concursoId);
+    const pad = value => String(value).padStart(2, '0');
+    const payload = {
+      type: 'track_concursos_links_ai_export',
+      version: '1.0',
+      exportadoEm: new Date().toISOString(),
+      concurso: {
+        id: materia.concursoId || '',
+        nome: concurso ? (concurso.nome || '') : '',
+        banca: concurso ? (concurso.banca || '') : ''
+      },
+      materia: {
+        id: materia.id,
+        nome: materia.nome || '',
+        linksExistentes: this._serializeIaLinkList(materia.cadernos),
+        linksSugeridos: []
+      },
+      regras: {
+        importacao: 'adicao_sem_substituicao',
+        duplicidade: 'o mesmo link so e duplicado dentro do mesmo destino',
+        topicoComSubtopicos: 'usar como contexto; preencher links apenas nos subtopicos',
+        topicoSemSubtopicos: 'pode preencher links diretamente no topico'
+      },
+      tiposAceitos: ['PDF', 'VIDEO', 'FLASH', 'QUEST'],
+      topicos: this.getTopicos(materiaId).map((topico, topicoIndex) => {
+        const subtopicos = this.getSubtopicos(topico.id);
+        const possuiSubtopicos = subtopicos.length > 0;
+        const topicoCode = `T${pad(topicoIndex + 1)}`;
+        return {
+          codigo: topicoCode,
+          id: topico.id,
+          nome: topico.nome || '',
+          possuiSubtopicos,
+          receberLinksNoTopico: !possuiSubtopicos,
+          linksExistentes: this._serializeIaLinkList(topico.cadernos),
+          linksSugeridos: [],
+          subtopicos: subtopicos.map((subtopico, subtopicoIndex) => ({
+            codigo: `${topicoCode}.S${pad(subtopicoIndex + 1)}`,
+            id: subtopico.id,
+            nome: subtopico.nome || '',
+            linksExistentes: this._serializeIaLinkList(subtopico.cadernos),
+            linksSugeridos: []
+          }))
+        };
+      }),
+      lote: {
+        numero: 1,
+        total: 1,
+        codigo: 'L01',
+        estrategia: 'materia_completa',
+        topicosIncluidos: this.getTopicos(materiaId).map((topico, topicoIndex) => `T${pad(topicoIndex + 1)}`)
+      }
+    };
+    const baseName = ('links_ia_' + (materia.nome || 'materia')).replace(/[^a-z0-9]/gi, '_').toLowerCase();
+    const jsonStr = JSON.stringify(payload, null, 2);
+
+    if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.salvar_json_concurso === 'function') {
+      const res = await window.pywebview.api.salvar_json_concurso(`${baseName}__L01`, jsonStr);
+      if (res && res.ok) {
+        return {
+          ok: true,
+          caminho: res.caminho,
+          quantidade: 1,
+          lotes: 1,
+          arquivos: res.caminho ? [res.caminho] : []
+        };
+      }
+      return res || { ok: false, motivo: 'cancelado' };
+    }
+
+    const a = document.createElement('a');
+    a.setAttribute('href', 'data:application/json;charset=utf-8,' + encodeURIComponent(jsonStr));
+    a.setAttribute('download', `${baseName}__L01.json`);
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    return {
+      ok: true,
+      caminho: `${baseName}__L01.json`,
+      quantidade: 1,
+      lotes: 1,
+      arquivos: [`${baseName}__L01.json`]
+    };
+  },
+
+  _parseIaImportJson(rawValue) {
+    if (typeof rawValue !== 'string') return rawValue;
+
+    const attempts = [];
+    const pushAttempt = value => {
+      const normalized = String(value || '').trim();
+      if (!normalized) return;
+      if (!attempts.includes(normalized)) attempts.push(normalized);
+    };
+
+    pushAttempt(rawValue);
+
+    const withoutFences = rawValue
+      .replace(/^\s*```(?:json)?\s*/i, '')
+      .replace(/\s*```\s*$/i, '')
+      .trim();
+    pushAttempt(withoutFences);
+
+    const cleanedMarkdownEscapes = withoutFences
+      .replace(/\\(?=[_\[\]{}()#+\-!`*.])/g, '')
+      .trim();
+    pushAttempt(cleanedMarkdownEscapes);
+
+    let lastError = null;
+    for (const attempt of attempts) {
+      try {
+        return JSON.parse(attempt);
+      } catch (error) {
+        lastError = error;
+      }
+    }
+
+    throw lastError || new Error('Formato JSON invalido.');
+  },
+
+  importarLinksMateriaIA(jsonStr, materiaId) {
+    try {
+      const data = this._parseIaImportJson(jsonStr);
+      if (!['track_concursos_links_ai_export', 'track_concursos_links_ai_response'].includes(data.type)) {
+        throw new Error('Formato de arquivo invalido para importar links.');
+      }
+
+      const materia = this.getMateria(materiaId);
+      if (!materia) throw new Error('Materia de destino nao encontrada.');
+
+      const payloadMateria = data.materia || {};
+      const expectedName = String(materia.nome || '').trim().toLowerCase();
+      const importedName = String(payloadMateria.nome || '').trim().toLowerCase();
+      if (payloadMateria.id && payloadMateria.id !== materiaId && importedName && importedName !== expectedName) {
+        throw new Error('Esse arquivo parece pertencer a outra materia.');
+      }
+
+      const maps = this._buildMateriaLinksIaMaps(materiaId);
+      const resumo = {
+        ok: true,
+        adicionados: 0,
+        repetidosIgnorados: 0,
+        ignoradosPorRegra: 0,
+        destinosNaoEncontrados: 0,
+        linksInvalidos: 0
+      };
+
+      const somarResumo = partial => {
+        resumo.adicionados += partial.adicionados || 0;
+        resumo.repetidosIgnorados += partial.repetidos || 0;
+        resumo.linksInvalidos += partial.invalidos || 0;
+      };
+
+      if (Array.isArray(payloadMateria.linksSugeridos) && payloadMateria.linksSugeridos.length) {
+        somarResumo(this._mergeIaLinksIntoTarget(materia, payloadMateria.linksSugeridos, alvo => this.saveMateria(alvo)));
+      }
+
+      (Array.isArray(data.topicos) ? data.topicos : []).forEach(topicoData => {
+        const localTopico = maps.topicosById[topicoData.id] || maps.topicosByCode[topicoData.codigo];
+        const topicoLinks = Array.isArray(topicoData.linksSugeridos) ? topicoData.linksSugeridos : [];
+
+        if (localTopico) {
+          const possuiSubtopicos = this.getSubtopicos(localTopico.id).length > 0;
+          if (topicoLinks.length) {
+            if (possuiSubtopicos) {
+              resumo.ignoradosPorRegra += topicoLinks.length;
+            } else {
+              somarResumo(this._mergeIaLinksIntoTarget(localTopico, topicoLinks, alvo => this.saveTopico(alvo)));
+            }
+          }
+        } else if (topicoLinks.length) {
+          resumo.destinosNaoEncontrados += topicoLinks.length;
+        }
+
+        (Array.isArray(topicoData.subtopicos) ? topicoData.subtopicos : []).forEach(subtopicoData => {
+          const localSubtopico = maps.subtopicosById[subtopicoData.id] || maps.subtopicosByCode[subtopicoData.codigo];
+          const subtopicoLinks = Array.isArray(subtopicoData.linksSugeridos) ? subtopicoData.linksSugeridos : [];
+
+          if (!subtopicoLinks.length) return;
+          if (!localSubtopico) {
+            resumo.destinosNaoEncontrados += subtopicoLinks.length;
+            return;
+          }
+          somarResumo(this._mergeIaLinksIntoTarget(localSubtopico, subtopicoLinks, alvo => this.saveSubtopico(alvo)));
+        });
+      });
+
+      return resumo;
+    } catch (e) {
+      return { ok: false, erro: e.message };
+    }
+  },
+
+  limparLinksMateriaCompleta(materiaId) {
+    try {
+      const materia = this.getMateria(materiaId);
+      if (!materia) throw new Error('Materia nao encontrada.');
+
+      const resumo = {
+        ok: true,
+        linksRemovidos: 0,
+        materiaAtualizada: false,
+        topicosAtualizados: 0,
+        subtopicosAtualizados: 0
+      };
+
+      const materiaLinks = Array.isArray(materia.cadernos) ? materia.cadernos.length : 0;
+      if (materiaLinks > 0) {
+        materia.cadernos = [];
+        this.saveMateria(materia);
+        resumo.linksRemovidos += materiaLinks;
+        resumo.materiaAtualizada = true;
+      }
+
+      this.getTopicos(materiaId).forEach(topico => {
+        const topicoLinks = Array.isArray(topico.cadernos) ? topico.cadernos.length : 0;
+        if (topicoLinks > 0) {
+          topico.cadernos = [];
+          this.saveTopico(topico);
+          resumo.linksRemovidos += topicoLinks;
+          resumo.topicosAtualizados += 1;
+        }
+
+        this.getSubtopicos(topico.id).forEach(subtopico => {
+          const subtopicoLinks = Array.isArray(subtopico.cadernos) ? subtopico.cadernos.length : 0;
+          if (subtopicoLinks > 0) {
+            subtopico.cadernos = [];
+            this.saveSubtopico(subtopico);
+            resumo.linksRemovidos += subtopicoLinks;
+            resumo.subtopicosAtualizados += 1;
+          }
+        });
+      });
+
+      return resumo;
+    } catch (e) {
+      return { ok: false, erro: e.message };
+    }
+  },
+  // </CT_DEV_TOOLS_LINKS_IA_METHODS>
 
   desvincularOuDeletarMateria(materiaId, concursoId) {
     let list = this._get('ct_materias');
@@ -1825,6 +2341,110 @@ _get(key) {
   // ─────────────────────────────────────────
   // SINGLE CONCURSO: EXPORT & IMPORT
   // ─────────────────────────────────────────
+
+  // <CT_DEV_TOOLS_EXPORT_CONCURSO>
+  async exportarConcurso(id, options = {}) {
+    const c = this.getConcurso(id);
+    if (!c) return;
+    const includeLinks = options.includeLinks !== false;
+
+    const sanitizeCadernos = itens => {
+      if (!Array.isArray(itens)) return [];
+      if (!includeLinks) return [];
+      return itens.map(item => ({ ...item }));
+    };
+
+    // Obter logo se existir no disco
+    let logoData = c.logoBase64 || null;
+    if (window.pywebview && window.pywebview.api) {
+        try {
+            const resp = await window.pywebview.api.get_logo_base64(id);
+            if (resp && resp.ok) logoData = `data:image/png;base64,${resp.base64}`;
+        } catch(e) {}
+    }
+
+    const materias = this.getMaterias(id).map(m => {
+      const tAll = this.getTopicos(m.id).map(t => {
+        const sAll = (this._get('ct_subtopicos') || []).filter(s => s.topicoId === t.id).map(s => {
+            const { id, topicoId, concursoId, estudado, estudadoEm, ...sRest } = s;
+            return { ...sRest, cadernos: sanitizeCadernos(sRest.cadernos) };
+        });
+            const { id, materiaId, concursoId, estudado, estudadoEm, revisaoData, logEstudo, _esperandoReset, ...tRest } = t;
+            return { ...tRest, cadernos: sanitizeCadernos(tRest.cadernos), subtopicos: sAll };
+        });
+        const { id, concursoId, ...mRest } = m;
+        return { id, ...mRest, cadernos: sanitizeCadernos(mRest.cadernos), topicos: tAll };
+    });
+    const simulados = this.getSimulados(id).map(sim => {
+      const { id: simId, concursoId, ...simData } = sim;
+      return { ...simData };
+    });
+
+    const concursoTemplate = {
+      nome: c.nome || '',
+      cargo: c.cargo || '',
+      salario: c.salario || '',
+      banca: c.banca || '',
+      logoEmoji: c.logoEmoji || null,
+      logoBase64: logoData,
+      dataProva: c.dataProva || null,
+      localProva: c.localProva || '',
+      linkEdital: c.linkEdital || '',
+      preEdital: !!c.preEdital,
+      pontuacaoMax: c.pontuacaoMax ?? null,
+      vagas: c.vagas ?? null,
+      obs: c.obs || '',
+    };
+
+    const exportData = {
+      type: 'track_concursos_template_export',
+      version: '2.0',
+      templateKind: 'contest',
+      rights: {
+        copyright: 'Copyright (c) 2026 Michel Araujo. Todos os direitos reservados.',
+        licenseType: 'uso-pessoal-nao-comercial',
+        allowPersonalUse: true,
+        allowCommercialUse: false,
+        allowModification: false,
+        allowRedistribution: false,
+        notice: 'Este arquivo foi gerado pelo Track Concursos para uso pessoal e nao comercial. Nao e permitida sua revenda, redistribuicao ou modificacao sem autorizacao previa do autor.'
+      },
+      exportOptions: {
+        includeLinks
+      },
+      concurso: concursoTemplate,
+      materias: materias,
+      simulados: simulados,
+      estrutura: {
+          cronoWeekly: localStorage.getItem(`ct_crono_${id}`),
+          cronoMats: localStorage.getItem(`ct_crono_mats_${id}`),
+          cronoMode: localStorage.getItem(`ct_crono_modo_${id}`),
+          ciclo: localStorage.getItem(`ct_ciclo_${id}`),
+          configProva: localStorage.getItem(`ct_config_prova_${id}`)
+      }
+    };
+
+    if (window.pywebview && window.pywebview.api) {
+        const jsonStr = JSON.stringify(exportData, null, 2);
+        const fileName = ('template_' + (c.nome || 'concurso')).replace(/[^a-z0-9]/gi, '_').toLowerCase();
+        window.pywebview.api.salvar_json_concurso(fileName, jsonStr).then(res => {
+            if (res && res.ok) {
+                alert('✅ Template do edital exportado com sucesso!\nSalvo em: ' + res.caminho);
+            } else if (res && res.motivo !== 'cancelado') {
+                alert('❌ Erro ao exportar template: ' + res.motivo);
+            }
+        });
+    } else {
+        const json = JSON.stringify(exportData, null, 2);
+        const a = document.createElement('a');
+        a.setAttribute('href', 'data:application/json;charset=utf-8,' + encodeURIComponent(json));
+        a.setAttribute('download', 'Track_Concursos_template_' + (c.nome||'concurso') + '.json');
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    }
+  },
+  // </CT_DEV_TOOLS_EXPORT_CONCURSO>
 
   importarConcurso(jsonStr) {
     try {
