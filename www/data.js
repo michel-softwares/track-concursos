@@ -669,6 +669,11 @@ _get(key) {
       return { ok: true, url: raw, internal: true, trusted: true, warnings: [] };
     }
 
+    const safeLocalMediaPattern = /\.(pdf|mp4|webm|mkv|avi|mov|m4v|wmv)(?:[?#].*)?$/i;
+    if ((/^[a-zA-Z]:[\\/]/.test(raw) || /^\\\\[^\\\/]+[\\\/][^\\\/]/.test(raw)) && safeLocalMediaPattern.test(raw)) {
+      return { ok: true, url: raw, local: true, trusted: true, warnings: [] };
+    }
+
     let parsed;
     try {
       parsed = new URL(raw);
@@ -677,6 +682,10 @@ _get(key) {
     }
 
     const protocol = parsed.protocol.toLowerCase();
+    if (protocol === 'file:' && safeLocalMediaPattern.test(decodeURIComponent(parsed.pathname || ''))) {
+      return { ok: true, url: parsed.href, local: true, trusted: true, warnings: [] };
+    }
+
     if (protocol !== 'https:') {
       return { ok: false, reason: 'Por segurança, apenas links https:// são aceitos.' };
     }
@@ -693,19 +702,18 @@ _get(key) {
       'www.tecconcursos.com.br',
       'qconcursos.com',
       'www.qconcursos.com',
-      'github.com',
-      'raw.githubusercontent.com',
       'youtube.com',
       'www.youtube.com',
       'youtu.be'
     ];
     const trusted = trustedHosts.some(domain => host === domain || host.endsWith('.' + domain));
+    const isRemotePdf = /\.pdf(?:$|[?#])/i.test(parsed.pathname);
     const suspiciousExt = /\.(exe|msi|bat|cmd|com|scr|ps1|vbs|js|jar|apk|zip|rar|7z|iso|dmg)(?:$|[?#])/i.test(parsed.pathname);
     const warnings = [];
-    if (!trusted) warnings.push('domínio não verificado');
+    if (!trusted && !isRemotePdf) warnings.push('domínio não verificado');
     if (suspiciousExt) warnings.push('arquivo potencialmente perigoso');
 
-    return { ok: true, url: parsed.href, host, trusted, warnings };
+    return { ok: true, url: parsed.href, host, trusted: trusted || isRemotePdf, remotePdf: isRemotePdf, warnings };
   },
 
   sanitizeMaterialLinkItem(item) {
