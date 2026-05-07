@@ -17,7 +17,7 @@
 
 const CT = {
   // <CT_DEV_TOOLS_DATA_JS>
-  DEV_TOOLS_BUTTON_ENABLED: true,
+  DEV_TOOLS_BUTTON_ENABLED: false,
   DEV_TOOLS_STORAGE_KEY: 'ct_dev_tools_enabled',
 
   isDevToolsButtonEnabled() {

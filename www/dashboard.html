@@ -1417,6 +1417,12 @@
           <div style="display:flex;justify-content:flex-end">
             <button class="btn-modal primary" onclick="salvarInfoConcursoDashboard()">Salvar informações</button>
           </div>
+          <div id="exportTemplateInlineCard" class="report-card" style="margin-top:8px;display:block">
+            <label style="display:flex;align-items:center;gap:10px;color:var(--text2);font-size:13px;font-weight:600;cursor:pointer">
+              <input id="chkExportIncludeLinksInline" type="checkbox" checked>
+              Incluir links dos materiais
+            </label>
+          </div>
           <!-- <CT_DEV_TOOLS_DASHBOARD_HTML> -->
           <div class="report-card" data-dev-tool style="margin-top:8px">
             <label style="display:flex;align-items:center;gap:10px;color:var(--text2);font-size:13px;font-weight:700;cursor:pointer">
@@ -1424,14 +1430,7 @@
               Mostrar ferramentas avancadas
             </label>
           </div>
-          <div id="dashboardAdvancedTools" data-dev-tool style="display:none;flex-direction:column;gap:14px">
-            <div id="exportTemplateInlineCard" class="report-card" style="margin-top:15px;display:block">
-              <label style="display:flex;align-items:center;gap:10px;color:var(--text2);font-size:13px;font-weight:600;cursor:pointer">
-                <input id="chkExportIncludeLinksInline" type="checkbox" checked>
-                Incluir links dos materiais
-              </label>
-            </div>
-          </div>
+          <div id="dashboardAdvancedTools" data-dev-tool style="display:none;flex-direction:column;gap:14px"></div>
           <!-- </CT_DEV_TOOLS_DASHBOARD_HTML> -->
           <div id="fusionToolCard" class="report-card">
             <div class="report-card-label">J&aacute; realizou a prova desse concurso?</div>
@@ -1453,7 +1452,7 @@
         </div>
         <div class="report-footer" style="justify-content:space-between">
           
-          <button id="btnExportTemplate" class="btn-modal secondary" data-dev-tool onclick="exportarTemplateDoModal()" style="display:none">Exportar Template</button>
+          <button id="btnExportTemplate" class="btn-modal secondary" onclick="exportarTemplateDoModal()" style="display:inline-flex">Exportar Template</button>
 <div style="display:flex;gap:12px">
             <button class="btn-modal secondary" onclick="fecharModalMerge()">Fechar</button>
             <button class="btn-modal primary" id="btnConfirmMerge" disabled onclick="executarMerge()">Confirmar e
@@ -4153,9 +4152,9 @@
       const label = document.getElementById('modalLabel');
       const fusionBox = document.getElementById('fusionToolCard');
       const btnFusion = document.getElementById('btnConfirmMerge');
-      // <CT_DEV_TOOLS_DASHBOARD_CONSTS>
       const exportCard = document.getElementById('exportTemplateInlineCard');
       const btnExport = document.getElementById('btnExportTemplate');
+      // <CT_DEV_TOOLS_DASHBOARD_CONSTS>
       // </CT_DEV_TOOLS_DASHBOARD_CONSTS>
       document.getElementById('infoBanca').value = c.banca || '';
       document.getElementById('infoVagas').value = c.vagas ?? '';
@@ -4191,9 +4190,10 @@
         btnFusion.style.display = 'none';
         btnFusion.dataset.allowed = '0';
         document.getElementById('mergePreview').style.display = 'none';
-      }      // <CT_DEV_TOOLS_DASHBOARD_VISIBILITY>
-      if (exportCard) exportCard.style.display = devToolsOn ? 'block' : 'none';
-      if (btnExport) btnExport.style.display = devToolsOn ? 'inline-flex' : 'none';
+      }
+      if (exportCard) exportCard.style.display = 'block';
+      if (btnExport) btnExport.style.display = 'inline-flex';
+      // <CT_DEV_TOOLS_DASHBOARD_VISIBILITY>
       if (window.CT && CT.applyDevToolsVisibility) CT.applyDevToolsVisibility();
       setFerramentasDashboardVisiveis(toolsVisible);
       // </CT_DEV_TOOLS_DASHBOARD_VISIBILITY>
@@ -4220,9 +4220,7 @@
       const devToolsOn = !!(window.CT && CT.isDevToolsEnabled && CT.isDevToolsEnabled());
       localStorage.setItem('ct_dashboard_actions_visible', devToolsOn && visivel ? '1' : '0');
       const box = document.getElementById('dashboardAdvancedTools');
-      const btnExport = document.getElementById('btnExportTemplate');
       if (box) box.style.display = devToolsOn && visivel ? 'flex' : 'none';
-      if (btnExport) btnExport.style.display = devToolsOn && visivel ? 'inline-flex' : 'none';
     }
 
     function exportarTemplateDoModal() {
