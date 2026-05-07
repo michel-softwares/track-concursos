@@ -659,6 +659,68 @@ _get(key) {
     return null;
   },
 
+  _safeMaterialUrlInfo(url, options = {}) {
+    const raw = String(url || '').trim().replace(/^["']+|["']+$/g, '');
+    if (!raw || /[\u0000-\u001f\u007f]/.test(raw)) {
+      return { ok: false, reason: 'Link vazio ou inválido.' };
+    }
+
+    if (options.allowInternalFlash && /^dashboard\.html#flashcards:[a-zA-Z0-9_-]+$/.test(raw)) {
+      return { ok: true, url: raw, internal: true, trusted: true, warnings: [] };
+    }
+
+    let parsed;
+    try {
+      parsed = new URL(raw);
+    } catch (error) {
+      return { ok: false, reason: 'Use um link completo começando com https://.' };
+    }
+
+    const protocol = parsed.protocol.toLowerCase();
+    if (protocol !== 'https:') {
+      return { ok: false, reason: 'Por segurança, apenas links https:// são aceitos.' };
+    }
+
+    if (parsed.username || parsed.password) {
+      return { ok: false, reason: 'Links com usuário ou senha embutidos não são aceitos.' };
+    }
+
+    const host = parsed.hostname.toLowerCase();
+    const trustedHosts = [
+      'drive.google.com',
+      'docs.google.com',
+      'tecconcursos.com.br',
+      'www.tecconcursos.com.br',
+      'qconcursos.com',
+      'www.qconcursos.com',
+      'github.com',
+      'raw.githubusercontent.com',
+      'youtube.com',
+      'www.youtube.com',
+      'youtu.be'
+    ];
+    const trusted = trustedHosts.some(domain => host === domain || host.endsWith('.' + domain));
+    const suspiciousExt = /\.(exe|msi|bat|cmd|com|scr|ps1|vbs|js|jar|apk|zip|rar|7z|iso|dmg)(?:$|[?#])/i.test(parsed.pathname);
+    const warnings = [];
+    if (!trusted) warnings.push('domínio não verificado');
+    if (suspiciousExt) warnings.push('arquivo potencialmente perigoso');
+
+    return { ok: true, url: parsed.href, host, trusted, warnings };
+  },
+
+  sanitizeMaterialLinkItem(item) {
+    const rawItem = item || {};
+    const rotulo = String(rawItem.rotulo || rawItem.tipo || rawItem.type || '').trim().toUpperCase();
+    const info = this._safeMaterialUrlInfo(rawItem.url || rawItem.link || rawItem.href, { allowInternalFlash: rotulo === 'FLASH' });
+    if (!info.ok) return null;
+    return {
+      ...rawItem,
+      rotulo,
+      nome: String(rawItem.nome || rawItem.titulo || rawItem.title || 'Material').trim().slice(0, 120) || 'Material',
+      url: info.url
+    };
+  },
+
   // <CT_DEV_TOOLS_LINKS_IA_METHODS>
   _normalizeIaImportUrl(url) {
     const raw = String(url || '').trim().replace(/^["']+|["']+$/g, '');
@@ -706,12 +768,13 @@ _get(key) {
     if (!meta) return null;
 
     const nome = String(rawItem.nome || rawItem.titulo || rawItem.title || meta.nome).trim() || meta.nome;
-    return {
+    const sanitized = this.sanitizeMaterialLinkItem({
       rotulo: meta.rotulo,
       nome,
       emoji: meta.emoji,
       url
-    };
+    });
+    return sanitized ? { ...sanitized, emoji: meta.emoji } : null;
   },
 
   _buildIaLinkDedupKey(item) {
@@ -2351,7 +2414,9 @@ _get(key) {
     const sanitizeCadernos = itens => {
       if (!Array.isArray(itens)) return [];
       if (!includeLinks) return [];
-      return itens.map(item => ({ ...item }));
+      return itens
+        .map(item => this.sanitizeMaterialLinkItem(item))
+        .filter(Boolean);
     };
 
     // Obter logo se existir no disco
@@ -2460,6 +2525,9 @@ _get(key) {
         };
         const sourceMaterias = Array.isArray(data.materias) ? data.materias : [];
         const sourceSimulados = Array.isArray(data.simulados) ? data.simulados : [];
+        const sanitizeImportedCadernos = itens => (Array.isArray(itens) ? itens : [])
+          .map(item => this.sanitizeMaterialLinkItem(item))
+          .filter(Boolean);
         const materiaBySourceId = {};
         const materiaNameMap = {};
         const normalizeMateriaName = value => String(value || '').trim().toLowerCase();
@@ -2489,6 +2557,7 @@ _get(key) {
           if (normalizedName && materiaNameMap[normalizedName]) return materiaNameMap[normalizedName];
           return '';
         };
+        const editalLinkInfo = this._safeMaterialUrlInfo(cData.linkEdital);
         const novoConcurso = {
             id: newCId,
             criadoEm: this._today(),
@@ -2501,7 +2570,7 @@ _get(key) {
             logoPath: null,
             dataProva: cData.dataProva || null,
             localProva: cData.localProva || '',
-            linkEdital: cData.linkEdital || '',
+            linkEdital: editalLinkInfo.ok ? editalLinkInfo.url : '',
             preEdital: !!cData.preEdital,
             pontuacaoMax: cData.pontuacaoMax ?? null,
             vagas: cData.vagas ?? null,
@@ -2534,7 +2603,7 @@ _get(key) {
             const normalizedName = normalizeMateriaName(m.nome);
             if (normalizedName) materiaNameMap[normalizedName] = newMId;
             const { topicos, ...mData } = m;
-            this.saveMateria({ ...mData, id: newMId, concursoId: newCId });
+            this.saveMateria({ ...mData, cadernos: sanitizeImportedCadernos(mData.cadernos), id: newMId, concursoId: newCId });
 
             (topicos || []).forEach(t => {
                 const newTId = this._id();
@@ -2542,6 +2611,7 @@ _get(key) {
                 // Força reset de estudos na importação
                 this.saveTopico({
                     ...tData,
+                    cadernos: sanitizeImportedCadernos(tData.cadernos),
                     id: newTId,
                     materiaId: newMId,
                     concursoId: newCId,
@@ -2555,7 +2625,7 @@ _get(key) {
                     const newSId = this._id();
                     const listS = this._get('ct_subtopicos') || [];
                     const { estudado, estudadoEm, ...sData } = s;
-                    listS.push({ ...sData, id: newSId, topicoId: newTId, materiaId: newMId, concursoId: newCId, estudado: false, estudadoEm: null });
+                    listS.push({ ...sData, cadernos: sanitizeImportedCadernos(sData.cadernos), id: newSId, topicoId: newTId, materiaId: newMId, concursoId: newCId, estudado: false, estudadoEm: null });
                     this._set('ct_subtopicos', listS);
                 });
             });

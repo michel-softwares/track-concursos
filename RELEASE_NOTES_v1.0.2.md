@@ -6,7 +6,9 @@ Atualização pequena focada em manutenção e fluxo de desenvolvimento.
 
 ### Exportar Concurso com Links
 
-- Agora é possível exportar seu concurso com links já linkados, através do Card do seu concurso na aba Dashboard (clique em exportar template).
+- Agora é possível exportar seu concurso com links já linkados, através do Card do seu concurso na aba Dashboard (clique em exportar template). Crie seus próprios editais premium e compartilhe ou guarde-os como backup.
+PS: CUIDADO com editais compartilhados por outras pessoas, podem conter links maliciosos ou até mesmo conteúdo protegido por direitos autorais! Eu não incentivo e não me responsabilizo por nenhum edital criado por usuários do programa, se quiser um Edital Premium seguro feito POR MIM, visite nosso canal no telegram ou peça diretamente para mim. 
+Essa ferramenta foi criada apenas para facilitar um backup e compartilhamento de editais organizados e verticalizados.
 
 ### Meus Concursos em grupos
 

@@ -1561,10 +1561,21 @@ function deletarCadernoTopico(tid, sid, idx) {
 
 function abrirCaderno(event, url, rotulo) {
   if (event) event.stopPropagation();
+  const info = CT._safeMaterialUrlInfo
+    ? CT._safeMaterialUrlInfo(url, { allowInternalFlash: rotulo === 'FLASH' })
+    : { ok: true, url };
+  if (!info.ok) {
+    alert('Link bloqueado por segurança:\n' + (info.reason || 'URL inválida.'));
+    return;
+  }
+  if (info.warnings && info.warnings.length) {
+    const msg = 'Este link vem de ' + (info.host || 'um domínio externo') + ' e possui alerta de segurança: ' + info.warnings.join(', ') + '.\n\nAbra somente se confiar na origem do edital/template.\n\nDeseja abrir mesmo assim?';
+    if (!confirm(msg)) return;
+  }
   if (rotulo === 'FLASH') {
-    window.location.href = url;
+    window.location.href = info.url;
   } else {
-    window.open(url, '_blank');
+    window.open(info.url, '_blank', 'noopener');
   }
 }
 
