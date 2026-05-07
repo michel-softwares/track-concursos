@@ -141,6 +141,7 @@
     .tp-btn.primary { width: 52px; height: 52px; font-size: 20px; background: linear-gradient(135deg, var(--accent, #4f8ef7), var(--accent2, #7c5cfc)); border: none; color: #fff; box-shadow: 0 4px 16px rgba(79,142,247,0.35); }
     .tp-btn.primary:hover { transform: scale(1.06); box-shadow: 0 6px 20px rgba(79,142,247,0.45); }
     .tp-btn.stop:hover { border-color: var(--red, #f55a5a); color: var(--red, #f55a5a); }
+    .tp-btn.reset:hover { border-color: var(--orange, #f5874a); color: var(--orange, #f5874a); }
 
     /* SESSION LOG */
     .tp-log { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border, #252836); }
@@ -178,7 +179,8 @@
     .tp-pomo-row { display: flex; justify-content: space-between; font-family: var(--mono, monospace); font-size: 12px; color: var(--text3, #555a72); }
 
     /* FINALIZATION MODAL */
-    #tpSessionModal {
+    #tpSessionModal,
+    #tpSoundModal {
       display: none; position: absolute; inset: 0;
       background: var(--bg2, #13161e); z-index: 10000;
       border-radius: 18px; padding: 16px; flex-direction: column;
@@ -206,6 +208,11 @@
     }
     .tp-modal-btn.cancel { background: transparent; border: 1px solid var(--border, #252836); color: var(--text3, #555a72); }
     .tp-modal-btn.save { background: linear-gradient(135deg, var(--accent, #4f8ef7), var(--accent2, #7c5cfc)); color: #fff; }
+    .tp-sound-card { display:flex; flex-direction:column; gap:10px; margin:10px 0; padding:12px; border-radius:12px; background:var(--bg3,#1a1e2a); border:1px solid var(--border,#252836); }
+    .tp-sound-name { font-size:12px; color:var(--text2,#f1f2f6); font-weight:700; word-break:break-word; }
+    .tp-sound-help { font-size:10px; color:var(--text3,#555a72); line-height:1.5; }
+    .tp-sound-row { display:flex; align-items:center; gap:8px; }
+    .tp-sound-row input[type="range"] { flex:1; accent-color:var(--accent,#4f8ef7); }
   `;
   document.head.appendChild(css);
 
@@ -367,6 +374,7 @@
     <div class="tp-handle">
       <span class="tp-handle-title">⏱ Cronômetro</span>
       <div class="tp-actions">
+        <button class="tp-action-btn" id="tpSoundConfig" title="Configurar som">&#9835;</button>
         <button class="tp-action-btn" id="tpMinimize" title="Minimizar">➖</button>
         <button class="tp-action-btn red" id="tpClose" title="Encerrar">✕</button>
       </div>
@@ -457,6 +465,7 @@
         <button class="tp-btn stop" title="Parar" id="tpBtnPomoStop">⏹</button>
         <button class="tp-btn primary" id="tpBtnPomoPlay">▶</button>
         <button class="tp-btn" title="Pular fase" id="tpBtnPomoSkip">⏭</button>
+        <button class="tp-btn reset" title="Descartar e reiniciar Pomodoro" id="tpBtnPomoReset">&#8634;</button>
       </div>
     </div>
     
@@ -502,6 +511,30 @@
         <button class="tp-modal-btn save" id="tpBtnModalSave">✓ Salvar Sessão</button>
       </div>
     </div>
+
+    <div id="tpSoundModal">
+      <div class="tp-modal-title">Som dos cronometros</div>
+      <div class="tp-modal-sub">Use o bip padrao ou carregue um MP3 curto</div>
+      <div class="tp-sound-card">
+        <div class="tp-modal-label">Som atual</div>
+        <div class="tp-sound-name" id="tpSoundName">Bip padrao do Track</div>
+        <div class="tp-sound-help">Recomendado: MP3 curto, de ate poucos segundos, para nao cansar no uso diario.</div>
+        <div class="tp-sound-row">
+          <span class="tp-modal-label" style="margin:0">Volume</span>
+          <input type="range" id="tpSoundVolume" min="10" max="100" value="85">
+          <span id="tpSoundVolumeLabel" class="tp-sound-help">85%</span>
+        </div>
+      </div>
+      <input type="file" id="tpSoundFile" accept=".mp3,audio/mpeg" style="display:none">
+      <div class="tp-modal-btns">
+        <button class="tp-modal-btn cancel" id="tpBtnSoundDefault">Padrao</button>
+        <button class="tp-modal-btn cancel" id="tpBtnSoundUpload">Carregar MP3</button>
+      </div>
+      <div class="tp-modal-btns" style="margin-top:8px">
+        <button class="tp-modal-btn cancel" id="tpBtnSoundTest">Testar</button>
+        <button class="tp-modal-btn save" id="tpBtnSoundClose">Fechar</button>
+      </div>
+    </div>
   `;
   document.body.appendChild(panel);
 
@@ -528,6 +561,16 @@
   const $modalSubtopic = document.getElementById('tpModalSubtopic');
   const $subtopicSelect = document.getElementById('tpSubtopicSelect');
   const $minimize = document.getElementById('tpMinimize');
+  const $soundConfig = document.getElementById('tpSoundConfig');
+  const $soundModal = document.getElementById('tpSoundModal');
+  const $soundName = document.getElementById('tpSoundName');
+  const $soundVolume = document.getElementById('tpSoundVolume');
+  const $soundVolumeLabel = document.getElementById('tpSoundVolumeLabel');
+  const $soundFile = document.getElementById('tpSoundFile');
+  const $btnSoundDefault = document.getElementById('tpBtnSoundDefault');
+  const $btnSoundUpload = document.getElementById('tpBtnSoundUpload');
+  const $btnSoundTest = document.getElementById('tpBtnSoundTest');
+  const $btnSoundClose = document.getElementById('tpBtnSoundClose');
 
   // Free
   const $freeTime = document.getElementById('tpFreeTime');
@@ -548,6 +591,7 @@
   const $btnPomoPlay = document.getElementById('tpBtnPomoPlay');
   const $btnPomoStop = document.getElementById('tpBtnPomoStop');
   const $btnPomoSkip = document.getElementById('tpBtnPomoSkip');
+  const $btnPomoReset = document.getElementById('tpBtnPomoReset');
   const $cfgFoco = document.getElementById('tpCfgFoco');
   const $cfgPausa = document.getElementById('tpCfgPausa');
   const $cfgLonga = document.getElementById('tpCfgLonga');
@@ -631,7 +675,13 @@
   function openSessionModal(durSeconds, origem) {
     modalPendingDur = durSeconds;
     modalPendingOrigem = origem;
-    $modalDuracao.textContent = formatHMS(durSeconds) + ' estudado';
+    if (state.cyclePreset && durSeconds > state.cyclePreset.startRemaining) {
+      var plannedSeconds = Math.max(0, parseInt(state.cyclePreset.startRemaining, 10) || 0);
+      var extraSeconds = Math.max(0, durSeconds - plannedSeconds);
+      $modalDuracao.textContent = formatHMS(plannedSeconds) + ' + ' + formatHMS(extraSeconds) + ' extra';
+    } else {
+      $modalDuracao.textContent = formatHMS(durSeconds) + ' estudado';
+    }
 
     // reset/sync inputs
     $modalAcertos.value = '';
@@ -679,6 +729,9 @@
     const e = parseInt($modalErros.value) || 0;
 
     let savedSessaoId = null;
+    const cyclePresetForSave = state.cyclePreset || null;
+    const cyclePlannedSeconds = cyclePresetForSave ? Math.max(0, parseInt(cyclePresetForSave.startRemaining, 10) || 0) : 0;
+    const cycleExtraSeconds = cyclePresetForSave ? Math.max(0, modalPendingDur - cyclePlannedSeconds) : 0;
     if (cId && typeof CT !== 'undefined') {
       savedSessaoId = CT.registrarSessao({
         concursoId: cId,
@@ -687,7 +740,9 @@
         subtopicoId: subtopicoId,
         duracaoSegundos: modalPendingDur,
         origem: modalPendingOrigem,
-        tipoEstudo: tipo
+        tipoEstudo: tipo,
+        cicloPlanejadoSegundos: cyclePresetForSave ? cyclePlannedSeconds : null,
+        extraSegundos: cycleExtraSeconds || 0
       });
 
       if (a > 0 || e > 0) {
@@ -704,7 +759,7 @@
     }
 
     const matNameInfo = matId ? ($modalMat.options[$modalMat.selectedIndex].text) : (modalPendingOrigem === 'pomodoro' ? 'Pomodoro' : 'Livre');
-    const cPreset = state.cyclePreset || null;
+    const cPreset = cyclePresetForSave;
     const cItemId = cPreset ? cPreset.itemId : null;
     state.sessions.push({ dur: modalPendingDur, mat: matNameInfo, ts: Date.now(), sessaoId: savedSessaoId, materiaId: matId || null, cycleItemId: cItemId });
     renderSessions();
@@ -781,8 +836,62 @@
 
   $close.addEventListener('click', closePopup);
   $minimize.addEventListener('click', minimizePopup);
+  $soundConfig.addEventListener('click', function () {
+    syncTimerSoundUI();
+    $soundModal.style.display = 'flex';
+  });
+  $btnSoundClose.addEventListener('click', function () {
+    $soundModal.style.display = 'none';
+  });
+  $btnSoundUpload.addEventListener('click', function () {
+    $soundFile.click();
+  });
+  $btnSoundDefault.addEventListener('click', function () {
+    timerSoundConfig = { mode: 'default', name: '', dataUrl: '', volume: timerSoundConfig.volume || 0.85 };
+    saveTimerSoundConfig();
+    syncTimerSoundUI();
+    playTimerChime('focus', true);
+  });
+  $btnSoundTest.addEventListener('click', function () {
+    timerSoundConfig.volume = getTimerSoundVolumeFromInput();
+    saveTimerSoundConfig();
+    syncTimerSoundUI();
+    playTimerChime('focus', true);
+  });
+  $soundVolume.addEventListener('input', function () {
+    timerSoundConfig.volume = getTimerSoundVolumeFromInput();
+    saveTimerSoundConfig();
+    syncTimerSoundUI();
+  });
+  $soundFile.addEventListener('change', function () {
+    const file = this.files && this.files[0];
+    if (!file) return;
+    if (!/\.mp3$/i.test(file.name || '') && file.type !== 'audio/mpeg') {
+      alert('Escolha um arquivo .mp3.');
+      this.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function () {
+      try {
+        timerSoundConfig = {
+          mode: 'custom',
+          name: file.name,
+          dataUrl: String(reader.result || ''),
+          volume: getTimerSoundVolumeFromInput()
+        };
+        saveTimerSoundConfig();
+        syncTimerSoundUI();
+        playTimerChime('focus', true);
+      } catch (e) {
+        alert('Nao foi possivel salvar esse MP3. Tente um arquivo mais curto/leve.');
+      }
+    };
+    reader.readAsDataURL(file);
+    this.value = '';
+  });
 
-  // ─── MODE TABS ────────────────────────────────────────
+  // MODE TABS
   $tabFree.addEventListener('click', function () { setMode('free'); });
   $tabPomo.addEventListener('click', function () { setMode('pomo'); });
 
@@ -817,30 +926,142 @@
   }
 
   // ─── FREE MODE ────────────────────────────────────────
+
+  // Soft timer chimes. Kept intentionally short and low-volume because students may hear them many times a day.
+  const TIMER_SOUND_KEY = 'ct_timer_sound_config';
+  const TRACK_DEFAULT_SOUND_URL = 'assets/track-default-timer-bip.mp3';
+  let timerAudioCtx = null;
+  let lastTimerSoundAt = 0;
+  let timerSoundConfig = loadTimerSoundConfig();
+  function loadTimerSoundConfig() {
+    try {
+      const cfg = JSON.parse(localStorage.getItem(TIMER_SOUND_KEY) || '{}');
+      return {
+        mode: cfg.mode === 'custom' ? 'custom' : 'default',
+        name: cfg.name || '',
+        dataUrl: cfg.dataUrl || '',
+        volume: Math.min(1, Math.max(0.1, Number(cfg.volume) || 0.85))
+      };
+    } catch (e) {
+      return { mode: 'default', name: '', dataUrl: '', volume: 0.85 };
+    }
+  }
+  function saveTimerSoundConfig() {
+    localStorage.setItem(TIMER_SOUND_KEY, JSON.stringify(timerSoundConfig));
+  }
+  function getTimerSoundVolumeFromInput() {
+    if (!$soundVolume) return Math.min(1, Math.max(0.1, timerSoundConfig.volume || 0.85));
+    return Math.min(1, Math.max(0.1, Number($soundVolume.value) / 100 || 0.85));
+  }
+  function syncTimerSoundUI() {
+    if (!$soundName) return;
+    $soundName.textContent = timerSoundConfig.mode === 'custom' && timerSoundConfig.name
+      ? timerSoundConfig.name
+      : 'Bip padrao do Track';
+    if ($soundVolume) $soundVolume.value = Math.round((timerSoundConfig.volume || 0.85) * 100);
+    if ($soundVolumeLabel) $soundVolumeLabel.textContent = Math.round((timerSoundConfig.volume || 0.85) * 100) + '%';
+  }
+  function playAudioSource(src) {
+    if (!src) return false;
+    try {
+      const audio = new Audio(src);
+      audio.volume = Math.min(1, Math.max(0.1, timerSoundConfig.volume || 0.85));
+      audio.play().catch(function () {});
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  function playConfiguredTimerSound() {
+    if (timerSoundConfig && timerSoundConfig.mode === 'custom' && timerSoundConfig.dataUrl) {
+      return playAudioSource(timerSoundConfig.dataUrl);
+    }
+    return playAudioSource(TRACK_DEFAULT_SOUND_URL);
+  }
+  function getTimerAudioCtx() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!timerAudioCtx) timerAudioCtx = new AudioCtx();
+    if (timerAudioCtx.state === 'suspended') timerAudioCtx.resume().catch(function () {});
+    return timerAudioCtx;
+  }
+  function playSoftTone(freq, start, duration, gainValue) {
+    const ctx = getTimerAudioCtx();
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, start);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1800, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(gainValue, start + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + duration + 0.03);
+  }
+  function getTimerSoundGain(scale) {
+    const volume = Math.min(1, Math.max(0.1, timerSoundConfig.volume || 0.85));
+    return scale * volume;
+  }
+  function playTimerChime(kind, force) {
+    const now = Date.now();
+    if (!force && now - lastTimerSoundAt < 900) return;
+    if (playConfiguredTimerSound()) {
+      lastTimerSoundAt = now;
+      return;
+    }
+    const ctx = getTimerAudioCtx();
+    if (!ctx) return;
+    lastTimerSoundAt = now;
+    const t = ctx.currentTime + 0.03;
+    if (kind === 'countdown') {
+      playSoftTone(740, t, 0.2, getTimerSoundGain(0.112));
+      playSoftTone(560, t + 0.24, 0.24, getTimerSoundGain(0.096));
+      playSoftTone(560, t + 0.54, 0.18, getTimerSoundGain(0.082));
+    } else if (kind === 'break') {
+      playSoftTone(560, t, 0.22, getTimerSoundGain(0.088));
+    } else {
+      playSoftTone(560, t, 0.18, getTimerSoundGain(0.094));
+      playSoftTone(740, t + 0.22, 0.24, getTimerSoundGain(0.1));
+    }
+  }
+
+  syncTimerSoundUI();
+
   let freeInterval = null;
 
   function updateFreeDisplay() {
     let displaySecs = state.freeSeconds;
     let ringPct = (state.freeSeconds % 3600) / 3600;
+    let cycleExtraSecs = 0;
     
     if (state.cyclePreset) {
-      displaySecs = Math.max(0, state.cyclePreset.startRemaining - state.freeSeconds);
-      ringPct = state.cyclePreset.startRemaining > 0 ? (state.freeSeconds / state.cyclePreset.startRemaining) : 0;
+      const cycleTargetSecs = Math.max(0, parseInt(state.cyclePreset.startRemaining, 10) || 0);
+      const remainingSecs = Math.max(0, cycleTargetSecs - state.freeSeconds);
+      cycleExtraSecs = Math.max(0, state.freeSeconds - cycleTargetSecs);
+      displaySecs = cycleExtraSecs > 0 ? cycleExtraSecs : remainingSecs;
+      ringPct = cycleTargetSecs > 0 ? (state.freeSeconds / cycleTargetSecs) : 0;
     }
 
-    $freeTime.textContent = formatHMS(displaySecs);
+    $freeTime.textContent = state.cyclePreset && cycleExtraSecs > 0 ? '+' + formatHMS(displaySecs) : formatHMS(displaySecs);
     $ringProg.style.strokeDashoffset = 351.86 - (351.86 * Math.min(1, ringPct));
     
     if (state.cyclePreset) {
-        $freeStatus.textContent = displaySecs > 0 ? (state.freeRunning ? 'ESTUDANDO (REGRESSIVO)' : 'PAUSADO') : 'META BATIDA! 🎉';
-        $freeStatus.style.color = displaySecs > 0 ? (state.freeRunning ? 'var(--green,#3ecf8e)' : 'var(--orange,#f5874a)') : 'var(--accent,#4f8ef7)';
+        const isExtra = cycleExtraSecs > 0;
+        $freeStatus.textContent = isExtra ? (state.freeRunning ? 'TEMPO EXTRA' : 'EXTRA PAUSADO') : (displaySecs > 0 ? (state.freeRunning ? 'ESTUDANDO (REGRESSIVO)' : 'PAUSADO') : 'META BATIDA!');
+        $freeStatus.style.color = isExtra ? 'var(--accent,#4f8ef7)' : (displaySecs > 0 ? (state.freeRunning ? 'var(--green,#3ecf8e)' : 'var(--orange,#f5874a)') : 'var(--accent,#4f8ef7)');
     }
 
     // FAB badge
     const badge = document.getElementById('fabBadge');
     if (state.freeRunning || state.pomoRunning) {
       badge.style.display = '';
-      badge.textContent = state.freeRunning ? formatMMSS(displaySecs) : formatMMSS(Math.max(0, state.pomoTotal - state.pomoElapsed));
+      badge.textContent = state.freeRunning ? (state.cyclePreset && cycleExtraSecs > 0 ? '+' + formatMMSS(displaySecs) : formatMMSS(displaySecs)) : formatMMSS(Math.max(0, state.pomoTotal - state.pomoElapsed));
       fab.classList.add('running');
     } else {
       badge.style.display = 'none';
@@ -851,6 +1072,10 @@
   function tickFree() {
     state.freeSeconds++;
     state.lastTick = Date.now();
+    if (state.cyclePreset && state.freeRunning && state.freeSeconds >= state.cyclePreset.startRemaining && !state.cyclePreset.soundPlayed) {
+      state.cyclePreset.soundPlayed = true;
+      playTimerChime('countdown');
+    }
     updateFreeDisplay();
     saveState();
   }
@@ -1045,12 +1270,14 @@
     $btnPomoPlay.textContent = '▶';
 
     if (state.pomoFase === 'foco') {
+      playTimerChime('focus');
       const dur = state.pomoTotal; // segundos do foco
       state.pomoAccumulatedTime = (state.pomoAccumulatedTime || 0) + dur;
 
       state.pomoFocosFeitos++;
       state.pomoFase = state.pomoFocosFeitos % 4 === 0 ? 'longa' : 'pausa';
     } else {
+      playTimerChime('break');
       state.pomoFase = 'foco';
     }
     initPomo();
@@ -1087,9 +1314,30 @@
     }
   }
 
+  function resetPomo() {
+    if ((state.pomoRunning || state.pomoElapsed > 0 || state.pomoAccumulatedTime > 0 || state.pomoFocosFeitos > 0) &&
+        !confirm('Descartar o Pomodoro atual e voltar para o ciclo 1? O tempo acumulado nao sera salvo.')) {
+      return;
+    }
+    clearInterval(pomoInterval);
+    state.pomoRunning = false;
+    state.pomoFase = 'foco';
+    state.pomoFocosFeitos = 0;
+    state.pomoTotal = 0;
+    state.pomoElapsed = 0;
+    state.pomoAccumulatedTime = 0;
+    state.lastTick = null;
+    $btnPomoPlay.textContent = String.fromCharCode(9654);
+    initPomo();
+    updatePomoCycles();
+    updateFaseBadge();
+    saveState();
+  }
+
   $btnPomoPlay.addEventListener('click', togglePomo);
   $btnPomoStop.addEventListener('click', stopPomo);
   $btnPomoSkip.addEventListener('click', nextPomoFase);
+  $btnPomoReset.addEventListener('click', resetPomo);
 
   [$cfgFoco, $cfgPausa, $cfgLonga].forEach(function (inp) {
     inp.addEventListener('change', function () {

@@ -61,6 +61,11 @@
   .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
   .section-left{display:flex;align-items:center;gap:10px;}
   .section-title{font-size:16px;font-weight:600;color:var(--text);}
+  .section-title-group{display:flex;flex-direction:column;gap:4px;}
+  .section-kicker{font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent);}
+  .section-desc{font-size:12px;color:var(--text3);line-height:1.5;max-width:560px;}
+  .section-header.secondary{margin-top:40px;}
+  .section-header.secondary .section-kicker{color:var(--accent2);}
   .section-count{font-family:var(--mono);font-size:12px;color:var(--text3);background:var(--bg3);border:1px solid var(--border);padding:3px 10px;border-radius:20px;}
   .btn-new{display:flex;align-items:center;gap:7px;padding:9px 18px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:8px;color:#fff;font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;box-shadow:0 4px 16px rgba(79,142,247,0.3);}
   .btn-new:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(79,142,247,0.4);}
@@ -68,9 +73,15 @@
   .concurso-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow:hidden;cursor:pointer;transition:all 0.2s;position:relative;animation:cardIn 0.4s ease both;display:flex;flex-direction:column;height:100%;}
   @keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
   .concurso-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,0.3);}
+  .concurso-card.dragging{opacity:0.2;transform:none;box-shadow:none;}
+  .concurso-card.drag-ghost{position:fixed;z-index:50000;pointer-events:none;opacity:0.96;box-shadow:0 18px 60px rgba(0,0,0,0.45);transform:rotate(0.6deg) scale(1.01);transition:none;}
+  .concurso-placeholder{border:1px dashed rgba(79,142,247,0.55);border-radius:16px;background:rgba(79,142,247,0.06);box-shadow:inset 0 0 0 1px rgba(79,142,247,0.12);}
+  .concurso-card.drag-over{border-color:var(--accent);box-shadow:0 0 0 1px rgba(79,142,247,0.3),0 12px 40px rgba(0,0,0,0.3);}
   .concurso-card.aprovado{border-color:var(--green);box-shadow:0 0 0 1px rgba(62,207,142,0.3),0 8px 32px rgba(62,207,142,0.15);}
   .concurso-card.cr{border-color:var(--yellow);box-shadow:0 0 0 1px rgba(255,215,0,0.3),0 8px 32px rgba(255,215,0,0.15);}
-  .card-top-stripe{height:3px;}
+  .card-top-stripe{height:3px;cursor:grab;position:relative;overflow:visible;}
+  .card-top-stripe:active{cursor:grabbing;}
+  .card-top-stripe::before{content:'';position:absolute;left:0;right:0;top:0;height:18px;}
   .card-body{padding:20px;flex:1;}
   .card-inst{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
   .card-logo{width:84px;height:84px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:40px;flex-shrink:0;border:1px solid var(--border);background:var(--bg3);}
@@ -673,12 +684,28 @@
 
   <div class="section-header">
     <div class="section-left">
-      <div class="section-title">Em andamento</div>
-      <div class="section-count" id="cntAtivos">0 concursos</div>
+      <div class="section-title-group">
+        <div class="section-kicker">Concursos em FOCO TOTAL 🎯</div>
+        <div class="section-title">Prioridade absoluta</div>
+        <div class="section-desc">Concursos que estao no centro da sua rotina agora.</div>
+      </div>
+      <div class="section-count" id="cntFoco">0 concursos</div>
     </div>
     <button class="btn-new" onclick="location.href='cadastro_edital.html'">+ Cadastrar Novo Concurso</button>
   </div>
-  <div class="cards-grid" id="gridAtivos"></div>
+  <div class="cards-grid contest-drop-zone" id="gridFoco" data-contest-group="foco"></div>
+
+  <div class="section-header secondary">
+    <div class="section-left">
+      <div class="section-title-group">
+        <div class="section-kicker">Concursos NA MIRA</div>
+        <div class="section-title">Possibilidades futuras</div>
+        <div class="section-desc">Concursos que voce quer manter por perto, mas ainda nao esta focando 100%.</div>
+      </div>
+      <div class="section-count" id="cntMira">0 concursos</div>
+    </div>
+  </div>
+  <div class="cards-grid contest-drop-zone" id="gridMira" data-contest-group="mira"></div>
 
   <div id="secRealizados" style="display:none">
     <div class="section-divider">
@@ -777,6 +804,21 @@ function logoHTML(c, size='84px') {
   if (c.logoBase64) return `<div class="card-logo" style="width:${size};height:${size};padding:0;overflow:hidden"><img src="${c.logoBase64}" style="width:100%;height:100%;object-fit:cover"></div>`;
   return `<div class="card-logo">${c.logoEmoji||'🏛️'}</div>`;
 }
+function concursoGrupo(c){
+  return c && c.grupoMeusConcursos === 'mira' ? 'mira' : 'foco';
+}
+function concursoOrdem(c){
+  const n = Number(c && c.ordemMeusConcursos);
+  return Number.isFinite(n) ? n : Number.MAX_SAFE_INTEGER;
+}
+function ordenarMeusConcursos(lista){
+  return lista.slice().sort((a,b) => {
+    const oa = concursoOrdem(a);
+    const ob = concursoOrdem(b);
+    if (oa !== ob) return oa - ob;
+    return String(a.criadoEm || '').localeCompare(String(b.criadoEm || '')) || String(a.nome || '').localeCompare(String(b.nome || ''));
+  });
+}
 function cardAtivo(c){
   const top=CT.getTopicos().filter(t=>t.concursoId===c.id);
   const est=top.filter(t=>t.estudado).length;
@@ -818,9 +860,8 @@ function cardAtivo(c){
   const timerEl=c.preEdital
     ?`<div class="card-pre-edital"><div class="card-pre-tag">Pré-edital</div><div class="card-rocket-row">${rocketImg}<div class="card-coberto">coberto <span>x${c.coberto||0}</span></div></div></div>`
     :`<div class="card-timer"><div class="card-timer-num" style="color:${dias==null?'var(--accent)':dias<=7?'var(--red)':dias<=30?'var(--orange)':'var(--accent)'}">${dias??'-'}</div><div class="card-timer-label">dias p/ prova</div>${cobertoPos}</div>`;
-
-  return `<div class="concurso-card" onclick="abrirDash('${c.id}')" style="cursor:pointer">
-    <div class="card-top-stripe" style="background:${stripe(c)}"></div>
+  return `<div class="concurso-card" data-contest-card data-contest-id="${c.id}" draggable="false" onclick="abrirDash('${c.id}')" style="cursor:pointer">
+    <div class="card-top-stripe" data-drag-handle title="Arraste para reorganizar" style="background:${stripe(c)}"></div>
     <div class="card-body">
       <div class="card-inst">
         ${logoHTML(c)}
@@ -1117,6 +1158,8 @@ function render(){
   renderBackupInfo();
   const todos=CT.getConcursos();
   const ativos=todos.filter(c=>!c.realizado);
+  const foco=ordenarMeusConcursos(ativos.filter(c=>concursoGrupo(c)==='foco'));
+  const mira=ordenarMeusConcursos(ativos.filter(c=>concursoGrupo(c)==='mira'));
   const realizados=todos.filter(c=>c.realizado).sort((a,b) => (b.dataProva||'').localeCompare(a.dataProva||''));
   const s=CT.estatisticasGerais();
   document.getElementById('sHoras').textContent=s.horasTotais||'0h';
@@ -1141,16 +1184,147 @@ function render(){
     ${nAgu > 0 ? `<div class="stat-sub-row" style="color:var(--text)"><span class="stat-sub-num">${nAgu}</span> Aguardando Resultado</div>` : ''}
   `;
 
-  document.getElementById('cntAtivos').textContent=ativos.length+' concurso'+(ativos.length!==1?'s':'');
-  const gA=document.getElementById('gridAtivos');
+  document.getElementById('cntFoco').textContent=foco.length+' concurso'+(foco.length!==1?'s':'');
+  document.getElementById('cntMira').textContent=mira.length+' concurso'+(mira.length!==1?'s':'');
+  const gF=document.getElementById('gridFoco');
+  const gM=document.getElementById('gridMira');
   if(!ativos.length){
-    gA.innerHTML=`<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">Nenhum concurso ainda</div><div class="empty-sub">Adicione seu primeiro concurso para começar!</div></div>`;
+    gF.innerHTML=`<div class="empty-state"><div class="empty-icon">*</div><div class="empty-title">Nenhum concurso ainda</div><div class="empty-sub">Adicione seu primeiro concurso para comecar!</div></div>`;
+    gM.innerHTML='';
   }else{
-    gA.innerHTML=ativos.map(cardAtivo).join('')+`<div class="add-card" onclick="location.href='cadastro_edital.html'"><div class="add-icon">+</div><div class="add-text">Novo concurso</div><div class="add-sub">Importe JSON ou cadastre manualmente</div></div>`;
+    gF.innerHTML=(foco.length?foco.map(cardAtivo).join(''):`<div class="empty-state"><div class="empty-icon">*</div><div class="empty-title">Nada em foco total</div><div class="empty-sub">Mova para ca os concursos que voce vai atacar agora.</div></div>`)+`<div class="add-card" onclick="location.href='cadastro_edital.html'"><div class="add-icon">+</div><div class="add-text">Novo concurso</div><div class="add-sub">Importe JSON ou cadastre manualmente</div></div>`;
+    gM.innerHTML=mira.length?mira.map(cardAtivo).join(''):`<div class="empty-state"><div class="empty-icon">*</div><div class="empty-title">Nenhum concurso na mira</div><div class="empty-sub">Use o botao dos cards ou arraste pelo topo para deixar oportunidades futuras aqui.</div></div>`;
   }
+  setupContestDragAndDrop();
   const secR=document.getElementById('secRealizados');
   if(realizados.length){secR.style.display='';document.getElementById('gridRealizados').innerHTML=realizados.map(cardRealizado).join('');}
   else secR.style.display='none';
+}
+function salvarOrganizacaoMeusConcursos(group, orderedIds){
+  const list = CT.getConcursos();
+  const groupSet = new Set(orderedIds.map(String));
+  list.forEach(c => {
+    if (groupSet.has(String(c.id))) c.grupoMeusConcursos = group;
+  });
+  orderedIds.forEach((id, idx) => {
+    const c = list.find(item => String(item.id) === String(id));
+    if (c) c.ordemMeusConcursos = idx + 1;
+  });
+  CT._set('ct_concursos', list);
+}
+function moverGrupoConcurso(id, targetGroup){
+  const list = CT.getConcursos();
+  const c = list.find(item => String(item.id) === String(id));
+  if (!c) return;
+  const nextGroup = targetGroup || (concursoGrupo(c) === 'mira' ? 'foco' : 'mira');
+  const nextOrder = Math.max(0, ...list.filter(item => !item.realizado && concursoGrupo(item) === nextGroup).map(concursoOrdem).filter(Number.isFinite)) + 1;
+  c.grupoMeusConcursos = nextGroup;
+  c.ordemMeusConcursos = Number.isFinite(nextOrder) ? nextOrder : 1;
+  CT._set('ct_concursos', list);
+  render();
+}
+let _contestDrag = null;
+function setupContestDragAndDrop(){
+  document.querySelectorAll('[data-contest-card]').forEach(card => {
+    const handle = card.querySelector('[data-drag-handle]');
+    if (!handle) return;
+    handle.addEventListener('mousedown', e => startContestPointerDrag(e, card));
+    handle.addEventListener('click', e => e.stopPropagation());
+  });
+}
+function startContestPointerDrag(e, card){
+  if (e.button !== 0 || _contestDrag) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const rect = card.getBoundingClientRect();
+  const placeholder = document.createElement('div');
+  placeholder.className = 'concurso-placeholder';
+  placeholder.style.width = rect.width + 'px';
+  placeholder.style.minHeight = rect.height + 'px';
+  const ghost = card.cloneNode(true);
+  ghost.classList.add('drag-ghost');
+  ghost.style.left = rect.left + 'px';
+  ghost.style.top = rect.top + 'px';
+  ghost.style.width = rect.width + 'px';
+  ghost.style.height = rect.height + 'px';
+  card.parentNode.insertBefore(placeholder, card);
+  card.classList.add('dragging');
+  card.style.display = 'none';
+  document.body.appendChild(ghost);
+  _contestDrag = {
+    card,
+    ghost,
+    placeholder,
+    offsetX: e.clientX - rect.left,
+    offsetY: e.clientY - rect.top,
+    lastZone: card.closest('.contest-drop-zone')
+  };
+  document.body.style.userSelect = 'none';
+  window.addEventListener('mousemove', moveContestPointerDrag);
+  window.addEventListener('mouseup', endContestPointerDrag, { once: true });
+  moveContestPointerDrag(e);
+}
+function moveContestPointerDrag(e){
+  if (!_contestDrag) return;
+  const d = _contestDrag;
+  d.ghost.style.left = (e.clientX - d.offsetX) + 'px';
+  d.ghost.style.top = (e.clientY - d.offsetY) + 'px';
+  const zone = getContestDropZoneAt(e.clientX, e.clientY) || d.lastZone;
+  if (!zone) return;
+  d.lastZone = zone;
+  const target = getContestInsertTarget(zone, e.clientX, e.clientY);
+  if (target && target !== d.placeholder) {
+    if (target.place === 'after') target.card.after(d.placeholder);
+    else zone.insertBefore(d.placeholder, target.card);
+  } else if (!target) {
+    const addCard = zone.querySelector('.add-card');
+    if (addCard) zone.insertBefore(d.placeholder, addCard);
+    else zone.appendChild(d.placeholder);
+  }
+}
+function endContestPointerDrag(){
+  if (!_contestDrag) return;
+  const d = _contestDrag;
+  const zone = d.placeholder.closest('.contest-drop-zone');
+  d.placeholder.replaceWith(d.card);
+  d.card.classList.remove('dragging');
+  d.card.style.display = '';
+  d.ghost.remove();
+  document.body.style.userSelect = '';
+  window.removeEventListener('mousemove', moveContestPointerDrag);
+  _contestDrag = null;
+  if (zone) {
+    const group = zone.dataset.contestGroup || 'foco';
+    const ids = Array.from(zone.querySelectorAll('[data-contest-card]')).map(card => card.dataset.contestId).filter(Boolean);
+    salvarOrganizacaoMeusConcursos(group, ids);
+  }
+  render();
+}
+function getContestDropZoneAt(x, y){
+  return Array.from(document.querySelectorAll('.contest-drop-zone')).find(zone => {
+    const box = zone.getBoundingClientRect();
+    return x >= box.left && x <= box.right && y >= box.top - 24 && y <= box.bottom + 24;
+  });
+}
+function getContestInsertTarget(zone, x, y){
+  const cards = Array.from(zone.querySelectorAll('[data-contest-card]:not(.dragging)'));
+  if (!cards.length) return null;
+  let nearest = null;
+  let best = Infinity;
+  cards.forEach(card => {
+    const box = card.getBoundingClientRect();
+    const cx = box.left + box.width / 2;
+    const cy = box.top + box.height / 2;
+    const rowWeight = Math.abs(y - cy) * 2.2;
+    const colWeight = Math.abs(x - cx);
+    const score = rowWeight + colWeight;
+    if (score < best) {
+      best = score;
+      nearest = { card, box };
+    }
+  });
+  if (!nearest) return null;
+  return { card: nearest.card, place: x > nearest.box.left + nearest.box.width / 2 ? 'after' : 'before' };
 }
 function abrirDash(id){sessionStorage.setItem('ct_concurso_ativo',id);location.href='dashboard.html';}
 function toggleStat(id,v){const c=CT.getConcurso(id);if(!c)return;c.contarEstatisticas=v;CT.saveConcurso(c);render();}

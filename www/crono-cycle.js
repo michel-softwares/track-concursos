@@ -557,8 +557,7 @@
   var cycleTimer = {
     preset: null,
     pending: null,
-    bound: false,
-    autoStop: false
+    bound: false
   };
   
   function refundCycleTime(itemId, secondsToRefund, sessaoId) {
@@ -639,6 +638,7 @@
     
     var studiedSeconds = Math.max(0, parseInt(state.freeSeconds, 10) || 0);
     var remainingSeconds = Math.max(0, cycleTimer.preset.startRemaining - studiedSeconds);
+    var extraSeconds = Math.max(0, studiedSeconds - cycleTimer.preset.startRemaining);
     cycleTimer.pending = { itemId: cycleTimer.preset.itemId, materiaId: cycleTimer.preset.materiaId || '', studiedSeconds: studiedSeconds, remainingSeconds: remainingSeconds };
     
     var isRevision = !!state.isRevisionCard;
@@ -661,14 +661,8 @@
     // UI feedback in the popup (handled by timer-popup.js, but we can add meta info)
     if (nodes.hint) {
       nodes.hint.style.display = '';
-      nodes.hint.innerHTML = '<strong style="display:block;color:var(--text);margin-bottom:4px">Ciclo de estudos</strong>' + cycleTimer.preset.materiaNome + '<br>' + formatHMS(studiedSeconds) + ' estudado(s) de ' + formatHMS(cycleTimer.preset.startRemaining) + ' planejado(s)';
-    }
-    if (state.freeRunning && remainingSeconds <= 0 && !cycleTimer.autoStop) {
-      cycleTimer.autoStop = true;
-      setTimeout(function () {
-        if (nodes.stop) nodes.stop.click();
-        setTimeout(function () { cycleTimer.autoStop = false; }, 400);
-      }, 0);
+      var extraLabel = extraSeconds > 0 ? '<br><span style="color:var(--accent);font-weight:800">+' + formatHMS(extraSeconds) + ' extra</span>' : '';
+      nodes.hint.innerHTML = '<strong style="display:block;color:var(--text);margin-bottom:4px">Ciclo de estudos</strong>' + cycleTimer.preset.materiaNome + '<br>' + formatHMS(studiedSeconds) + ' estudado(s) de ' + formatHMS(cycleTimer.preset.startRemaining) + ' planejado(s)' + extraLabel;
     }
   }
   function openCycleTimer(item) {
@@ -973,7 +967,7 @@ empty.textContent = 'Monte as matérias e escolha o ciclo de estudos para organi
       }
 
       if (item.status === 'done' || item.status === 'skipped') {
-        row.style.opacity = '0.5';
+        row.style.filter = 'saturate(0.65) brightness(0.78)';
       }
 
       timeBtn.onclick = function (e) {
