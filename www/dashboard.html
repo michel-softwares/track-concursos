@@ -2696,7 +2696,7 @@
           </div>
           <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px">
             <div><label style="font-size:9px; color:var(--text3); display:block; margin-bottom:2px">Questões</label><input type="number" value="${it.q}" oninput="updateMatVal('${g.id}','${m.id}','q',this.value)" style="width:100%; background:var(--bg4); border:1px solid var(--border2); border-radius:6px; padding:6px; color:var(--text); font-size:12px"></div>
-            <div><label style="font-size:9px; color:var(--text3); display:block; margin-bottom:2px">Peso</label><input type="number" step="0.1" value="${it.w}" oninput="updateMatVal('${g.id}','${m.id}','w',this.value)" style="width:100%; background:var(--bg4); border:1px solid var(--border2); border-radius:6px; padding:6px; color:var(--text); font-size:12px"></div>
+            <div><label style="font-size:9px; color:var(--text3); display:block; margin-bottom:2px">${isAreaMean ? 'Peso na media' : 'Peso'}</label><input type="number" step="0.1" value="${it.w}" oninput="updateMatVal('${g.id}','${m.id}','w',this.value)" style="width:100%; background:var(--bg4); border:1px solid var(--border2); border-radius:6px; padding:6px; color:var(--text); font-size:12px"></div>
           </div>
         </div>
       ` : '';
@@ -2752,7 +2752,7 @@
         config.groups = groups;
       }
       config.groups = Array.isArray(config.groups) ? config.groups : [];
-      config.scoringMode = config.scoringMode === 'cebraspe' ? 'cebraspe' : 'tradicional';
+      config.scoringMode = ['cebraspe', 'media_areas'].includes(config.scoringMode) ? config.scoringMode : 'tradicional';
       const penalty = Number(config.errorPenalty);
       config.errorPenalty = Number.isFinite(penalty) && penalty >= 0 ? Math.round(penalty * 10) / 10 : 1;
       return config;
@@ -2780,6 +2780,7 @@
       }
 
       const isCespe = config.scoringMode === 'cebraspe';
+      const isAreaMean = config.scoringMode === 'media_areas';
       const errorPenalty = Number(config.errorPenalty || 1);
       const materias = CT.getMaterias(cId);
       let totalGlobal = 0;
@@ -2815,19 +2816,21 @@
             if (!materia) return '';
             const questoes = Math.max(0, Number(it.q || 0));
             const peso = Math.max(0, Number(it.w || 0));
-            const score = isCespe ? questoes : (questoes * peso);
+            const score = isAreaMean ? peso : (isCespe ? questoes : (questoes * peso));
             groupScore += score;
             return `
               <div class="prova-stat-row">
-                <div style="font-weight:600; flex:1; padding-right:15px; word-break:break-word">${materia.nome}</div>
+                <div style="font-weight:600; flex:1; padding-right:15px; word-break:break-word">${materia.nome}${Number(it.minPts || 0) > 0 ? `<div style="font-size:10px; color:var(--red); font-weight:700; margin-top:2px">Nota min.: ${formatPainelNumero(it.minPts)}</div>` : ''}</div>
                 <div style="display:flex; align-items:center; gap:12px; color:var(--text3); font-size:12px">
                   <div style="text-align:right; white-space:nowrap">
                     ${isCespe
                       ? `<span style="font-family:var(--mono)">${questoes} questões</span> • <span style="font-family:var(--mono)">+1 / -${formatPainelNumero(errorPenalty)}</span>`
-                      : `<span style="font-family:var(--mono)">${questoes} questões</span> x <span style="font-family:var(--mono)">${formatPainelNumero(peso)} (peso)</span>`}
+                      : (isAreaMean
+                        ? `<span style="font-family:var(--mono)">${questoes} questões</span> • peso <span style="font-family:var(--mono)">${formatPainelNumero(peso)}</span> na média`
+                        : `<span style="font-family:var(--mono)">${questoes} questões</span> x <span style="font-family:var(--mono)">${formatPainelNumero(peso)} (peso)</span>`)}
                   </div>
-                  <div style="font-weight:700; color:var(--text2); text-align:right; width:56px; white-space:nowrap">
-                    ${formatPainelNumero(score)} pts
+                  <div style="font-weight:700; color:var(--text2); text-align:right; width:74px; white-space:nowrap">
+                    ${isAreaMean ? '10,0000' : `${formatPainelNumero(score)} pts`}
                   </div>
                 </div>
               </div>
@@ -2837,7 +2840,7 @@
         } else if (Number(g.q || 0) > 0) {
           const blocoQuestoes = Math.max(0, Number(g.q || 0));
           const blocoPeso = Math.max(0, Number(g.w || 0));
-          groupScore = isCespe ? blocoQuestoes : (blocoQuestoes * blocoPeso);
+          groupScore = isAreaMean ? blocoPeso : (isCespe ? blocoQuestoes : (blocoQuestoes * blocoPeso));
           totalGlobal += groupScore;
           itemsHtml = `
             <div class="prova-stat-row" style="opacity:0.8">
@@ -2846,7 +2849,9 @@
                 <div style="text-align:right; white-space:nowrap">
                   ${isCespe
                     ? `<span style="font-family:var(--mono)">${blocoQuestoes} questões</span> • <span style="font-family:var(--mono)">+1 / -${formatPainelNumero(errorPenalty)}</span>`
-                    : `<span style="font-family:var(--mono)">${blocoQuestoes} questões</span> x <span style="font-family:var(--mono)">${formatPainelNumero(blocoPeso)} (peso)</span>`}
+                    : (isAreaMean
+                      ? `<span style="font-family:var(--mono)">${blocoQuestoes} questões</span> • peso <span style="font-family:var(--mono)">${formatPainelNumero(blocoPeso)}</span> na média`
+                      : `<span style="font-family:var(--mono)">${blocoQuestoes} questões</span> x <span style="font-family:var(--mono)">${formatPainelNumero(blocoPeso)} (peso)</span>`)}
                 </div>
                 <div style="width:70px"></div>
               </div>
@@ -2858,14 +2863,14 @@
           <div style="margin-bottom:1px">
             <div class="prova-group-header">
               <div class="prova-group-title" style="color:${g.type === 'redacao' ? 'var(--orange)' : 'var(--accent)'}">${g.name}</div>
-              <div class="prova-group-pts">${formatPainelNumero(groupScore)} pts</div>
+              <div class="prova-group-pts">${isAreaMean && g.type !== 'redacao' ? '10,0000' : `${formatPainelNumero(groupScore)} pts`}${Number(g.minPts || 0) > 0 ? `<div style="font-size:10px;color:var(--red);font-weight:700;margin-top:2px">min. ${formatPainelNumero(g.minPts)}</div>` : ''}</div>
             </div>
             ${itemsHtml || '<div style="padding:10px 14px; font-size:11px; color:var(--text3); font-style:italic">Nenhuma informação adicionada</div>'}
           </div>
         `;
       }).join('');
 
-      notaEl.textContent = 'Nota Máx: ' + formatPainelNumero(totalGlobal);
+      notaEl.textContent = 'Nota Máx: ' + (isAreaMean ? '10,0000' : formatPainelNumero(totalGlobal));
     }
 
     function abrirModalConfigProva() {
@@ -2888,6 +2893,7 @@
         localConfig.groups.forEach(g => { if (g.items) g.items.forEach(it => idSet.add(it.id)); });
         const disponiveis = materias.filter(m => !idSet.has(m.id));
         const isCespe = localConfig.scoringMode === 'cebraspe';
+        const isAreaMean = localConfig.scoringMode === 'media_areas';
 
         overlay.innerHTML = `
           <div class="modal-content report-modal" style="width:900px; max-width:96vw; height:90vh; display:flex; flex-direction:column">
@@ -2895,7 +2901,7 @@
             <div class="report-header" style="display:flex; justify-content:space-between; align-items:center">
               <div>
                 <h2 style="font-size:20px">Configuração detalhada da prova</h2>
-                <p style="color:var(--text3); font-size:13px">Escolha entre o método tradicional por peso ou o modelo CESPE/CEBRASPE com penalidade por erro.</p>
+                <p style="color:var(--text3); font-size:13px">Escolha entre pontos por peso, CESPE/CEBRASPE ou media por ?reas em escala 0-10.</p>
               </div>
               <div style="display:flex; gap:10px">
                 <button class="btn-modal secondary" onclick="addNovoBlocoConfig('standard')" style="padding:8px 14px; font-size:12px; font-weight:600">+ Bloco Comum</button>
@@ -2908,7 +2914,8 @@
                 <div>
                   <div style="font-size:11px; font-weight:800; color:var(--text3); margin-bottom:6px; text-transform:uppercase; letter-spacing:1px">Método de correção</div>
                   <select onchange="updatePainelMode(this.value)" style="width:100%; background:var(--bg3); border:1px solid var(--border2); border-radius:10px; padding:10px 12px; color:var(--text); font-size:13px; outline:none">
-                    <option value="tradicional" ${!isCespe ? 'selected' : ''}>Tradicional por pesos</option>
+                    <option value="tradicional" ${(!isCespe && !isAreaMean) ? 'selected' : ''}>Tradicional por pesos</option>
+                    <option value="media_areas" ${isAreaMean ? 'selected' : ''}>Media por areas (0-10)</option>
                     <option value="cebraspe" ${isCespe ? 'selected' : ''}>CESPE / CEBRASPE</option>
                   </select>
                 </div>
@@ -2921,7 +2928,9 @@
               <div style="margin-top:8px; font-size:11px; color:var(--text3); line-height:1.55">
                 ${isCespe
                   ? `Modo atual: +1 por acerto, -${formatPainelNumero(localConfig.errorPenalty)} por erro e 0 ponto em branco. No simulado, o usuário informa acertos e em branco para o Track deduzir os erros.`
-                  : 'Modo atual: nota calculada por quantidade de questões x peso de cada matéria.'}
+                  : (isAreaMean
+                    ? 'Modo atual: cada materia vira uma nota de 0 a 10; os pesos formam a media final. Ex.: MF = (LP + 2CE) / 3.'
+                    : 'Modo atual: nota calculada por quantidade de questoes x peso de cada materia.')}
               </div>
             </div>
 
@@ -2938,7 +2947,7 @@
                 </div>
               </div>
               <div id="listaDeBlocos" style="display:flex; flex-direction:column; gap:20px; overflow-y:auto; padding-right:10px">
-                ${localConfig.groups.map(g => renderBlocoConfigPainel(g, isCespe, materias)).join('')}
+                ${localConfig.groups.map(g => renderBlocoConfigPainel(g, isCespe, isAreaMean, materias)).join('')}
               </div>
             </div>
             <div class="report-footer">
@@ -2950,7 +2959,7 @@
         document.body.appendChild(overlay);
       };
 
-      function renderBlocoConfigPainel(g, isCespe, materiasList) {
+      function renderBlocoConfigPainel(g, isCespe, isAreaMean, materiasList) {
         const isRed = g.type === 'redacao';
         return `
           <div class="prova-drop-zone" ondragover="allowDropProva(event)" ondragleave="dragLeaveProva(this)" ondrop="dropProva(event, '${g.id}')"
@@ -2961,7 +2970,7 @@
                      style="background:transparent; border:none; border-bottom:1px solid var(--border2); color:${isRed ? 'var(--orange)' : 'var(--accent)'}; font-size:14px; font-weight:800; text-transform:uppercase; outline:none; padding:4px 0; width:250px">
               <span style="font-size:10px; font-weight:700; color:var(--text3); background:var(--bg2); padding:2px 6px; border-radius:4px">${isRed ? 'REDAÇÃO' : (isCespe ? 'CESPE' : 'PADRÃO')}</span>
             </div>
-            ${isRed ? renderConfigRedacaoPainel(g) : renderConfigStandardPainel(g, isCespe, materiasList)}
+            ${isRed ? renderConfigRedacaoPainel(g) : renderConfigStandardPainel(g, isCespe, isAreaMean, materiasList)}
           </div>
         `;
       }
@@ -2996,7 +3005,7 @@
         `;
       }
 
-      function renderConfigStandardPainel(g, isCespe, materiasList) {
+      function renderConfigStandardPainel(g, isCespe, isAreaMean, materiasList) {
         const itemsHtml = (g.items || []).map(it => {
           const materia = materiasList.find(x => x.id === it.id);
           if (!materia) return '';
@@ -3004,22 +3013,27 @@
             <div style="background:var(--bg2); border:1px solid var(--border2); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:8px">
               <div style="display:flex; justify-content:space-between; align-items:center">
                 <span style="font-size:11px; font-weight:700">${materia.nome}</span>
-                <button onclick="removerMatDoBloco('${g.id}', '${materia.id}')" style="color:var(--red); background:none; border:none; cursor:pointer; font-size:14px">✕</button>
+                <button onclick="removerMatDoBloco('${g.id}', '${materia.id}')" style="color:var(--red); background:none; border:none; cursor:pointer; font-size:14px">x</button>
               </div>
-              <div style="display:grid; grid-template-columns:${isCespe ? '1fr' : '1fr 1fr'}; gap:10px">
-                <div><label style="font-size:9px; color:var(--text3); display:block; margin-bottom:2px">Questões</label><input type="number" value="${it.q}" oninput="updateMatVal('${g.id}','${materia.id}','q',this.value)" style="width:100%; background:var(--bg4); border:1px solid var(--border2); border-radius:6px; padding:6px; color:var(--text); font-size:12px"></div>
-                ${isCespe ? '' : `<div><label style="font-size:9px; color:var(--text3); display:block; margin-bottom:2px">Peso</label><input type="number" step="0.1" value="${it.w}" oninput="updateMatVal('${g.id}','${materia.id}','w',this.value)" style="width:100%; background:var(--bg4); border:1px solid var(--border2); border-radius:6px; padding:6px; color:var(--text); font-size:12px"></div>`}
+              <div style="display:grid; grid-template-columns:${isCespe ? '1fr 1fr' : '1fr 1fr 1fr'}; gap:10px">
+                <div><label style="font-size:9px; color:var(--text3); display:block; margin-bottom:2px">Questoes</label><input type="number" value="${it.q}" oninput="updateMatVal('${g.id}','${materia.id}','q',this.value)" style="width:100%; background:var(--bg4); border:1px solid var(--border2); border-radius:6px; padding:6px; color:var(--text); font-size:12px"></div>
+                ${isCespe ? '' : `<div><label style="font-size:9px; color:var(--text3); display:block; margin-bottom:2px">${isAreaMean ? 'Peso na media' : 'Peso'}</label><input type="number" step="0.1" value="${it.w}" oninput="updateMatVal('${g.id}','${materia.id}','w',this.value)" style="width:100%; background:var(--bg4); border:1px solid var(--border2); border-radius:6px; padding:6px; color:var(--text); font-size:12px"></div>`}
+                <div><label style="font-size:9px; color:var(--text3); display:block; margin-bottom:2px">Nota min.</label><input type="number" step="0.0001" value="${it.minPts || ''}" placeholder="0" oninput="updateMatVal('${g.id}','${materia.id}','minPts',this.value)" style="width:100%; background:var(--bg4); border:1px solid var(--border2); border-radius:6px; padding:6px; color:var(--text); font-size:12px"></div>
               </div>
-              ${isCespe ? `<div style="font-size:10px; color:var(--text3)">+1 por acerto, -${formatPainelNumero(localConfig.errorPenalty)} por erro e 0 em branco.</div>` : ''}
+              ${isCespe ? `<div style="font-size:10px; color:var(--text3)">+1 por acerto, -${formatPainelNumero(localConfig.errorPenalty)} por erro e 0 em branco.</div>` : (isAreaMean ? `<div style="font-size:10px; color:var(--text3)">Nota da materia = acertos / questoes x 10. Este peso entra na media final.</div>` : '')}
             </div>
           `;
         }).join('');
 
+        const blocoMinInput = `<div><label style="font-size:9px">Nota min.</label><input type="number" step="0.0001" value="${g.minPts || ''}" placeholder="0" oninput="updateGroupVal('${g.id}','minPts',this.value)" style="width:80px"></div>`;
         const blocoFallback = isCespe
-          ? `<div style="background:rgba(255,165,0,0.03); border:1px dashed var(--border2); border-radius:10px; padding:15px; display:flex; align-items:center; gap:15px"><div style="font-size:11px; color:var(--text3); flex:1">Bloco sem divisão por matéria?</div><div style="display:flex; gap:10px"><div><label style="font-size:9px">Questões</label><input type="number" value="${g.q || 0}" oninput="updateGroupVal('${g.id}','q',this.value)" style="width:70px"></div></div></div>`
-          : `<div style="background:rgba(255,165,0,0.03); border:1px dashed var(--border2); border-radius:10px; padding:15px; display:flex; align-items:center; gap:15px"><div style="font-size:11px; color:var(--text3); flex:1">Bloco sem divisão por matéria?</div><div style="display:flex; gap:10px"><div><label style="font-size:9px">Questões</label><input type="number" value="${g.q || 0}" oninput="updateGroupVal('${g.id}','q',this.value)" style="width:70px"></div><div><label style="font-size:9px">Peso</label><input type="number" step="0.1" value="${g.w || 1}" oninput="updateGroupVal('${g.id}','w',this.value)" style="width:70px"></div></div></div>`;
+          ? `<div style="background:rgba(255,165,0,0.03); border:1px dashed var(--border2); border-radius:10px; padding:15px; display:flex; align-items:center; gap:15px"><div style="font-size:11px; color:var(--text3); flex:1">Bloco sem divisao por materia?</div><div style="display:flex; gap:10px; flex-wrap:wrap"><div><label style="font-size:9px">Questoes</label><input type="number" value="${g.q || 0}" oninput="updateGroupVal('${g.id}','q',this.value)" style="width:70px"></div>${blocoMinInput}</div></div>`
+          : `<div style="background:rgba(255,165,0,0.03); border:1px dashed var(--border2); border-radius:10px; padding:15px; display:flex; align-items:center; gap:15px"><div style="font-size:11px; color:var(--text3); flex:1">Bloco sem divisao por materia?</div><div style="display:flex; gap:10px; flex-wrap:wrap"><div><label style="font-size:9px">Questoes</label><input type="number" value="${g.q || 0}" oninput="updateGroupVal('${g.id}','q',this.value)" style="width:70px"></div><div><label style="font-size:9px">Peso</label><input type="number" step="0.1" value="${g.w || 1}" oninput="updateGroupVal('${g.id}','w',this.value)" style="width:70px"></div>${blocoMinInput}</div></div>`;
 
-        return `<div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap:10px">${itemsHtml}</div>${(!g.items || !g.items.length) ? blocoFallback : ''}`;
+        const blocoMinBar = (g.items && g.items.length)
+          ? `<div style="margin-top:12px; display:flex; justify-content:flex-end; align-items:center; gap:8px"><span style="font-size:10px; color:var(--text3); font-weight:700">NOTA MIN. DO BLOCO:</span><input type="number" step="0.0001" value="${g.minPts || ''}" placeholder="0" oninput="updateGroupVal('${g.id}','minPts',this.value)" style="width:80px; background:var(--bg4); border:1px solid var(--border2); border-radius:6px; padding:5px 8px; color:var(--text); font-size:12px; font-family:var(--mono)"></div>`
+          : '';
+        return `<div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:10px">${itemsHtml}</div>${(!g.items || !g.items.length) ? blocoFallback : blocoMinBar}`;
       }
 
       window.addNovoBlocoConfig = (type) => {
@@ -3056,7 +3070,7 @@
         item[key] = Number.isFinite(parsed) ? parsed : 0;
       };
       window.updatePainelMode = (value) => {
-        localConfig.scoringMode = value === 'cebraspe' ? 'cebraspe' : 'tradicional';
+        localConfig.scoringMode = value === 'cebraspe' ? 'cebraspe' : (value === 'media_areas' ? 'media_areas' : 'tradicional');
         if (!Number.isFinite(Number(localConfig.errorPenalty)) || Number(localConfig.errorPenalty) < 0) localConfig.errorPenalty = 1;
         window.reRenderModalConfigProva();
       };

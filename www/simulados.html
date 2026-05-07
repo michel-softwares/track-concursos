@@ -1254,6 +1254,19 @@ function formatPoints(value) {
   if (!Number.isFinite(num)) return '—';
   return roundTo(num, 1).toFixed(1);
 }
+function formatGrade10(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return '?';
+  return num.toFixed(4).replace('.', ',');
+}
+function getPainelGrade10(snapshot) {
+  const direct = Number(snapshot?.notaFinal10);
+  if (Number.isFinite(direct)) return direct;
+  const obtained = Number(snapshot?.totalPontosObtidos);
+  const max = Number(snapshot?.totalPontosMax);
+  if (Number.isFinite(obtained) && Number.isFinite(max) && max > 0) return (obtained / max) * 10;
+  return obtained;
+}
 function formatPointsPt(value) {
   const num = Number(value);
   if (!Number.isFinite(num)) return '—';
@@ -2001,8 +2014,9 @@ function renderListaSimuladosDetalhada(sims, simsFeitos, simsPendentes) {
         : '<span style="font-size:12px;color:var(--text3)">—</span>';
       const dataFmt = formatSimDate(sim.criadoEm || CT._today());
       const detalhado = sim.desempenhoPainel
-        ? `<div style="font-size:11px;color:var(--text3);margin-top:4px">${sim.desempenhoPainel.totalAcertos}/${sim.desempenhoPainel.totalQuestoes} acertos • ${formatPoints(sim.desempenhoPainel.totalPontosObtidos)}/${formatPoints(sim.desempenhoPainel.totalPontosMax)} pts <span style="color:var(--accent);font-weight:700;margin-left:6px">RAIO-X</span></div>`
+        ? `<div style="font-size:11px;color:var(--text3);margin-top:4px">${sim.desempenhoPainel.totalAcertos}/${sim.desempenhoPainel.totalQuestoes} acertos • ${sim.desempenhoPainel.scoringMode === 'media_areas' ? `${formatGrade10(getPainelGrade10(sim.desempenhoPainel))}/10,0000` : `${formatPoints(sim.desempenhoPainel.totalPontosObtidos)}/${formatPoints(sim.desempenhoPainel.totalPontosMax)} pts`} <span style="color:var(--accent);font-weight:700;margin-left:6px">RAIO-X</span></div>`
         : '';
+      const minimosHtml = sim.desempenhoPainel ? renderPainelMinimumFailures(sim.desempenhoPainel.minimumFailures) : '';
       return `
       <div style="display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--border);flex-wrap:wrap">
         <div style="font-family:var(--mono);font-size:12px;color:var(--text3);flex-shrink:0;width:88px">${dataFmt}</div>
@@ -2010,6 +2024,7 @@ function renderListaSimuladosDetalhada(sims, simsFeitos, simsPendentes) {
           <div style="font-size:12px;font-weight:700;color:var(--text)">${sim.nome || 'Simulado'}</div>
           ${sim.obs ? `<div style="font-size:12px;color:var(--text3);margin-top:2px">${sim.obs}</div>` : ''}
           ${detalhado}
+          ${minimosHtml}
         </div>
         <div style="display:flex;align-items:center;gap:12px;flex-shrink:0">
           ${diffStr}
@@ -2277,8 +2292,8 @@ function buildPainelSnapshotFromModal() {
       origem: 'painel-prova',
       totalAcertos,
       totalQuestoes: painelInfo.totalQuestoes,
-      totalPontosObtidos: roundTo(totalPontos, 1),
-      totalPontosMax: painelInfo.totalPontos,
+      totalPontosObtidos: isAreaMean ? notaFinal10 : roundTo(totalPontos, 1),
+      totalPontosMax: isAreaMean ? 10 : painelInfo.totalPontos,
       pct: pctTotal,
       pctPonderada,
       ignoredBlocks: painelInfo.ignoredBlocks,
@@ -2493,7 +2508,7 @@ function normalizePainelSimConfig(rawConfig) {
     config.groups = groups;
   }
   config.groups = Array.isArray(config.groups) ? config.groups : [];
-  config.scoringMode = config.scoringMode === 'cebraspe' ? 'cebraspe' : 'tradicional';
+  config.scoringMode = ['cebraspe', 'media_areas'].includes(config.scoringMode) ? config.scoringMode : 'tradicional';
   const penalty = Number(config.errorPenalty);
   config.errorPenalty = Number.isFinite(penalty) && penalty >= 0 ? roundTo(penalty, 1) : 1;
   return config;
@@ -2525,6 +2540,7 @@ function getPainelMateriaInfo() {
   const entries = [];
   const metaByMateria = new Map();
   const isCespe = config.scoringMode === 'cebraspe';
+  const isAreaMean = config.scoringMode === 'media_areas';
   const errorPenalty = Number(config.errorPenalty || 1);
   let totalQuestoes = 0;
   let totalPontos = 0;
@@ -2548,16 +2564,19 @@ function getPainelMateriaInfo() {
         const peso = Math.max(0, Number(item.w || 0));
         if (!materia || questoes <= 0) return;
 
-        const pontosMax = roundTo(isCespe ? questoes : (questoes * peso), 1);
+        const pontosMax = roundTo(isAreaMean ? (peso * 10) : (isCespe ? questoes : (questoes * peso)), 4);
         const key = `${group.id || 'g' + groupIndex}::${String(item.id)}::${itemIndex}`;
         entries.push({
           key,
+          groupId: String(group.id || 'g' + groupIndex),
           materiaId: String(item.id),
           nome: materia.nome,
           groupName: group.name || 'Bloco',
           questoes,
           peso: isCespe ? 1 : peso,
           pontosMax,
+          minPts: Math.max(0, Number(item.minPts || 0)),
+          groupMinPts: Math.max(0, Number(group.minPts || 0)),
           scoringMode: config.scoringMode,
           errorPenalty
         });
@@ -2583,7 +2602,7 @@ function getPainelMateriaInfo() {
     const blocoPeso = Math.max(0, Number(group.w || 0));
     if (blocoQuestoes > 0) {
       ignoredBlocks += 1;
-      ignoredPontos += isCespe ? blocoQuestoes : (blocoQuestoes * blocoPeso);
+      ignoredPontos += isAreaMean ? (blocoPeso * 10) : (isCespe ? blocoQuestoes : (blocoQuestoes * blocoPeso));
     }
   });
 
@@ -2661,7 +2680,9 @@ function readPainelAutoEntryState(entry, index) {
   const acertosNormalizados = Math.round(acertos);
   const erros = entry.questoes - acertosNormalizados;
   const pct = entry.questoes ? roundTo((acertosNormalizados / entry.questoes) * 100, 1) : 0;
-  const pontosObtidos = roundTo(acertosNormalizados * entry.peso, 1);
+  const pontosObtidos = entry.scoringMode === 'media_areas'
+    ? roundTo(((pct / 100) * 10) * entry.peso, 4)
+    : roundTo(acertosNormalizados * entry.peso, 1);
   return {
     ok: true,
     acertos: acertosNormalizados,
@@ -2672,6 +2693,77 @@ function readPainelAutoEntryState(entry, index) {
     pontosMax: entry.pontosMax,
     field: acertosInput
   };
+}
+
+function getPainelMinimumScore(item) {
+  if (!item) return 0;
+  if (item.scoringMode === 'media_areas') {
+    if (Number.isFinite(Number(item.nota10))) return roundTo(Number(item.nota10), 4);
+    const pontos = Number(item.pontosObtidos);
+    const max = Number(item.pontosMax);
+    return max > 0 ? roundTo((pontos / max) * 10, 4) : 0;
+  }
+  return roundTo(Number(item.pontosObtidos || 0), 4);
+}
+
+function formatPainelMinimumScore(value, mode) {
+  return mode === 'media_areas' ? formatGrade10(value) : formatPoints(value);
+}
+
+function collectPainelMinimumFailures(items) {
+  const failures = [];
+  const groups = new Map();
+  (items || []).forEach(item => {
+    const itemScore = getPainelMinimumScore(item);
+    const minMateria = Number(item.minPts || 0);
+    if (minMateria > 0 && itemScore < minMateria) {
+      failures.push({
+        type: 'materia',
+        name: item.nome || 'Materia',
+        groupName: item.groupName || '',
+        scoringMode: item.scoringMode,
+        score: itemScore,
+        min: minMateria
+      });
+    }
+
+    const groupMin = Number(item.groupMinPts || 0);
+    if (groupMin > 0) {
+      const groupId = item.groupId || item.groupName || 'grupo';
+      const current = groups.get(groupId) || {
+        type: 'bloco',
+        name: item.groupName || 'Bloco',
+        scoringMode: item.scoringMode,
+        min: groupMin,
+        pontosObtidos: 0,
+        pontosMax: 0
+      };
+      current.pontosObtidos += Number(item.pontosObtidos || 0);
+      current.pontosMax += Number(item.pontosMax || 0);
+      groups.set(groupId, current);
+    }
+  });
+
+  groups.forEach(group => {
+    const score = group.scoringMode === 'media_areas'
+      ? (group.pontosMax > 0 ? roundTo((group.pontosObtidos / group.pontosMax) * 10, 4) : 0)
+      : roundTo(group.pontosObtidos, 4);
+    if (score < group.min) {
+      failures.push({ ...group, score });
+    }
+  });
+
+  return failures;
+}
+
+function renderPainelMinimumFailures(failures) {
+  if (!Array.isArray(failures) || !failures.length) return '';
+  const rows = failures.slice(0, 4).map(f => {
+    const label = f.type === 'bloco' ? 'BLOCO' : 'MATERIA';
+    return `<div style="font-size:11px;color:var(--red);font-weight:700">${label}: ${f.name} (${formatPainelMinimumScore(f.score, f.scoringMode)}/${formatPainelMinimumScore(f.min, f.scoringMode)})</div>`;
+  }).join('');
+  const extra = failures.length > 4 ? `<div style="font-size:11px;color:var(--red);font-weight:700">+${failures.length - 4} outro(s) minimo(s)</div>` : '';
+  return `<div style="margin-top:8px;padding:8px 10px;border:1px solid rgba(255,90,90,0.25);border-radius:8px;background:rgba(255,90,90,0.08)"><div style="font-size:10px;color:var(--red);font-weight:800;text-transform:uppercase;margin-bottom:4px">Reprovado por minimo</div>${rows}${extra}</div>`;
 }
 
 function buildMateriaOverviewState(metric) {
@@ -2908,6 +3000,7 @@ function renderGraficoMateria() {
 function buildPainelAutoRowsHTML(sim, painelInfo) {
   const snapMap = new Map(((sim && sim.desempenhoPainel && Array.isArray(sim.desempenhoPainel.items)) ? sim.desempenhoPainel.items : []).map(item => [item.key, item]));
   const isCespe = painelInfo.scoringMode === 'cebraspe';
+  const isAreaMean = painelInfo.scoringMode === 'media_areas';
 
   return painelInfo.entries.map((entry, index) => {
     const snap = snapMap.get(entry.key);
@@ -2917,7 +3010,9 @@ function buildPainelAutoRowsHTML(sim, painelInfo) {
           <div style="min-width:0">
             <div style="font-size:12px;font-weight:700;color:var(--text);word-break:break-word">${entry.nome}</div>
             <div style="font-size:11px;color:var(--text3);margin-top:3px">
-              ${entry.groupName} • ${entry.questoes} questões • ${isCespe ? `+1 / -${formatPainelPenaltyPt(entry.errorPenalty)} • máximo ${formatPoints(entry.pontosMax)} pts` : `peso ${formatPainelPenaltyPt(entry.peso)} • máximo ${formatPoints(entry.pontosMax)} pts`}
+              ${entry.groupName} • ${entry.questoes} questões • ${isCespe ? `+1 / -${formatPainelPenaltyPt(entry.errorPenalty)} • máximo ${formatPoints(entry.pontosMax)} pts` : (isAreaMean ? `peso ${formatPainelPenaltyPt(entry.peso)} na média • nota 0-10` : `peso ${formatPainelPenaltyPt(entry.peso)} • máximo ${formatPoints(entry.pontosMax)} pts`)}
+              ${entry.minPts > 0 ? ` • min. ${formatPainelMinimumScore(entry.minPts, entry.scoringMode)}` : ''}
+              ${entry.groupMinPts > 0 ? ` • bloco min. ${formatPainelMinimumScore(entry.groupMinPts, entry.scoringMode)}` : ''}
             </div>
           </div>
           ${isCespe ? `
@@ -2945,6 +3040,7 @@ function buildPainelAutoRowsHTML(sim, painelInfo) {
           ${isCespe ? `<div style="font-size:11px;color:var(--text3)">Erros <strong id="spaErr_${index}" style="color:var(--text2)">—</strong></div>` : ''}
           <div style="font-size:11px;color:var(--text3)">Percentual <strong id="spaPct_${index}" style="color:var(--text2)">—</strong></div>
           <div style="font-size:11px;color:var(--text3)">Pontuação <strong id="spaPts_${index}" style="color:var(--text2)">—</strong></div>
+          <div id="spaMin_${index}" style="font-size:11px;color:var(--text3)"></div>
         </div>
       </div>
     `;
@@ -2957,16 +3053,19 @@ function atualizarResumoPainelSimulado() {
   if (!summary || !painelInfo.entries.length) return;
 
   const isCespe = painelInfo.scoringMode === 'cebraspe';
+  const isAreaMean = painelInfo.scoringMode === 'media_areas';
   let preenchidos = 0;
   let totalAcertos = 0;
   let totalEmBranco = 0;
   let totalErros = 0;
   let totalPontos = 0;
+  const previewItems = [];
 
   painelInfo.entries.forEach((entry, index) => {
     const pctEl = document.getElementById('spaPct_' + index);
     const ptsEl = document.getElementById('spaPts_' + index);
     const errEl = document.getElementById('spaErr_' + index);
+    const minEl = document.getElementById('spaMin_' + index);
     if (!pctEl || !ptsEl) return;
 
     const state = readPainelAutoEntryState(entry, index);
@@ -2979,6 +3078,7 @@ function atualizarResumoPainelSimulado() {
         errEl.textContent = '—';
         errEl.style.color = 'var(--text2)';
       }
+      if (minEl) minEl.textContent = '';
       return;
     }
 
@@ -2991,6 +3091,7 @@ function atualizarResumoPainelSimulado() {
         errEl.textContent = '—';
         errEl.style.color = 'var(--text2)';
       }
+      if (minEl) minEl.textContent = '';
       return;
     }
 
@@ -2999,10 +3100,31 @@ function atualizarResumoPainelSimulado() {
     totalEmBranco += state.emBranco || 0;
     totalErros += state.erros || 0;
     totalPontos += state.pontosObtidos;
+    const nota10 = entry.scoringMode === 'media_areas' ? roundTo(state.pct / 10, 4) : null;
+    const previewItem = {
+      groupId: entry.groupId,
+      materiaId: entry.materiaId,
+      nome: entry.nome,
+      groupName: entry.groupName,
+      scoringMode: entry.scoringMode,
+      minPts: entry.minPts,
+      groupMinPts: entry.groupMinPts,
+      pontosObtidos: state.pontosObtidos,
+      pontosMax: entry.pontosMax,
+      nota10
+    };
+    previewItems.push(previewItem);
     pctEl.textContent = formatPercent(state.pct);
     pctEl.style.color = pctColor(state.pct);
-    ptsEl.textContent = `${formatPoints(state.pontosObtidos)} pts`;
+    ptsEl.textContent = isAreaMean ? `${formatGrade10(nota10)}/10,0000` : `${formatPoints(state.pontosObtidos)} pts`;
     ptsEl.style.color = state.pontosObtidos < 0 ? 'var(--red)' : 'var(--text2)';
+    if (minEl && entry.minPts > 0) {
+      const score = getPainelMinimumScore(previewItem);
+      const failed = score < Number(entry.minPts || 0);
+      minEl.innerHTML = `Min. <strong style="color:${failed ? 'var(--red)' : 'var(--green)'}">${failed ? 'reprovou' : 'ok'}</strong>`;
+    } else if (minEl) {
+      minEl.textContent = '';
+    }
     if (errEl) {
       errEl.textContent = `${state.erros}`;
       errEl.style.color = state.erros > 0 ? 'var(--orange)' : 'var(--text2)';
@@ -3012,6 +3134,8 @@ function atualizarResumoPainelSimulado() {
   const faltando = painelInfo.entries.length - preenchidos;
   const pctTotal = painelInfo.totalQuestoes > 0 ? roundTo((totalAcertos / painelInfo.totalQuestoes) * 100, 1) : 0;
   const pctPonderada = painelInfo.totalPontos > 0 ? roundTo((totalPontos / painelInfo.totalPontos) * 100, 1) : 0;
+  const notaMediaAreas = isAreaMean ? roundTo(pctPonderada / 10, 4) : null;
+  const minimumFailures = collectPainelMinimumFailures(previewItems);
 
   summary.innerHTML = `
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap">
@@ -3021,12 +3145,16 @@ function atualizarResumoPainelSimulado() {
         <div style="font-size:12px;color:var(--text3);margin-top:4px">
           ${isCespe
             ? `${totalAcertos}/${painelInfo.totalQuestoes} acertos • ${totalEmBranco} em branco • ${totalErros} erros`
-            : `${totalAcertos}/${painelInfo.totalQuestoes} acertos • ${formatPoints(totalPontos)}/${formatPoints(painelInfo.totalPontos)} pts`}
+            : (isAreaMean
+              ? `${totalAcertos}/${painelInfo.totalQuestoes} acertos • nota ${formatGrade10(notaMediaAreas)}/10,0000`
+              : `${totalAcertos}/${painelInfo.totalQuestoes} acertos • ${formatPoints(totalPontos)}/${formatPoints(painelInfo.totalPontos)} pts`)}
         </div>
         <div style="font-size:11px;color:var(--text3);margin-top:3px">
           ${isCespe
             ? `Nota CESPE: <span style="color:${totalPontos < 0 ? 'var(--red)' : 'var(--text2)'};font-weight:700">${formatPoints(totalPontos)}/${formatPoints(painelInfo.totalPontos)} pts</span>`
-            : `Nota ponderada: ${formatPercent(pctPonderada)}`}
+            : (isAreaMean
+              ? `Média final: <span style="color:var(--text2);font-weight:700">${formatGrade10(notaMediaAreas)}/10,0000</span>`
+              : `Nota ponderada: ${formatPercent(pctPonderada)}`)}
         </div>
       </div>
       <div style="text-align:right">
@@ -3035,6 +3163,7 @@ function atualizarResumoPainelSimulado() {
         <div style="font-size:11px;color:var(--text3);margin-top:4px">${faltando > 0 ? `${faltando} matéria(s) ainda sem dados completos` : 'Tudo pronto para calcular'}</div>
       </div>
     </div>
+    ${renderPainelMinimumFailures(minimumFailures)}
     ${painelInfo.ignoredBlocks ? `<div style="margin-top:10px;font-size:11px;color:var(--text3);line-height:1.6">Obs.: o cálculo automático considera apenas as matérias vinculadas no Painel da Prova. ${painelInfo.ignoredBlocks} bloco(s) sem matéria definida ou redação ficaram fora desta conta.</div>` : ''}
   `;
 }
@@ -3042,6 +3171,7 @@ function atualizarResumoPainelSimulado() {
 function buildPainelSnapshotFromModal() {
   const painelInfo = getPainelMateriaInfo();
   const isCespe = painelInfo.scoringMode === 'cebraspe';
+  const isAreaMean = painelInfo.scoringMode === 'media_areas';
   const items = [];
   const materiasMap = new Map();
   const notasMaterias = {};
@@ -3063,17 +3193,21 @@ function buildPainelSnapshotFromModal() {
 
     items.push({
       key: entry.key,
+      groupId: entry.groupId,
       materiaId: entry.materiaId,
       nome: entry.nome,
       groupName: entry.groupName,
       questoes: entry.questoes,
       peso: entry.peso,
+      minPts: entry.minPts,
+      groupMinPts: entry.groupMinPts,
       scoringMode: entry.scoringMode,
       errorPenalty: entry.errorPenalty,
       acertos: state.acertos,
       emBranco: state.emBranco,
       erros: state.erros,
       pct: state.pct,
+      nota10: entry.scoringMode === 'media_areas' ? roundTo(state.pct / 10, 4) : null,
       pontosObtidos: state.pontosObtidos,
       pontosMax: entry.pontosMax
     });
@@ -3109,10 +3243,12 @@ function buildPainelSnapshotFromModal() {
   });
   const pctTotal = painelInfo.totalQuestoes ? roundTo((totalAcertos / painelInfo.totalQuestoes) * 100, 1) : 0;
   const pctPonderada = painelInfo.totalPontos ? roundTo((totalPontos / painelInfo.totalPontos) * 100, 1) : 0;
+  const notaFinal10 = isAreaMean ? roundTo(pctPonderada / 10, 4) : null;
+  const minimumFailures = collectPainelMinimumFailures(items);
 
   return {
     ok: true,
-    pct: pctTotal,
+    pct: isAreaMean ? roundTo(notaFinal10 * 10, 1) : pctTotal,
     notasMaterias,
     snapshot: {
       version: 2,
@@ -3123,10 +3259,13 @@ function buildPainelSnapshotFromModal() {
       totalEmBranco,
       totalErros,
       totalQuestoes: painelInfo.totalQuestoes,
-      totalPontosObtidos: roundTo(totalPontos, 1),
-      totalPontosMax: painelInfo.totalPontos,
-      pct: pctTotal,
+      totalPontosObtidos: isAreaMean ? notaFinal10 : roundTo(totalPontos, 1),
+      totalPontosMax: isAreaMean ? 10 : painelInfo.totalPontos,
+      pct: isAreaMean ? roundTo(notaFinal10 * 10, 1) : pctTotal,
       pctPonderada,
+      notaFinal10,
+      minimumFailures,
+      reprovadoMinimos: minimumFailures.length > 0,
       ignoredBlocks: painelInfo.ignoredBlocks,
       ignoredPontos: painelInfo.ignoredPontos,
       items,

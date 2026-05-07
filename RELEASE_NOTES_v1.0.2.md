@@ -24,6 +24,12 @@ Atualizacao pequena focada em manutencao e fluxo de desenvolvimento.
 - O Pomodoro ganhou botao de reset total para descartar o ciclo atual e voltar direto ao ciclo 1.
 - Os usuarios tambem podem abrir a configuracao do cronometro, carregar um MP3 proprio, testar o som, ajustar volume e voltar ao bip padrao.
 
+### Painel da Prova
+
+- O Painel da Prova ganhou o metodo `Media por areas (0-10)`, permitindo formulas como `MF = (Conhecimentos Gerais + 2x Conhecimentos Específicos) / 3` e calculo automatico preciso nos simulados.
+- O Painel da Prova agora permite configurar nota minima por bloco e por materia. Ao realizar um simulado por notas abaixo das mínimas ele te mostra onde você reprovou.
+
 ### Bugs e correções
 
 - Cards finalizados no ciclo de estudos continuam visualmente apagados, mas agora ficam opacos para esconder a linha pontilhada de rota que passava por trás deles.
+- Simulados calculados automaticamente pelo Painel da Prova agora indicam reprovacao especifica quando o usuario fica abaixo da nota minima de um bloco ou materia.
