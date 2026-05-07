@@ -153,34 +153,24 @@
       <div>
         <span class="badge">v1.0.2</span>
         <h1>Notas da atualização</h1>
-        <p class="lead">Atualização pequena focada em manutenção e fluxo de desenvolvimento, com liberação controlada
-          das Dev Tools dentro do app.</p>
+        <p class="lead">Atualização pequena focada em manutenção e fluxo de desenvolvimento.</p>
       </div>
     </div>
 
     <section class="card">
-      <h2>Dev Tools liberadas</h2>
+      <h2>Exportar Concurso com Links</h2>
       <ul>
-        <li>O botão <code>DEV Tools: ON/OFF</code> foi liberado na tela <code>Meus Concursos</code>.</li>
-        <li>A ativação agora é controlada pela flag central <code>DEV_TOOLS_BUTTON_ENABLED</code> em
-          <code>www/data.js</code>.</li>
-        <li>As ferramentas de desenvolvimento podem ser ligadas e desligadas pelo próprio app durante validações.</li>
-        <li>O estado continua salvo localmente em <code>localStorage</code>, pela chave
-          <code>ct_dev_tools_enabled</code>.</li>
-        <li>Os elementos internos marcados com <code>data-dev-tool</code> continuam ocultos para uso comum quando as Dev
-          Tools estão OFF.</li>
+        <li>Agora é possível exportar seu concurso com links já linkados, através do Card do seu concurso na aba Dashboard (clique em exportar template).</li>
       </ul>
     </section>
 
     <section class="card">
       <h2>Meus Concursos em grupos</h2>
       <ul>
-        <li>A aba <code>Meus Concursos</code> agora separa concursos ativos em <code>FOCO TOTAL</code> e
-          <code>NA MIRA</code>.</li>
-        <li><code>FOCO TOTAL</code> fica acima para as prioridades atuais.</li>
-        <li><code>NA MIRA</code> fica abaixo para oportunidades que você quer guardar para focar no futuro.</li>
-        <li>Os cards podem ser movidos entre os grupos pelo botão rápido do próprio card.</li>
-        <li>Os cards também podem ser reorganizados manualmente arrastando pelo topo.</li>
+        <li>A aba <code>Meus Concursos</code> agora separa concursos ativos em dois grupos: <code>FOCO TOTAL</code> e <code>NA MIRA</code>.</li>
+        <li>Concursos em <code>FOCO TOTAL</code> aparecem acima e representam as prioridades atuais do usuário.</li>
+        <li>Concursos <code>NA MIRA</code> ficam abaixo para oportunidades que o usuário quer guardar para focar no futuro.</li>
+        <li>Os cards podem ser movidos e reorganizados entre os grupos por meio de clique + arrastar.</li>
         <li>A ordem escolhida fica salva nos dados do concurso.</li>
       </ul>
     </section>
@@ -188,24 +178,28 @@
     <section class="card">
       <h2>Bips confortáveis nos cronômetros</h2>
       <ul>
-        <li>O cronômetro regressivo agora toca um aviso sonoro curto quando chega ao fim.</li>
-        <li>O Pomodoro ganhou bips discretos nas viradas de foco e pausa.</li>
-        <li>O bip padrão do Track foi atualizado para um MP3 mais agradável e audível.</li>
-        <li>Os sons foram ajustados para serem audíveis mesmo com videoaula ao fundo, mas ainda curtos e suaves.</li>
+        <li>O cronômetro regressivo agora toca um aviso sonoro curto quando chega a 00:00:00.</li>
+        <li>O Pomodoro também ganhou bips.</li>
         <li>Cronômetros regressivos iniciados pelo ciclo de estudos agora continuam rodando após bater a meta; o tempo excedente aparece como extra e entra no total da sessão.</li>
-        <li>Cards finalizados no ciclo de estudos continuam visualmente apagados, mas agora ficam opacos para esconder a linha pontilhada de rota que passava por trás deles.</li>
-        <li>O Painel da Prova ganhou o método <code>Média por áreas (0-10)</code>, permitindo fórmulas como <code>MF = (LP + 2CE) / 3</code> e cálculo automático preciso nos simulados.</li>
-        <li>O Painel da Prova agora permite configurar nota mínima por bloco e por matéria.</li>
-        <li>Simulados calculados automaticamente pelo Painel da Prova agora indicam reprovação específica quando o usuário fica abaixo da nota mínima de um bloco ou matéria.</li>
         <li>O Pomodoro ganhou botão de reset total para descartar o ciclo atual e voltar direto ao ciclo 1.</li>
-        <li>Os usuários podem carregar um MP3 próprio, testar o som, ajustar volume e restaurar o bip padrão.</li>
+        <li>Os usuários também podem abrir a configuração do cronômetro, carregar um MP3 próprio, testar o som, ajustar volume e voltar ao bip padrão.</li>
       </ul>
     </section>
 
     <section class="card">
-      <h2>Dados do usuário</h2>
-      <p>Essa versão não altera os dados do usuário. Perfis, backups, snapshots, logos e histórico de estudo permanecem
-        preservados em <code>%LOCALAPPDATA%\Track Concursos</code>.</p>
+      <h2>Painel da Prova</h2>
+      <ul>
+        <li>O Painel da Prova ganhou o método <code>Média por áreas (0-10)</code>, permitindo fórmulas como <code>MF = (Conhecimentos Gerais + 2x Conhecimentos Específicos) / 3</code> e cálculo automático preciso nos simulados.</li>
+        <li>O Painel da Prova agora permite configurar nota mínima por bloco e por matéria. Ao realizar um simulado com notas abaixo das mínimas, ele mostra onde você reprovou.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Bugs e correções</h2>
+      <ul>
+        <li>Cards finalizados no ciclo de estudos continuam visualmente apagados, mas agora ficam opacos para esconder a linha pontilhada de rota que passava por trás deles.</li>
+        <li>Simulados calculados automaticamente pelo Painel da Prova agora indicam reprovação específica quando o usuário fica abaixo da nota mínima de um bloco ou matéria.</li>
+      </ul>
     </section>
 
     <a class="back" href="ajuda.html">Voltar para Ajuda</a>
