@@ -1,5 +1,5 @@
 (function() {
-  const APP_VERSION = '1.0.3';
+  const APP_VERSION = '1.0.4-beta';
   const GITHUB_REPO = 'michel-softwares/track-concursos';
   const RELEASES_URL = `https://github.com/${GITHUB_REPO}/releases/latest`;
   const RELEASE_CHECK_CACHE_KEY = 'ct_release_check_cache';

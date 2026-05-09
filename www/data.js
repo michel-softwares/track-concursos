@@ -17,7 +17,8 @@
 
 const CT = {
   // <CT_DEV_TOOLS_DATA_JS>
-  DEV_TOOLS_BUTTON_ENABLED: false,
+  DEV_TOOLS_BUTTON_ENABLED: true,
+  DEV_TOOLS_DEFAULT_ENABLED: true,
   DEV_TOOLS_STORAGE_KEY: 'ct_dev_tools_enabled',
 
   isDevToolsButtonEnabled() {
@@ -25,7 +26,10 @@ const CT = {
   },
 
   isDevToolsEnabled() {
-    return this.isDevToolsButtonEnabled() && localStorage.getItem(this.DEV_TOOLS_STORAGE_KEY) === '1';
+    if (!this.isDevToolsButtonEnabled()) return false;
+    const stored = localStorage.getItem(this.DEV_TOOLS_STORAGE_KEY);
+    if (stored == null) return this.DEV_TOOLS_DEFAULT_ENABLED === true;
+    return stored === '1';
   },
 
   setDevToolsEnabled(enabled) {

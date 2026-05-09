@@ -95,7 +95,7 @@ PROFILE_ARRAY_KEYS = (
 )
 PROFILE_OBJECT_KEYS = ('crono', 'logos')
 
-APP_VERSION = '1.0.3'
+APP_VERSION = '1.0.4-beta'
 GITHUB_REPO = 'michel-softwares/track-concursos'
 GITHUB_RELEASES_URL = f'https://github.com/{GITHUB_REPO}/releases/latest'
 
@@ -1249,7 +1249,7 @@ def main():
     )
     _window.events.loaded += on_loaded
     _window.events.closing += on_closing
-    webview.start(debug=False)
+    webview.start(debug=True)
 
 
 if __name__ == '__main__':
