@@ -1234,6 +1234,9 @@ empty.textContent = 'Monte as matérias e escolha o ciclo de estudos para organi
     
     body.innerHTML = '<div style="font-size:13px;color:var(--text3);text-align:center;">Registre o tempo e questões para<br><strong style="color:var(--text);font-size:15px;display:block;margin-top:4px;">' + (item.nome || 'a Matéria') + '</strong></div>';
     
+    var dateGroup = document.createElement('div');
+    dateGroup.innerHTML = '<label style="display:block;font-size:11px;color:var(--text3);margin-bottom:6px;font-weight:700">DATA DO ESTUDO</label><input type="date" id="man_date" max="' + window.CT._today() + '" value="' + window.CT._today() + '" style="width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;font-family:var(--sans);font-size:14px;">';
+
     var timeGroup = document.createElement('div');
     timeGroup.style.cssText = 'display:flex;gap:10px;';
     timeGroup.innerHTML = '<div style="flex:1"><label style="display:block;font-size:11px;color:var(--text3);margin-bottom:6px;font-weight:700">HORAS</label><input type="number" id="man_h" min="0" max="23" placeholder="0" style="width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;font-family:var(--sans);font-size:14px;text-align:center;"></div>' +
@@ -1260,9 +1263,17 @@ empty.textContent = 'Monte as matérias e escolha o ciclo de estudos para organi
        var a = parseInt(document.getElementById('man_a').value, 10) || 0;
        var adv = document.getElementById('man_adv').checked;
        var dur = (h * 3600) + (m * 60);
+       var dataLancamento = window.CT && typeof window.CT._normalizeDateString === 'function'
+          ? window.CT._normalizeDateString(document.getElementById('man_date').value)
+          : (document.getElementById('man_date').value || '');
        
        if (dur === 0 && q === 0 && !adv) {
           overlay.style.display = 'none';
+          return;
+       }
+
+       if (window.CT && dataLancamento > window.CT._today()) {
+          alert('Escolha hoje ou uma data anterior para o lançamento.');
           return;
        }
        
@@ -1272,11 +1283,11 @@ empty.textContent = 'Monte as matérias e escolha o ciclo de estudos para organi
        
        if (window.CT) {
           if (dur > 0 && typeof window.CT.registrarSessao === 'function') {
-             sessId = window.CT.registrarSessao({ concursoId: cid, materiaId: matId, duracaoSegundos: dur, origem: 'manual_ciclo' });
+             sessId = window.CT.registrarSessao({ concursoId: cid, materiaId: matId, duracaoSegundos: dur, origem: 'manual_ciclo', data: dataLancamento });
           }
           if (q > 0 && typeof window.CT.lancarQuestoes === 'function') {
              var acertos = Math.min(a, q);
-             window.CT.lancarQuestoes({ materiaId: matId, concursoId: cid, resolvidas: q, acertos: acertos, erros: q - acertos });
+             window.CT.lancarQuestoes({ materiaId: matId, concursoId: cid, resolvidas: q, acertos: acertos, erros: q - acertos, data: dataLancamento });
           }
        }
        
@@ -1289,6 +1300,7 @@ empty.textContent = 'Monte as matérias e escolha o ciclo de estudos para organi
        try { if (window.CTToast) window.CTToast('Lançamento salvo com sucesso!', 'success'); } catch(e) {}
     };
     
+    body.appendChild(dateGroup);
     body.appendChild(timeGroup);
     body.appendChild(qsGroup);
     body.appendChild(toggleGroup);

@@ -1304,6 +1304,7 @@ function abrirModalSessaoQuestoes(tid, sid) {
       <div class="popup-title">Registrar sessão</div>
       <div class="popup-subtitle" style="margin-bottom:12px">${alvoNome}</div>
       <div class="sessao-modal-grid">
+        <div class="sessao-modal-field" style="grid-column:1/-1"><label for="sessaoData">Data do estudo</label><input id="sessaoData" type="date" max="${CT._today()}" value="${CT._today()}"></div>
         <div class="sessao-modal-field"><label for="sessaoAcertos">Acertos</label><input id="sessaoAcertos" type="number" min="0" step="1" placeholder="0"></div>
         <div class="sessao-modal-field"><label for="sessaoErros">Erros</label><input id="sessaoErros" type="number" min="0" step="1" placeholder="0"></div>
         <div class="sessao-modal-field"><label for="sessaoHoras">Horas</label><input id="sessaoHoras" type="number" min="0" step="1" placeholder="0"></div>
@@ -1334,20 +1335,26 @@ function salvarModalSessaoQuestoes(tid, sid) {
   const horas = lerInteiroNaoNegativo('sessaoHoras');
   const minutos = lerInteiroNaoNegativo('sessaoMinutos');
   const segundos = horas * 3600 + minutos * 60;
+  const dataLancamento = CT._normalizeDateString(document.getElementById('sessaoData')?.value);
 
   if (acertos + erros <= 0 && segundos <= 0) {
     alert('Informe quest?es ou pelo menos 1 minuto de estudo.');
     return;
   }
 
+  if (dataLancamento > CT._today()) {
+    alert('Escolha hoje ou uma data anterior para o lançamento.');
+    return;
+  }
+
   if (segundos > 0) {
-    const sessao = { concursoId: cId, materiaId: mId, topicoId: tid, duracaoSegundos: segundos };
+    const sessao = { concursoId: cId, materiaId: mId, topicoId: tid, duracaoSegundos: segundos, data: dataLancamento };
     if (sid) sessao.subtopId = sid;
     CT.registrarSessao(sessao);
   }
 
   if (acertos + erros > 0) {
-    const questoes = { concursoId: cId, materiaId: mId, topicoId: tid, resolvidas: acertos + erros, acertos, erros };
+    const questoes = { concursoId: cId, materiaId: mId, topicoId: tid, resolvidas: acertos + erros, acertos, erros, data: dataLancamento };
     if (sid) questoes.subtopId = sid;
     CT.lancarQuestoes(questoes);
   }

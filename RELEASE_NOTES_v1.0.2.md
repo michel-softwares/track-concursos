@@ -4,6 +4,10 @@ Atualização pequena focada em manutenção e fluxo de desenvolvimento.
 
 ## O que mudou
 
+### Lançamento de questões/horas de estudos em dias específicos
+
+- Agora é possível escolher o dia específico para lançamento de questões e horas de estudos nas abas dos tópicos ou diretamente no Ciclo de Estudos. As horas e questões entram nas estatísticas de estudos semanais e carga estudada do ciclo de estudo semanal tranquilamente.
+
 ### Exportar Concurso com Links
 
 - Agora é possível exportar seu concurso com links já linkados, através do Card do seu concurso na aba Dashboard (clique em exportar template). Crie seus próprios editais premium e compartilhe ou guarde-os como backup.

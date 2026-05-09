@@ -86,6 +86,24 @@ _get(key) {
     return `${year}-${month}-${day}`;
   },
 
+  _normalizeDateString(value, fallback) {
+    const fallbackDate = fallback || this._today();
+    if (typeof value !== 'string') return fallbackDate;
+    const trimmed = value.trim();
+    const match = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!match) return fallbackDate;
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    const date = new Date(year, month - 1, day, 12, 0, 0, 0);
+    if (
+      date.getFullYear() !== year ||
+      date.getMonth() !== month - 1 ||
+      date.getDate() !== day
+    ) return fallbackDate;
+    return this._dateString(date);
+  },
+
   _today() {
     return this._dateString();
   },
@@ -1392,7 +1410,8 @@ _get(key) {
   lancarQuestoes(dados) {
     // dados: { topicoId?, subtopId?, materiaId, concursoId, resolvidas, acertos, erros }
     const list = this._get('ct_questoes');
-    const novoLancamento = { id: this._id(), data: this._today(), horaInicio: new Date().toISOString(), ...dados };
+    const dataLancamento = this._normalizeDateString(dados && dados.data);
+    const novoLancamento = { id: this._id(), data: dataLancamento, horaInicio: new Date().toISOString(), ...dados, data: dataLancamento };
     list.push(novoLancamento);
     this._set('ct_questoes', list);
     this._emitDataUpdated('questoes:add', {
@@ -1553,14 +1572,14 @@ _get(key) {
     return Math.max(0, Math.min(fromIndex, Math.max(entries.length - 1, 0)));
   },
 
-  _logCicloStat(concursoId, entry) {
+  _logCicloStat(concursoId, entry, data) {
     const key = concursoId ? `ct_ciclo_stats_${concursoId}` : '';
     if (!key) return;
     let list = [];
     try { list = JSON.parse(localStorage.getItem(key) || '[]'); } catch { list = []; }
     list.push({
       id: `cycle_stat_${Date.now()}_${Math.random().toString(16).slice(2, 7)}`,
-      data: this._today(),
+      data: this._normalizeDateString(data),
       criadoEm: new Date().toISOString(),
       concursoId,
       ...entry
@@ -1618,7 +1637,7 @@ _get(key) {
         concluida: true,
         round: Math.max(1, parseInt(raw.round, 10) || 1),
         origem: 'sessao_estudo'
-      });
+      }, sessao.data);
     }
 
     this._writeCiclo(sessao.concursoId, raw);
@@ -1653,7 +1672,8 @@ _get(key) {
   registrarSessao(dados) {
     // dados: { concursoId, materiaId, duracaoSegundos, origem? }
     const list = this._get('ct_sessoes');
-    const novaSessao = { id: this._id(), data: this._today(), horaInicio: new Date().toISOString(), origem: 'manual', ...dados };
+    const dataSessao = this._normalizeDateString(dados && dados.data);
+    const novaSessao = { id: this._id(), data: dataSessao, horaInicio: new Date().toISOString(), origem: 'manual', ...dados, data: dataSessao };
     list.push(novaSessao);
     this._set('ct_sessoes', list);
     this._syncCicloSessao(novaSessao);

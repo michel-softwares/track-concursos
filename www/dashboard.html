@@ -3967,6 +3967,49 @@
       catch (e) { return 0; }
     }
 
+    function _getActivityDateSet(cId) {
+      var dates = {};
+      CT.getSessoes({ concursoId: cId }).forEach(function (s) { if (s && s.data) dates[s.data] = true; });
+      CT.getQuestoes({ concursoId: cId }).forEach(function (q) { if (q && q.data) dates[q.data] = true; });
+      CT.getSimulados(cId).forEach(function (s) { if (s && s.data) dates[s.data] = true; });
+      return dates;
+    }
+
+    function _countSemanasDiariasPorAtividade(cId) {
+      var dates = _getActivityDateSet(cId);
+      var cursor = new Date();
+      cursor.setHours(12, 0, 0, 0);
+      cursor.setDate(cursor.getDate() - cursor.getDay());
+      var todayKey = CT._today();
+      var currentWeekStartKey = CT._dateString(cursor);
+      var count = 0;
+      var skippedCurrentWeek = false;
+
+      while (true) {
+        var complete = true;
+        for (var i = 0; i < 7; i++) {
+          var d = new Date(cursor);
+          d.setDate(cursor.getDate() + i);
+          var key = CT._dateString(d);
+          if (key > todayKey || !dates[key]) {
+            complete = false;
+            break;
+          }
+        }
+        if (!complete) {
+          if (count > 0 || skippedCurrentWeek || CT._dateString(cursor) !== currentWeekStartKey) break;
+          skippedCurrentWeek = true;
+          cursor.setDate(cursor.getDate() - 7);
+          continue;
+        }
+        count++;
+        cursor.setDate(cursor.getDate() - 7);
+        if (cursor.getFullYear() < 2020) break;
+      }
+
+      return count;
+    }
+
     function _checkSemanaCompleta(cId) {
       var weekKey = (function () {
         var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - d.getDay()); return CT._dateString(d);
@@ -4013,7 +4056,10 @@
 
       localStorage.removeItem('ct_semanas_completas'); // remove old global key
       localStorage.removeItem('ct_melhor_faixa'); // remove old global key
-      var semanas = _getSemanasCompletas(cId);
+      var semanas = Math.max(_getSemanasCompletas(cId), _countSemanasDiariasPorAtividade(cId));
+      if (semanas > _getSemanasCompletas(cId)) {
+        localStorage.setItem('ct_semanas_completas_' + cId, String(semanas));
+      }
       var questoes = CT.calcStats(CT.getQuestoes({ concursoId: cId })).resolvidas || 0;
       var sims80 = CT.getSimulados(cId).filter(function (s) { return s.pct >= 80; }).length;
 
