@@ -711,10 +711,11 @@ function resumoLimpezaLinksMateria(res) {
   ].join('\n');
 }
 
-function zerarLinksMateriaDev() {
-  const ok = confirm(
+async function zerarLinksMateriaDev() {
+  const ok = await CT.confirm(
     'Tem certeza que deseja apagar TODOS os links desta materia?\n\n' +
-    'Isso vai limpar os materiais da materia, dos topicos e dos subtopicos desta materia.'
+    'Isso vai limpar os materiais da materia, dos topicos e dos subtopicos desta materia.',
+    { title: 'Zerar links da matéria', confirmLabel: 'Zerar links' }
   );
   if (!ok) return;
 
@@ -1141,15 +1142,15 @@ function naoRevisar() {
   updateProgresso();
 }
 
-function reabrirTopico(tid) {
-  if (!confirm('Desmarcar este tópico como estudado?')) return;
+async function reabrirTopico(tid) {
+  if (!(await CT.confirm('Desmarcar este tópico como estudado?', { title: 'Reabrir tópico', confirmLabel: 'Desmarcar', danger: false }))) return;
   CT.desmarcarEstudado(tid);
   renderTopicos();
   updateProgresso();
 }
 
-function reabrirSubtopico(sid) {
-  if (!confirm('Desmarcar este subtópico como estudado?')) return;
+async function reabrirSubtopico(sid) {
+  if (!(await CT.confirm('Desmarcar este subtópico como estudado?', { title: 'Reabrir subtópico', confirmLabel: 'Desmarcar', danger: false }))) return;
   const s = CT.getSubtopicos().find(x => x.id === sid);
   if (s) { s.estudado = false; s.estudadoEm = null; CT.saveSubtopico(s); }
   renderTopicos();
@@ -1566,7 +1567,7 @@ function deletarCadernoTopico(tid, sid, idx) {
   renderTopicos();
 }
 
-function abrirCaderno(event, url, rotulo) {
+async function abrirCaderno(event, url, rotulo) {
   if (event) event.stopPropagation();
   const info = CT._safeMaterialUrlInfo
     ? CT._safeMaterialUrlInfo(url, { allowInternalFlash: rotulo === 'FLASH' })
@@ -1577,7 +1578,7 @@ function abrirCaderno(event, url, rotulo) {
   }
   if (info.warnings && info.warnings.length) {
     const msg = 'Este link vem de ' + (info.host || 'um domínio externo') + ' e possui alerta de segurança: ' + info.warnings.join(', ') + '.\n\nAbra somente se confiar na origem do edital/template.\n\nDeseja abrir mesmo assim?';
-    if (!confirm(msg)) return;
+    if (!(await CT.confirm(msg, { title: 'Abrir link externo', confirmLabel: 'Abrir mesmo assim' }))) return;
   }
   if (rotulo === 'FLASH') {
     window.location.href = info.url;
@@ -1587,9 +1588,9 @@ function abrirCaderno(event, url, rotulo) {
 }
 
 // ── TÓPICO ────────────────────────────────
-function deletarTopico(tid) {
+async function deletarTopico(tid) {
   const t = CT.getTopico(tid);
-  if (!t || !confirm(`Excluir o tópico "${t.nome}"?\nSubtópicos e questões vinculadas também serão removidos.`)) return;
+  if (!t || !(await CT.confirm(`Excluir o tópico "${t.nome}"?\nSubtópicos e questões vinculadas também serão removidos.`, { title: 'Excluir tópico', confirmLabel: 'Excluir' }))) return;
   localStorage.setItem('ct_topicos', JSON.stringify(CT.getTopicos().filter(x => x.id !== tid)));
   localStorage.setItem('ct_subtopicos', JSON.stringify(CT.getSubtopicos().filter(x => x.topicoId !== tid)));
   localStorage.setItem('ct_questoes', JSON.stringify(CT.getQuestoes().filter(x => x.topicoId !== tid)));
@@ -1631,9 +1632,9 @@ function confirmarSubtopico(tid, nome) {
   setTimeout(() => { document.getElementById('tc_' + tid)?.classList.add('open'); }, 50);
 }
 
-function deletarSubtopico(sid) {
+async function deletarSubtopico(sid) {
   const s = CT.getSubtopicos().find(x => x.id === sid);
-  if (!s || !confirm(`Excluir o subtópico "${s.nome}"?`)) return;
+  if (!s || !(await CT.confirm(`Excluir o subtópico "${s.nome}"?`, { title: 'Excluir subtópico', confirmLabel: 'Excluir' }))) return;
   localStorage.setItem('ct_subtopicos', JSON.stringify(CT.getSubtopicos().filter(x => x.id !== sid)));
   localStorage.setItem('ct_questoes', JSON.stringify(CT.getQuestoes().filter(x => x.subtopId !== sid)));
   localStorage.setItem('ct_revisoes', JSON.stringify(CT.getRevisoes().filter(x => !CT.revisaoPertenceAoSubtopico(x, sid))));
@@ -1711,8 +1712,8 @@ function abrirModalLink(targetId, name, type) {
   document.body.appendChild(overlay);
 }
 
-function confirmarImportacao(targetId, sourceId, type) {
-  if (!confirm('Deseja importar todos os materiais deste tópico?')) return;
+async function confirmarImportacao(targetId, sourceId, type) {
+  if (!(await CT.confirm('Deseja importar todos os materiais deste tópico?', { title: 'Importar materiais', confirmLabel: 'Importar', danger: false }))) return;
   const res = CT.importMaterials(targetId, sourceId, type);
   document.getElementById('modalSmartLink')?.remove();
   renderTopicos();
@@ -1846,9 +1847,9 @@ function salvarNovoNomeSubOpcoes(sid, btn) {
   }
 }
 
-function deletarSubtopicoDeOpcoes(sid, tid) {
+async function deletarSubtopicoDeOpcoes(sid, tid) {
   const s = CT.getSubtopicos().find(x => x.id === sid);
-  if (!s || !confirm(`Excluir o subtópico "${s.nome}"?`)) return;
+  if (!s || !(await CT.confirm(`Excluir o subtópico "${s.nome}"?`, { title: 'Excluir subtópico', confirmLabel: 'Excluir' }))) return;
   localStorage.setItem('ct_subtopicos', JSON.stringify(CT.getSubtopicos().filter(x => x.id !== sid)));
   localStorage.setItem('ct_questoes', JSON.stringify(CT.getQuestoes().filter(x => x.subtopId !== sid)));
   renderTopicos();
@@ -2049,10 +2050,10 @@ function renderHistoricoAjusteMateria() {
   updateAjusteHistoryToggle(historico.length);
 }
 
-function excluirLancamentoMateria(tipo, id) {
+async function excluirLancamentoMateria(tipo, id) {
   if (!id) return;
   const label = tipo === 'sessao' ? 'esta sessão de estudo' : 'este lançamento de questões';
-  if (!confirm(`Excluir ${label} das estatísticas gerais da matéria?`)) return;
+  if (!(await CT.confirm(`Excluir ${label} das estatísticas gerais da matéria?`, { title: 'Excluir lançamento', confirmLabel: 'Excluir' }))) return;
   const ok = tipo === 'sessao' ? CT.excluirSessao(id) : CT.excluirLancamentoQuestoes(id);
   if (!ok) {
     alert('Não foi possível excluir esse lançamento.');
@@ -2163,8 +2164,8 @@ function salvarAjusteManual() {
   fecharModalAjuste(); updateProgresso(); renderTopicos();
 }
 
-function zerarEstatisticasMateria() {
-  const m = CT.getMateria(mId); if (!m || !confirm(`⚠️ ZERAR COMPLETAMENTE a matéria "${m.nome}"?`)) return;
+async function zerarEstatisticasMateria() {
+  const m = CT.getMateria(mId); if (!m || !(await CT.confirm(`ZERAR COMPLETAMENTE a matéria "${m.nome}"?`, { title: 'Zerar matéria', confirmLabel: 'Zerar tudo' }))) return;
   localStorage.setItem('ct_sessoes', JSON.stringify(CT.getSessoes().filter(s => s.materiaId !== mId)));
   localStorage.setItem('ct_questoes', JSON.stringify(CT.getQuestoes().filter(q => q.materiaId !== mId)));
   const topicos = CT.getTopicos(); const tIds = [];
@@ -2192,12 +2193,12 @@ function showCtxMenu(e, tid, sid, cid) {
   document.addEventListener('click', closeCtxMenu);
 }
 function closeCtxMenu() { document.getElementById('ctxMenu').style.display = 'none'; document.removeEventListener('click', closeCtxMenu); }
-function ctxAcao(acao) {
+async function ctxAcao(acao) {
   const { tid, sid, cid } = _ctxTarget;
   const obj = tid ? CT.getTopico(tid) : CT.getSubtopicos().find(x=>x.id===sid);
   if (acao === 'abrir') { const cad = obj.cadernos.find(x=>x.id===cid); if(cad) abrirCaderno(null, cad.url, cad.rotulo); }
   else if (acao === 'deletar') {
-    if(!confirm('Remover este material?')) return;
+    if(!(await CT.confirm('Remover este material?', { title: 'Remover material', confirmLabel: 'Remover' }))) return;
     obj.cadernos = obj.cadernos.filter(x=>x.id!==cid);
     if(tid) CT.saveTopico(obj); else CT.saveSubtopico(obj);
     renderTopicos();

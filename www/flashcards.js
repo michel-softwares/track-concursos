@@ -209,6 +209,12 @@
     log.push(item);
     if (log.length > 5000) log = log.slice(log.length - 5000);
     write(KEYS.log, log);
+    if (window.CT && typeof CT._emitDataUpdated === 'function') {
+      CT._emitDataUpdated('flashcards:review', {
+        concursoId: item && item.concursoId,
+        data: item && item.data,
+      });
+    }
   }
 
   function initSrs() {
@@ -736,6 +742,24 @@
     var view = document.getElementById('flashMainView');
     if (!view) return;
     view.innerHTML = renderDeckDetail(deckId);
+  }
+
+  function refreshStatsSummary() {
+    var root = document.getElementById('flashcardsDashboardRoot');
+    if (!root) return;
+
+    var statsGrid = root.querySelector('.flash-stat-grid');
+    if (statsGrid) statsGrid.outerHTML = renderStats(calcStats());
+    updateTabBadge();
+  }
+
+  function refreshCurrentView() {
+    refreshStatsSummary();
+
+    var view = document.getElementById('flashMainView');
+    if (view) {
+      view.innerHTML = state.activeDeckId ? renderDeckDetail(state.activeDeckId) : renderDecksView();
+    }
   }
 
   function flashDeckUrl(deckId) {
@@ -1285,9 +1309,7 @@
 
     saveCards(cards);
     closeModal();
-    if (state.activeDeckId) openDeck(state.activeDeckId);
-    else render();
-    updateTabBadge();
+    refreshCurrentView();
   }
 
   function formatRich(id, command) {
@@ -1447,9 +1469,7 @@
         var created = lowerName.endsWith('.json') ? importJSONCards(text, deckId) : importCSVCards(text, deckId);
         if (!created) return;
         closeModal();
-        if (state.activeDeckId) openDeck(state.activeDeckId);
-        else render();
-        updateTabBadge();
+        refreshCurrentView();
         toast('Importacao concluida: ' + created + ' card(s) criado(s).', 'OK');
       };
       reader.readAsText(file, 'utf-8');
@@ -1778,15 +1798,18 @@
     saveCards(cards);
     return created;
   }
-  function deleteCard(cardId) {
-    if (!confirm('Excluir este flashcard?')) return;
+  async function deleteCard(cardId) {
+    if (!(await CT.confirm('Excluir este flashcard?', {
+      title: 'Excluir flashcard',
+      confirmLabel: 'Excluir',
+      icon: 'Flash',
+    }))) return;
     var cards = getCards();
     saveCards(cards.filter(function (card) { return card.id !== cardId; }));
-    if (state.activeDeckId) openDeck(state.activeDeckId);
-    updateTabBadge();
+    refreshCurrentView();
   }
 
-  function deleteDeck(deckId) {
+  async function deleteDeck(deckId) {
     var decks = getDecks();
     var ids = getDescendantIds(deckId, decks);
     var cards = getCards();
@@ -1794,7 +1817,11 @@
     var message = affectedCards > 0
       ? 'Excluir este baralho, sub-baralhos e ' + affectedCards + ' flashcard(s)?'
       : 'Excluir este baralho e seus sub-baralhos?';
-    if (!confirm(message)) return;
+    if (!(await CT.confirm(message, {
+      title: 'Excluir baralho',
+      confirmLabel: 'Excluir',
+      icon: 'Flash',
+    }))) return;
     saveDecks(decks.filter(function (deck) { return !ids.includes(deck.id); }));
     saveCards(cards.filter(function (card) { return !ids.includes(card.deckId); }));
     if (state.activeDeckId && ids.includes(state.activeDeckId)) state.activeDeckId = null;
@@ -2128,7 +2155,7 @@
     st.hintVisible = false;
     var view = document.getElementById('flashMainView');
     if (view) view.innerHTML = renderStudy();
-    updateTabBadge();
+    refreshStatsSummary();
   }
 
   function renderStudyResults() {

@@ -1188,8 +1188,8 @@ salvarSimulado = function() {
   render();
 };
 
-function deletarSimulado(id) {
-  if (!confirm('Excluir este simulado?')) return;
+async function deletarSimulado(id) {
+  if (!(await CT.confirm('Excluir este simulado?', { title: 'Excluir simulado', confirmLabel: 'Excluir' }))) return;
   const sims = CT.getSimulados(cId).filter(s=>s.id!==id);
   localStorage.setItem('ct_simulados', JSON.stringify(CT.getSimulados().filter(s=>s.concursoId!==cId||s.id!==id)));
   render();
@@ -2493,8 +2493,8 @@ salvarSimulado = function() {
   document.getElementById('modalSim')?.remove();
   render();
 }
-deletarSimulado = function(id) {
-  if (!confirm('Excluir este simulado?')) return;
+deletarSimulado = async function(id) {
+  if (!(await CT.confirm('Excluir este simulado?', { title: 'Excluir simulado', confirmLabel: 'Excluir' }))) return;
   localStorage.setItem('ct_simulados', JSON.stringify(CT.getSimulados().filter(sim => sim.id !== id)));
   render();
 }

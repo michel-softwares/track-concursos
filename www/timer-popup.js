@@ -706,8 +706,11 @@
     state.selectedTipo = '';
   }
 
-  $btnModalCancel.addEventListener('click', function () {
-    if (confirm('Tem certeza que deseja descartar este tempo estudado? Ele não vai para suas métricas.')) {
+  $btnModalCancel.addEventListener('click', async function () {
+    if (await window.CT.confirm('Tem certeza que deseja descartar este tempo estudado? Ele não vai para suas métricas.', {
+      title: 'Descartar tempo',
+      confirmLabel: 'Descartar',
+    })) {
       if (modalPendingOrigem === 'pomodoro') {
         state.pomoAccumulatedTime = 0;
         saveState();
@@ -793,9 +796,12 @@
     saveState();
   }
 
-  function closePopup() {
+  async function closePopup() {
     if (state.freeRunning || state.pomoRunning) {
-        if (!confirm('Deseja encerrar o cronômetro? Se minimizar, o tempo continuará contando no botão flutuante.')) return;
+        if (!(await window.CT.confirm('Deseja encerrar o cronômetro? Se minimizar, o tempo continuará contando no botão flutuante.', {
+          title: 'Encerrar cronômetro',
+          confirmLabel: 'Encerrar',
+        }))) return;
     }
     panel.style.display = 'none';
     state.open = false;
@@ -1314,9 +1320,12 @@
     }
   }
 
-  function resetPomo() {
+  async function resetPomo() {
     if ((state.pomoRunning || state.pomoElapsed > 0 || state.pomoAccumulatedTime > 0 || state.pomoFocosFeitos > 0) &&
-        !confirm('Descartar o Pomodoro atual e voltar para o ciclo 1? O tempo acumulado nao sera salvo.')) {
+        !(await window.CT.confirm('Descartar o Pomodoro atual e voltar para o ciclo 1? O tempo acumulado nao sera salvo.', {
+          title: 'Resetar Pomodoro',
+          confirmLabel: 'Resetar',
+        }))) {
       return;
     }
     clearInterval(pomoInterval);

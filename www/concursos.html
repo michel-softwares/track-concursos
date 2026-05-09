@@ -954,11 +954,14 @@ function cardRealizado(c){
     </div>
   </div>`;
 }
-function deletarConcurso(id) {
+async function deletarConcurso(id) {
   const todos = CT.getConcursos();
   const c = todos.find(x => String(x.id) === String(id));
   const nome = c ? c.nome : 'este concurso';
-  if (confirm('Tem certeza que deseja excluir "' + nome + '"?\n\nEsta ação não pode ser desfeita. Todos os dados de estudo, questões e revisões serão apagados permanentemente.')) {
+  if (await CT.confirm('Tem certeza que deseja excluir "' + nome + '"?\n\nEsta ação não pode ser desfeita. Todos os dados de estudo, questões e revisões serão apagados permanentemente.', {
+    title: 'Excluir concurso',
+    confirmLabel: 'Excluir',
+  })) {
     CT.deleteConcurso(id);
     
     // Remove o logo fisico se houver
@@ -1663,9 +1666,12 @@ document.getElementById('novoPerfilInput').addEventListener('keydown', e => {
     criarNovoPerfil();
   }
 });
-document.getElementById('btnImport').onclick=()=>{
+document.getElementById('btnImport').onclick=async ()=>{
   if(window.pywebview && window.pywebview.api){
-    const confirmacao = confirm('Restaurar um backup de segurança vai substituir o estado atual do perfil principal.\n\nAntes da restauração, o app criará automaticamente um snapshot do estado atual para você poder voltar se precisar.\n\nDeseja continuar?');
+    const confirmacao = await CT.confirm('Restaurar um backup de segurança vai substituir o estado atual do perfil principal.\n\nAntes da restauração, o app criará automaticamente um snapshot do estado atual para você poder voltar se precisar.\n\nDeseja continuar?', {
+      title: 'Restaurar backup',
+      confirmLabel: 'Restaurar',
+    });
     if(!confirmacao) return;
     (async () => {
       if (window.CT && typeof CT.hasUnsavedChanges === 'function' && CT.hasUnsavedChanges()) {
@@ -1852,11 +1858,14 @@ function fecharModalDetalhes() {
   document.getElementById('modalDetalhes').classList.remove('visible');
 }
 
-function toggleNomeado(id) {
+async function toggleNomeado(id) {
   const c = CT.getConcurso(id);
   if (!c) return;
   if (c.nomeado && c.nomeado.ativo) {
-    if (confirm(`Remover a faixa de ${resultadoTexto('nomeado').toLowerCase()} deste concurso?`)) {
+    if (await CT.confirm(`Remover a faixa de ${resultadoTexto('nomeado').toLowerCase()} deste concurso?`, {
+      title: 'Remover faixa',
+      confirmLabel: 'Remover',
+    })) {
        c.nomeado = { ativo: false };
        CT.saveConcurso(c);
        fecharModalDetalhes();

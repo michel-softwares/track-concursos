@@ -1,5 +1,5 @@
 #define MyAppName "Track Concursos"
-#define MyAppVersion "1.0.2"
+#define MyAppVersion "1.0.3"
 #define MyAppPublisher "Michel Softwares"
 #define MyAppExeName "TrackConcursos.exe"
 #define MyAppSourceDir "..\dist\TrackConcursos"
@@ -28,7 +28,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=lowest
 SetupLogging=yes
 UninstallDisplayIcon={app}\{#MyAppExeName}
-VersionInfoVersion=1.0.2.0
+VersionInfoVersion=1.0.3.0
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoDescription=Instalador do Track Concursos
 VersionInfoProductName={#MyAppName}

@@ -829,6 +829,105 @@
       gap: 20px;
     }
 
+    .weekly-day-cell {
+      position: relative;
+      border-radius: 12px;
+      padding: 12px 6px;
+      text-align: center;
+      cursor: default;
+    }
+
+    .weekly-day-tooltip {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 12px);
+      width: min(260px, 82vw);
+      transform: translateX(-50%) translateY(8px) scale(0.98);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 70;
+      padding: 14px 16px;
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      background: rgba(26, 30, 42, 0.98);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+      text-align: left;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .weekly-day-tooltip::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      width: 10px;
+      height: 10px;
+      transform: translate(-50%, -5px) rotate(45deg);
+      background: rgba(26, 30, 42, 0.98);
+      border-right: 1px solid var(--border2);
+      border-bottom: 1px solid var(--border2);
+    }
+
+    .weekly-day-cell:hover .weekly-day-tooltip {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    #weeklyDaysStrip .weekly-day-cell:first-child .weekly-day-tooltip {
+      left: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+
+    #weeklyDaysStrip .weekly-day-cell:first-child:hover .weekly-day-tooltip {
+      transform: translateY(0) scale(1);
+    }
+
+    #weeklyDaysStrip .weekly-day-cell:first-child .weekly-day-tooltip::after {
+      left: 28px;
+    }
+
+    #weeklyDaysStrip .weekly-day-cell:last-child .weekly-day-tooltip {
+      left: auto;
+      right: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+
+    #weeklyDaysStrip .weekly-day-cell:last-child:hover .weekly-day-tooltip {
+      transform: translateY(0) scale(1);
+    }
+
+    #weeklyDaysStrip .weekly-day-cell:last-child .weekly-day-tooltip::after {
+      left: auto;
+      right: 28px;
+      transform: translate(50%, -5px) rotate(45deg);
+    }
+
+    .weekly-tip-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+
+    .weekly-tip-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text3);
+    }
+
+    .weekly-tip-row strong {
+      color: var(--text2);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
     .fade-in {
       opacity: 0;
       transform: translateY(12px);
@@ -1620,7 +1719,9 @@
             </div>
             <!-- Frase motivacional -->
             <div id="faixaFrase"
-              style="font-size:13px;color:var(--text2);line-height:1.75;font-style:italic;font-weight:500;letter-spacing:0.1px;padding:10px 12px;background:rgba(255,255,255,0.03);border-radius:8px;border-left:3px solid var(--accent2);text-shadow:0 1px 0 rgba(0,0,0,0.18)">
+              role="button" tabindex="0" onclick="abrirEditorFaixaFrase()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirEditorFaixaFrase()}"
+              title="Clique para editar sua frase"
+              style="font-size:13px;color:var(--text2);line-height:1.75;font-style:italic;font-weight:500;letter-spacing:0.1px;padding:10px 12px;background:rgba(255,255,255,0.03);border-radius:8px;border-left:3px solid var(--accent2);text-shadow:0 1px 0 rgba(0,0,0,0.18);cursor:pointer;transition:border-color .16s ease,background .16s ease,transform .16s ease">
             </div>
             <!-- Semana completa notification -->
             <div id="semanaCompletaBox"
@@ -1934,24 +2035,53 @@
         }
       };
     }
-    function renderWeeklyDaysStrip(weekDates, weekDateSet, weeklySess, weeklyQ) {
+    function getWeeklyFlashcardLog(concursoId, weekDateSet) {
+      try {
+        var log = JSON.parse(localStorage.getItem('ct_flashcard_log') || '[]');
+        if (!Array.isArray(log)) return [];
+        return log.filter(function (item) {
+          return item && item.concursoId === concursoId && item.data && weekDateSet[item.data];
+        });
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function renderWeeklyDaysStrip(weekDates, weekDateSet, weeklySess, weeklyQ, weeklyFlashLog) {
       var strip = document.getElementById('weeklyDaysStrip');
       if (!strip) return;
       var labels = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'];
       var todayKey = CT._today();
+      weeklyFlashLog = Array.isArray(weeklyFlashLog) ? weeklyFlashLog : [];
       strip.innerHTML = weekDates.map(function (date, index) {
         var key = CT._dateString(date);
-        var hasSess = weeklySess.some(function (item) { return item.data === key; });
-        var hasQ = weeklyQ.some(function (item) { return item.data === key; });
-        var active = hasSess || hasQ;
+        var daySess = weeklySess.filter(function (item) { return item.data === key; });
+        var dayQ = weeklyQ.filter(function (item) { return item.data === key; });
+        var dayFlash = weeklyFlashLog.filter(function (item) { return item.data === key; });
+        var dayFlashCorrect = dayFlash.filter(function (item) { return item.correct; }).length;
+        var daySeconds = CT.totalSegundos(daySess);
+        var dayStats = CT.calcStats(dayQ);
+        var hasSess = daySess.length > 0;
+        var hasQ = dayQ.length > 0;
+        var hasFlash = dayFlash.length > 0;
+        var active = hasSess || hasQ || hasFlash;
         var future = key > todayKey;
         var bg = future ? 'rgba(255,255,255,0.04)' : (active ? 'rgba(62,207,142,0.14)' : 'rgba(245,90,90,0.12)');
         var border = future ? 'rgba(255,255,255,0.10)' : (active ? 'rgba(62,207,142,0.35)' : 'rgba(245,90,90,0.28)');
         var color = future ? 'var(--text2)' : (active ? '#8df0b9' : '#ff8c8c');
         return ''
-          + '<div style="border:1px solid ' + border + ';background:' + bg + ';border-radius:12px;padding:12px 6px;text-align:center">'
+          + '<div class="weekly-day-cell" style="border:1px solid ' + border + ';background:' + bg + '">'
           +   '<div style="font-size:11px;font-weight:800;letter-spacing:0.4px;color:' + color + '">' + labels[index] + '</div>'
           +   '<div style="font-size:10px;color:var(--text3);margin-top:6px">' + formatShortDate(date) + '</div>'
+          +   '<div class="weekly-day-tooltip">'
+          +     '<div class="weekly-tip-title">' + labels[index] + ' - ' + formatShortDate(date) + '</div>'
+          +     '<div class="weekly-tip-row"><span>Horas estudadas</span><strong>' + (daySeconds > 0 ? CT.formatarTempo(daySeconds) : '0h') + '</strong></div>'
+          +     '<div class="weekly-tip-row"><span>Questões feitas</span><strong>' + (dayStats.resolvidas || 0) + '</strong></div>'
+          +     '<div class="weekly-tip-row"><span>Sessões registradas</span><strong>' + daySess.length + '</strong></div>'
+          +     (dayStats.resolvidas ? '<div class="weekly-tip-row"><span>Acertos / erros</span><strong>' + (dayStats.acertos || 0) + ' / ' + (dayStats.erros || 0) + '</strong></div>' : '')
+          +     '<div class="weekly-tip-row"><span>Flashcards revisados</span><strong>' + dayFlash.length + '</strong></div>'
+          +     (dayFlash.length ? '<div class="weekly-tip-row"><span>Acertos nos cards</span><strong>' + dayFlashCorrect + ' / ' + dayFlash.length + '</strong></div>' : '')
+          +   '</div>'
           + '</div>';
       }).join('');
     }
@@ -2132,6 +2262,7 @@
       if (chartSub) chartSub.textContent = formatShortDate(weekBounds.start) + ' a ' + formatShortDate(weekBounds.end) + ' - domingo a s\u00e1bado';
       var weeklySess = CT.getSessoes().filter(function (s) { return matIds.includes(s.materiaId) && weekDateSet[s.data]; });
       var weeklyQ = CT.getQuestoes().filter(function (quest) { return matIds.includes(quest.materiaId) && weekDateSet[quest.data]; });
+      var weeklyFlashLog = getWeeklyFlashcardLog(cId, weekDateSet);
       var materiaColorMap = buildWeeklyMateriaColorMap(materias);
       var hoursByMateria = {};
       weeklySess.forEach(function (sess) { if (sess && sess.materiaId) hoursByMateria[sess.materiaId] = (hoursByMateria[sess.materiaId] || 0) + (sess.duracaoSegundos || 0); });
@@ -2168,7 +2299,7 @@
         if (oldQuestions) oldQuestions.destroy();
         new Chart(questionsCanvas.getContext('2d'), questionItems.length ? buildWeeklyPieConfig(questionItems, theme, function (raw, item) { return item.label + ': ' + raw + ' quest\u00f5es (' + item.percentage + '%)'; }) : buildWeeklyEmptyState('Sem quest\u00f5es nesta semana'));
       }
-      renderWeeklyDaysStrip(weekDates, weekDateSet, weeklySess, weeklyQ);
+      renderWeeklyDaysStrip(weekDates, weekDateSet, weeklySess, weeklyQ, weeklyFlashLog);
       ensureWeeklyChartsResponsive();
     }
 
@@ -2381,6 +2512,7 @@
 
       var weeklySess = CT.getSessoes().filter(function (s) { return matIds.includes(s.materiaId) && weekDateSet[s.data]; });
       var weeklyQ = CT.getQuestoes().filter(function (quest) { return matIds.includes(quest.materiaId) && weekDateSet[quest.data]; });
+      var weeklyFlashLog = getWeeklyFlashcardLog(cId, weekDateSet);
       var materiaColorMap = buildWeeklyMateriaColorMap(materias);
       var hoursByMateria = {};
       weeklySess.forEach(function (sess) {
@@ -2450,7 +2582,7 @@
           })
           : buildWeeklyEmptyState('Sem questões nesta semana')
       );
-      renderWeeklyDaysStrip(weekDates, weekDateSet, weeklySess, weeklyQ);
+      renderWeeklyDaysStrip(weekDates, weekDateSet, weeklySess, weeklyQ, weeklyFlashLog);
       ensureWeeklyChartsResponsive();
       window.addEventListener('resize', ensureWeeklyChartsResponsive);
 
@@ -3961,10 +4093,79 @@
         frase: '"Faixa Preta é uma Faixa Branca que nunca desistiu." — Mestre desconhecido'
       },
     ];
+    var FAIXA_FRASE_PADRAO = '"Seja forte e corajoso! Não se apavore nem desanime, pois o Senhor, o seu Deus, estará com você por onde você andar" — Josué 1:9';
 
     function _getSemanasCompletas(cId) {
       try { return parseInt(localStorage.getItem('ct_semanas_completas_' + (cId || '')) || '0'); }
       catch (e) { return 0; }
+    }
+
+    function _faixaFraseKey(cId) {
+      return 'ct_faixa_frase_' + (cId || '');
+    }
+
+    function getFaixaFrasePersonalizada(cId) {
+      try { return localStorage.getItem(_faixaFraseKey(cId)) || ''; }
+      catch (e) { return ''; }
+    }
+
+    function setFaixaFrasePersonalizada(cId, texto) {
+      var key = _faixaFraseKey(cId);
+      var clean = String(texto || '').replace(/\s+/g, ' ').trim().slice(0, 240);
+      if (clean) localStorage.setItem(key, clean);
+      else localStorage.removeItem(key);
+      return clean;
+    }
+
+    function aplicarHoverFaixaFrase(el) {
+      if (!el || el.dataset.hoverBound === '1') return;
+      el.dataset.hoverBound = '1';
+      el.addEventListener('mouseenter', function () {
+        el.style.background = 'rgba(124,92,252,0.10)';
+        el.style.borderLeftColor = 'var(--accent)';
+        el.style.transform = 'translateY(-1px)';
+      });
+      el.addEventListener('mouseleave', function () {
+        el.style.background = 'rgba(255,255,255,0.03)';
+        el.style.borderLeftColor = 'var(--accent2)';
+        el.style.transform = 'none';
+      });
+    }
+
+    function abrirEditorFaixaFrase() {
+      var fraseEl = document.getElementById('faixaFrase');
+      if (!fraseEl) return;
+      var atual = getFaixaFrasePersonalizada(cId) || fraseEl.textContent || '';
+      var overlay = document.createElement('div');
+      overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.68);z-index:120000;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn .16s ease';
+      overlay.innerHTML =
+        '<div style="width:min(540px,100%);background:var(--bg2);border:1px solid var(--border2);border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.55);padding:24px">' +
+          '<div style="font-size:18px;font-weight:800;color:var(--text);margin-bottom:8px">Editar frase</div>' +
+          '<div style="font-size:13px;color:var(--text3);line-height:1.55;margin-bottom:14px">Escreva a frase que deseja ver nessa caixa. Deixe vazio para voltar para a frase padrão da faixa.</div>' +
+          '<textarea id="faixaFraseInput" maxlength="240" style="width:100%;min-height:118px;resize:vertical;background:var(--bg3);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.6;padding:13px 14px;outline:none"></textarea>' +
+          '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">' +
+            '<button id="faixaFraseCancelar" type="button" style="border:1px solid var(--border2);background:transparent;color:var(--text2);border-radius:9px;padding:10px 14px;font:800 12px var(--sans);cursor:pointer">Cancelar</button>' +
+            '<button id="faixaFrasePadrao" type="button" style="border:1px solid rgba(245,90,90,.35);background:rgba(245,90,90,.10);color:var(--red);border-radius:9px;padding:10px 14px;font:800 12px var(--sans);cursor:pointer">Usar padrão</button>' +
+            '<button id="faixaFraseSalvar" type="button" style="border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-radius:9px;padding:10px 16px;font:900 12px var(--sans);cursor:pointer">Salvar</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(overlay);
+      var input = overlay.querySelector('#faixaFraseInput');
+      input.value = atual;
+      setTimeout(function () { input.focus(); input.select(); }, 30);
+      function close() { overlay.remove(); }
+      overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+      overlay.querySelector('#faixaFraseCancelar').onclick = close;
+      overlay.querySelector('#faixaFrasePadrao').onclick = function () {
+        setFaixaFrasePersonalizada(cId, '');
+        renderFaixa(cId);
+        close();
+      };
+      overlay.querySelector('#faixaFraseSalvar').onclick = function () {
+        setFaixaFrasePersonalizada(cId, input.value);
+        renderFaixa(cId);
+        close();
+      };
     }
 
     function _getActivityDateSet(cId) {
@@ -4084,7 +4285,11 @@
       document.getElementById('faixaNome').style.padding = isFaixaPreta ? '2px 8px' : '';
       document.getElementById('faixaNome').style.borderRadius = isFaixaPreta ? '4px' : '';
       document.getElementById('faixaNome').style.border = isFaixaPreta ? '1px solid rgba(255,255,255,0.3)' : '';
-      document.getElementById('faixaFrase').textContent = '"Seja forte e corajoso! Não se apavore nem desanime, pois o Senhor, o seu Deus, estará com você por onde você andar" — Josué 1:9';
+      var fraseEl = document.getElementById('faixaFrase');
+      if (fraseEl) {
+        fraseEl.textContent = getFaixaFrasePersonalizada(cId) || FAIXA_FRASE_PADRAO;
+        aplicarHoverFaixaFrase(fraseEl);
+      }
 
       var isMax = (faixaIdx === FAIXAS.length - 1);
       var tooltipHtml = '';
@@ -4286,11 +4491,14 @@
       preview.style.display = destId ? 'block' : 'none';
     }
 
-    function executarMerge() {
+    async function executarMerge() {
       const destId = document.getElementById('selectDestino').value;
       if (!destId) return;
 
-      if (!confirm('Você tem certeza? Esta operação irá somar suas estatísticas e APAGAR este card de Pré-Edital.')) return;
+      if (!(await CT.confirm('Você tem certeza? Esta operação irá somar suas estatísticas e APAGAR este card de Pré-Edital.', {
+        title: 'Fusionar concurso',
+        confirmLabel: 'Fusionar',
+      }))) return;
 
       const res = CT.fusionarConcursos(cId, destId);
       if (res.ok) {

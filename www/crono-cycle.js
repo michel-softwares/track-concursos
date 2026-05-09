@@ -312,6 +312,33 @@
       })
     });
   }
+  function reconcileCycleCompletion(data) {
+    if (!data || !Array.isArray(data.items) || !Array.isArray(data.sessionHistory)) return data;
+    var studiedByItem = {};
+    data.sessionHistory.forEach(function (session) {
+      if (!session || !session.itemId) return;
+      studiedByItem[session.itemId] = (studiedByItem[session.itemId] || 0) + Math.max(0, parseInt(session.duracao, 10) || 0);
+    });
+    var changed = false;
+    data.items.forEach(function (item) {
+      if (!item || item.status !== 'skipped') return;
+      var target = Math.max(0, parseInt(item.targetSeconds, 10) || 0);
+      if (!target) return;
+      var pending = Math.max(0, parseInt(item.skippedSeconds || item.lastPendingSeconds, 10) || 0);
+      var inferredStudied = Math.max(0, target - pending);
+      var totalStudied = Math.max(studiedByItem[item.id] || 0, inferredStudied);
+      if (totalStudied >= target) {
+        item.status = 'done';
+        item.remainingSeconds = 0;
+        item.skippedSeconds = 0;
+        item.lastPendingSeconds = 0;
+        item.updatedAt = new Date().toISOString();
+        changed = true;
+      }
+    });
+    if (changed) saveCycle(data);
+    return data;
+  }
   function logCycleStat(entry) {
     var key = cycleStatsKey();
     if (!key || key === 'ct_ciclo_stats_') return;
@@ -372,6 +399,7 @@
       var currentById = items.findIndex(function (item) { return item.id === data.currentItemId; });
       if (currentById >= 0) data.currentIndex = currentById;
     }
+    reconcileCycleCompletion(data);
     var pendingIndexes = items.map(function (item, idx) { return item.status === 'pending' && item.targetSeconds > 0 ? idx : -1; }).filter(function (idx) { return idx >= 0; });
     if (!pendingIndexes.length && items.some(function (item) { return item.targetSeconds > 0; })) {
       data.currentIndex = 0;
@@ -518,8 +546,17 @@
     if (index < 0) return null;
     var item = data.items[index];
     item.materiaId = payload.materiaId || item.materiaId || '';
-    item.remainingSeconds = Math.max(0, parseInt(payload.remainingSeconds, 10) || 0);
+    var incomingRemaining = Math.max(0, parseInt(payload.remainingSeconds, 10) || 0);
     var studiedSecs = Math.max(0, parseInt(payload.studiedSeconds, 10) || 0);
+    var target = Math.max(0, parseInt(item.targetSeconds, 10) || 0);
+    var skippedRemaining = Math.max(0, parseInt(item.skippedSeconds || item.lastPendingSeconds, 10) || 0);
+    if (item.status === 'skipped') {
+      item.skippedSeconds = Math.max(0, (skippedRemaining || target) - studiedSecs);
+      item.lastPendingSeconds = item.skippedSeconds;
+      item.remainingSeconds = 0;
+    } else {
+      item.remainingSeconds = incomingRemaining;
+    }
     item.updatedAt = new Date().toISOString();
     data.currentIndex = index;
     
@@ -534,13 +571,13 @@
         ts: Date.now()
       });
     }
-    if (item.remainingSeconds === 0 && item.targetSeconds > 0) {
+    if (((item.status === 'skipped' ? item.skippedSeconds : item.remainingSeconds) === 0) && item.targetSeconds > 0) {
       item.status = 'done';
       item.lastPendingSeconds = 0;
       item.skippedSeconds = 0;
       logCycleStat({ materiaId: item.materiaId || null, materiaNome: item.nome, targetSeconds: item.targetSeconds, studiedSeconds: item.targetSeconds, skippedSeconds: 0, concluida: true, round: data.round, origem: 'ciclo_timer' });
       data = advanceCycle(data, index);
-    } else item.status = 'pending';
+    } else if (item.status !== 'skipped') item.status = 'pending';
     saveCycle(data);
     if (typeof window.renderCrono === 'function') window.renderCrono();
     return data;
@@ -1016,10 +1053,13 @@ empty.textContent = 'Monte as matérias e escolha o ciclo de estudos para organi
       restartBtn.type = 'button';
       restartBtn.textContent = 'Reiniciar ciclo';
       restartBtn.style.cssText = 'border:1px solid rgba(62,207,142,0.55);background:rgba(62,207,142,0.16);color:var(--green);border-radius:8px;padding:8px 10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;';
-      restartBtn.onclick = function (event) {
+      restartBtn.onclick = async function (event) {
         event.preventDefault();
         event.stopPropagation();
-        if (confirm('Reiniciar o ciclo agora? O resumo atual sera zerado para a nova rodada.')) {
+        if (await window.CT.confirm('Reiniciar o ciclo agora? O resumo atual sera zerado para a nova rodada.', {
+          title: 'Reiniciar ciclo',
+          confirmLabel: 'Reiniciar',
+        })) {
           restartCycle(data);
         }
       };
@@ -1468,8 +1508,11 @@ matsTitle.textContent = 'Matérias - arraste para os dias';
     var importBtn = document.createElement('button');
     importBtn.textContent = '📥 Importar do Concurso';
     importBtn.style.cssText = 'padding:8px 14px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:8px;color:var(--text2);font-family:var(--sans);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;margin-top:8px';
-    importBtn.onclick = function() {
-       if (confirm('Isso irá limpar sua lista atual e importar as matérias originais do seu concurso. Continuar?')) {
+    importBtn.onclick = async function() {
+       if (await window.CT.confirm('Isso irá limpar sua lista atual e importar as matérias originais do seu concurso. Continuar?', {
+          title: 'Importar matérias',
+          confirmLabel: 'Importar',
+       })) {
           importFromContest();
           renderMatsChips();
           renderCyclePalette();
@@ -1528,8 +1571,11 @@ cyclePaletteLabel.textContent = 'Matérias disponíveis - arraste para ordenar o
     var importBtnCycle = document.createElement('button');
     importBtnCycle.textContent = '📥 Importar do Concurso';
     importBtnCycle.style.cssText = 'padding:6px 12px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:8px;color:var(--text2);font-family:var(--sans);font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;margin-top:6px';
-    importBtnCycle.onclick = function() {
-       if (confirm('Isso irá limpar sua lista atual e importar as matérias originais do seu concurso. Continuar?')) {
+    importBtnCycle.onclick = async function() {
+       if (await window.CT.confirm('Isso irá limpar sua lista atual e importar as matérias originais do seu concurso. Continuar?', {
+          title: 'Importar matérias',
+          confirmLabel: 'Importar',
+       })) {
           importFromContest();
           renderMatsChips();
           renderCyclePalette();

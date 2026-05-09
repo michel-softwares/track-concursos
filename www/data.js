@@ -199,6 +199,7 @@ _get(key) {
 
   _alertQueue: Promise.resolve(),
   _nativeAlert: typeof window !== 'undefined' && typeof window.alert === 'function' ? window.alert.bind(window) : null,
+  _nativeConfirm: typeof window !== 'undefined' && typeof window.confirm === 'function' ? window.confirm.bind(window) : null,
 
   _ensureAlertDialogStyle() {
     if (document.getElementById('ct-alert-style')) return;
@@ -311,28 +312,51 @@ _get(key) {
         margin-top: 22px;
         display: flex;
         justify-content: flex-end;
+        gap: 10px;
       }
-      #ct-alert-overlay .ct-alert-ok {
+      #ct-alert-overlay .ct-alert-ok,
+      #ct-alert-overlay .ct-alert-cancel {
         appearance: none;
         min-width: 112px;
         padding: 11px 18px;
-        border: 1px solid transparent;
         border-radius: 12px;
         cursor: pointer;
-        background: linear-gradient(135deg, var(--accent, #4f8ef7), var(--accent2, #7c5df7));
-        color: #fff;
         font-family: var(--sans, "Inter", sans-serif);
         font-size: 13px;
         font-weight: 800;
         letter-spacing: 0.01em;
+        transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease, border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+      }
+      #ct-alert-overlay .ct-alert-ok {
+        border: 1px solid transparent;
+        background: linear-gradient(135deg, var(--accent, #4f8ef7), var(--accent2, #7c5df7));
+        color: #fff;
         box-shadow: 0 12px 24px rgba(79, 142, 247, 0.28);
-        transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+      }
+      #ct-alert-overlay .ct-alert-ok.danger {
+        background: linear-gradient(135deg, var(--red, #f55a5a), #d94848);
+        box-shadow: 0 12px 24px rgba(245, 90, 90, 0.24);
+      }
+      #ct-alert-overlay .ct-alert-cancel {
+        border: 1px solid var(--border, rgba(255,255,255,0.08));
+        background: transparent;
+        color: var(--text3, #8f96ad);
       }
       #ct-alert-overlay .ct-alert-ok:hover {
         transform: translateY(-1px);
         box-shadow: 0 16px 28px rgba(79, 142, 247, 0.34);
       }
+      #ct-alert-overlay .ct-alert-ok.danger:hover {
+        box-shadow: 0 16px 28px rgba(245, 90, 90, 0.30);
+      }
+      #ct-alert-overlay .ct-alert-cancel:hover {
+        transform: translateY(-1px);
+        border-color: var(--accent, #4f8ef7);
+        color: var(--accent, #4f8ef7);
+        background: rgba(79, 142, 247, 0.08);
+      }
       #ct-alert-overlay .ct-alert-ok:active,
+      #ct-alert-overlay .ct-alert-cancel:active,
       #ct-alert-overlay .ct-alert-close:active {
         transform: translateY(0);
       }
@@ -414,6 +438,83 @@ _get(key) {
     }));
 
     return this._alertQueue;
+  },
+
+  showConfirm(message, options = {}) {
+    const text = String(message == null ? '' : message);
+    const title = String(options.title || 'Confirmar ação');
+    const subtitle = String(options.subtitle || 'Track Concursos');
+    const icon = options.icon || '!';
+    const confirmLabel = String(options.confirmLabel || 'Confirmar');
+    const cancelLabel = String(options.cancelLabel || 'Cancelar');
+    const danger = options.danger !== false;
+
+    if (typeof document === 'undefined' || !document.body) {
+      return Promise.resolve(this._nativeConfirm ? this._nativeConfirm(text) : false);
+    }
+
+    this._ensureAlertDialogStyle();
+
+    return new Promise(resolve => {
+      const current = document.getElementById('ct-alert-overlay');
+      if (current) current.remove();
+
+      const overlay = document.createElement('div');
+      overlay.id = 'ct-alert-overlay';
+      overlay.innerHTML = `
+        <div class="ct-alert-card" role="alertdialog" aria-modal="true" aria-labelledby="ct-alert-title" aria-describedby="ct-alert-message">
+          <div class="ct-alert-top">
+            <div class="ct-alert-icon">${icon}</div>
+            <div class="ct-alert-head">
+              <h2 class="ct-alert-title" id="ct-alert-title">${title}</h2>
+              <div class="ct-alert-subtitle">${subtitle}</div>
+            </div>
+            <button class="ct-alert-close" type="button" aria-label="Cancelar">×</button>
+          </div>
+          <div class="ct-alert-body">
+            <p class="ct-alert-message" id="ct-alert-message"></p>
+            <div class="ct-alert-footer">
+              <button class="ct-alert-cancel" type="button"></button>
+              <button class="ct-alert-ok ${danger ? 'danger' : ''}" type="button"></button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const finish = value => {
+        document.removeEventListener('keydown', onKeyDown, true);
+        overlay.remove();
+        resolve(value);
+      };
+
+      const onKeyDown = event => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          finish(false);
+        } else if (event.key === 'Enter') {
+          event.preventDefault();
+          finish(true);
+        }
+      };
+
+      overlay.querySelector('.ct-alert-message').textContent = text;
+      overlay.querySelector('.ct-alert-cancel').textContent = cancelLabel;
+      overlay.querySelector('.ct-alert-ok').textContent = confirmLabel;
+      overlay.querySelector('.ct-alert-cancel').addEventListener('click', () => finish(false));
+      overlay.querySelector('.ct-alert-close').addEventListener('click', () => finish(false));
+      overlay.querySelector('.ct-alert-ok').addEventListener('click', () => finish(true));
+      overlay.addEventListener('click', event => {
+        if (event.target === overlay) finish(false);
+      });
+
+      document.addEventListener('keydown', onKeyDown, true);
+      document.body.appendChild(overlay);
+      overlay.querySelector('.ct-alert-cancel').focus();
+    });
+  },
+
+  confirm(message, options = {}) {
+    return this.showConfirm(message, options);
   },
 
   installAlertOverride() {
@@ -1601,17 +1702,27 @@ _get(key) {
 
     const entry = raw.entries[idx];
     const target = Math.max(0, parseInt(entry.targetSeconds, 10) || 0);
-    const beforeRemaining = Math.max(0, entry.remainingSeconds == null ? target : parseInt(entry.remainingSeconds, 10) || 0);
+    const skippedRemaining = Math.max(0, parseInt(entry.skippedSeconds || entry.lastPendingSeconds, 10) || 0);
+    const beforeRemaining = entry.status === 'skipped'
+      ? (skippedRemaining || target)
+      : Math.max(0, entry.remainingSeconds == null ? target : parseInt(entry.remainingSeconds, 10) || 0);
     const wasDone = entry.status === 'done';
-    const afterRemaining = entry.status === 'done' || entry.status === 'skipped'
+    const afterRemaining = entry.status === 'done'
       ? 0
       : Math.max(0, beforeRemaining - dur);
 
-    if (target > 0 && entry.status !== 'done' && entry.status !== 'skipped') {
-      entry.remainingSeconds = afterRemaining;
-      entry.status = afterRemaining === 0 ? 'done' : 'pending';
-      entry.skippedSeconds = 0;
-      entry.lastPendingSeconds = afterRemaining === 0 ? 0 : Math.max(0, parseInt(entry.lastPendingSeconds, 10) || 0);
+    if (target > 0 && entry.status !== 'done') {
+      if (entry.status === 'skipped') {
+        entry.skippedSeconds = afterRemaining;
+        entry.lastPendingSeconds = afterRemaining;
+        entry.remainingSeconds = 0;
+        entry.status = afterRemaining === 0 ? 'done' : 'skipped';
+      } else {
+        entry.remainingSeconds = afterRemaining;
+        entry.status = afterRemaining === 0 ? 'done' : 'pending';
+        entry.skippedSeconds = 0;
+        entry.lastPendingSeconds = afterRemaining === 0 ? 0 : Math.max(0, parseInt(entry.lastPendingSeconds, 10) || 0);
+      }
       entry.updatedAt = new Date().toISOString();
       if (afterRemaining === 0) raw.currentIndex = this._nextCicloPendingIndex(raw.entries, idx);
     }

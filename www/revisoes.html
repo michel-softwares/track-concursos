@@ -558,8 +558,8 @@ function adiarConfirmar() {
   render();
 }
 
-function excluirRevisao(revisaoId) {
-  if (!confirm('Excluir esta revisão agendada?')) return;
+async function excluirRevisao(revisaoId) {
+  if (!(await CT.confirm('Excluir esta revisão agendada?', { title: 'Excluir revisão', confirmLabel: 'Excluir' }))) return;
   if (!CT.excluirRevisao(revisaoId)) {
     alert('Não foi possível excluir a revisão.');
     return;
