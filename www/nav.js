@@ -354,8 +354,83 @@
     style.textContent = `
       .sidebar-concurso.clickable{cursor:pointer;transition:background .2s,box-shadow .2s,transform .2s,border-color .2s}
       .sidebar-concurso.clickable:hover,.sidebar-concurso.clickable:focus-visible{background:var(--bg4);box-shadow:0 8px 24px rgba(0,0,0,.4);transform:translateY(-2px);border-color:var(--accent2);outline:0}
+      .sidebar-concurso #sideLogoImg{width:56px!important;height:56px!important;border-radius:10px!important;font-size:28px!important;overflow:hidden}
+      .sidebar-concurso #sideLogoImg img{border-radius:10px!important}
+      .sidebar-concurso .concurso-banca{margin-bottom:4px}
+      .sidebar-concurso .concurso-cargo-salario{display:flex;flex-direction:column;gap:1px;margin-bottom:10px;min-width:0;font-size:11px;line-height:1.25;color:var(--text2);overflow:visible}
+      .sidebar-concurso .concurso-cargo{font-weight:700;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;display:block}
+      .sidebar-concurso .concurso-salario{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
     `;
     document.head.appendChild(style);
+  }
+
+  function normalizeMoney(value) {
+    const raw = String(value || '').trim();
+    if (!raw) return '';
+
+    const match = raw.match(/(?:R\$\s*)?\d[\d.\s]*(?:,\d{1,2})?/i);
+    if (!match) return raw;
+
+    let amount = match[0].replace(/R\$/i, '').trim().replace(/\s+/g, '');
+    const numeric = Number(amount.replace(/\./g, '').replace(',', '.'));
+    if (!Number.isFinite(numeric)) return match[0].trim();
+
+    const formatted = numeric.toLocaleString('pt-BR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+    const afterFirstValue = raw.slice(match.index + match[0].length);
+    const hasAdditional = /\+|adicion|benef|aux[ií]lio|vale|gratifica/i.test(afterFirstValue);
+    return `R$ ${formatted}${hasAdditional ? ' +...' : ''}`;
+  }
+
+  function buildCargoSalario(concurso) {
+    if (!concurso) return '';
+    const rawCargo = String(concurso.cargo || '').trim();
+    const cargo = /^[-–—]+$/.test(rawCargo) ? '' : rawCargo;
+    const salario = normalizeMoney(concurso.salario);
+    if (cargo && salario) return `${cargo}\n${salario}`;
+    return cargo || salario || '';
+  }
+
+  function renderSidebarConcursoMeta(concurso) {
+    const bancaEl = document.getElementById('sideBanca');
+    if (!bancaEl) return;
+
+    const rawCargo = String((concurso && concurso.cargo) || '').trim();
+    const detail = {
+      cargo: /^[-\u2013\u2014]+$/.test(rawCargo) ? '' : rawCargo,
+      salario: normalizeMoney(concurso && concurso.salario)
+    };
+    const hasDetail = !!(detail.cargo || detail.salario);
+    let detailEl = document.getElementById('sideCargoSalario');
+    if (!detailEl) {
+      detailEl = document.createElement('div');
+      detailEl.id = 'sideCargoSalario';
+      detailEl.className = 'concurso-cargo-salario';
+      bancaEl.insertAdjacentElement('afterend', detailEl);
+    }
+
+    detailEl.replaceChildren();
+    if (detail.cargo) {
+      const cargoEl = document.createElement('span');
+      cargoEl.className = 'concurso-cargo';
+      cargoEl.textContent = detail.cargo;
+      detailEl.appendChild(cargoEl);
+    }
+    if (detail.salario) {
+      const salarioEl = document.createElement('span');
+      salarioEl.className = 'concurso-salario';
+      salarioEl.textContent = detail.salario;
+      detailEl.appendChild(salarioEl);
+    }
+    detailEl.style.display = hasDetail ? '' : 'none';
+  }
+
+  function refreshSidebarConcursoInfo(concurso) {
+    const cId = sessionStorage.getItem('ct_concurso_ativo');
+    const c = concurso || (window.CT && cId ? CT.getConcurso(cId) : null);
+    renderSidebarConcursoMeta(c);
   }
 
   function openConcursoOptions(e) {
@@ -385,7 +460,7 @@
       card.classList.add('clickable');
       card.setAttribute('role', 'button');
       card.setAttribute('tabindex', '0');
-      card.title = 'Clique para ver opções do concurso';
+      card.title = 'Clique para ver ou editar informações sobre o concurso';
       card.addEventListener('click', openConcursoOptions);
       card.addEventListener('keydown', event => {
         if (event.key === 'Enter' || event.key === ' ') openConcursoOptions(event);
@@ -536,11 +611,14 @@
   window.addEventListener('pywebviewready', checkLatestReleaseWithApi);
   ensureFlashcardsNavItem();
   ensureSidebarConcursoClickable();
+  refreshSidebarConcursoInfo();
+  window.CT_renderSidebarConcursoInfo = refreshSidebarConcursoInfo;
   installSoftBackNavigation();
   // <CT_DEV_TOOLS_NAV>
   if (window.CT && typeof CT.applyDevToolsVisibility === 'function') CT.applyDevToolsVisibility();
   // </CT_DEV_TOOLS_NAV>
   window.addEventListener('load', openPendingConcursoOptions);
+  window.addEventListener('load', () => refreshSidebarConcursoInfo());
 
   // Adiciona navegação em todos os .nav-item que tiverem data-nav
   document.querySelectorAll('.nav-item[data-nav]').forEach(item => {

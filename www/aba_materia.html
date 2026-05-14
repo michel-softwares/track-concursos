@@ -96,6 +96,7 @@
   .topico-card:hover { border-color:var(--border2); }
   .topico-card.estudado { border-color:rgba(62,207,142,0.3); }
   .topico-card.estudado .topico-header { background:rgba(62,207,142,0.03); }
+  .topico-card.review-focus, .subtopico-row.review-focus { outline:2px solid var(--accent); box-shadow:0 0 0 4px rgba(79,142,247,0.16), 0 12px 28px rgba(0,0,0,0.28); }
 
   .topico-header { display:flex; align-items:center; gap:10px; padding:14px 16px; cursor:pointer; }
   .topico-expand { font-size:12px; color:var(--text3); transition:transform 0.2s; flex-shrink:0; width:16px; }
@@ -612,6 +613,7 @@ document.addEventListener('DOMContentLoaded', () => {
   CT_MigratePDFEmojis();
   renderTopicos();
   updateProgresso();
+  aplicarFocoRevisao();
   ensureAjusteHistoryHost();
 });
 
@@ -702,8 +704,12 @@ function importarArquivoLinksIA(input) {
 
 // ── PROGRESSO ─────────────────────────────
 function resumoLimpezaLinksMateria(res) {
+  const filtro = Array.isArray(res.tiposRemovidos) && res.tiposRemovidos.length
+    ? `Filtro aplicado: ${res.tiposRemovidos.join(', ')}`
+    : 'Filtro aplicado: todos os tipos';
   return [
     'Limpeza de links concluida.',
+    filtro,
     `Links removidos: ${res.linksRemovidos || 0}`,
     `Materia afetada: ${res.materiaAtualizada ? 'sim' : 'nao'}`,
     `Topicos afetados: ${res.topicosAtualizados || 0}`,
@@ -711,15 +717,129 @@ function resumoLimpezaLinksMateria(res) {
   ].join('\n');
 }
 
+function escolherEscopoLimpezaLinksMateria() {
+  const opcoes = [
+    {
+      chave: 'todos',
+      titulo: 'Todos os links',
+      detalhe: 'Remove materiais da materia, topicos e subtopicos.',
+      tipos: [],
+      confirmLabel: 'Zerar tudo'
+    },
+    {
+      chave: 'quest',
+      titulo: 'Cadernos de questoes',
+      detalhe: 'Remove apenas links marcados como QUEST.',
+      tipos: ['QUEST'],
+      confirmLabel: 'Zerar cadernos'
+    },
+    {
+      chave: 'pdf',
+      titulo: 'PDFs',
+      detalhe: 'Remove apenas links marcados como PDF.',
+      tipos: ['PDF'],
+      confirmLabel: 'Zerar PDFs'
+    },
+    {
+      chave: 'video',
+      titulo: 'Videoaulas',
+      detalhe: 'Remove apenas links marcados como VIDEO.',
+      tipos: ['VIDEO'],
+      confirmLabel: 'Zerar videoaulas'
+    },
+    {
+      chave: 'flash',
+      titulo: 'Flashcards',
+      detalhe: 'Remove apenas links marcados como FLASH.',
+      tipos: ['FLASH'],
+      confirmLabel: 'Zerar flashcards'
+    }
+  ];
+
+  return new Promise(resolve => {
+    const old = document.getElementById('modalZerarLinksMateria');
+    if (old) old.remove();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'modalZerarLinksMateria';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.73);backdrop-filter:blur(3px);z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box';
+
+    overlay.innerHTML = `
+      <div role="dialog" aria-modal="true" aria-labelledby="modalZerarLinksTitulo"
+        style="background:var(--bg2);border:1px solid var(--border2);border-radius:14px;
+        padding:24px;width:520px;max-width:100%;box-shadow:0 24px 60px rgba(0,0,0,0.6)">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px">
+          <div>
+            <div id="modalZerarLinksTitulo" style="font-size:17px;font-weight:800;color:var(--text);margin-bottom:4px">Zerar links da materia</div>
+            <div style="font-size:12px;color:var(--text3);line-height:1.45">Escolha qual tipo de material deseja limpar somente nesta materia.</div>
+          </div>
+          <button type="button" id="modalZerarLinksFechar" aria-label="Cancelar"
+            style="width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text3);font-size:18px;cursor:pointer">x</button>
+        </div>
+        <div id="modalZerarLinksOpcoes" style="display:grid;gap:9px"></div>
+        <button type="button" id="modalZerarLinksCancelar"
+          style="margin-top:16px;width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:8px;
+          background:transparent;color:var(--text3);font-family:var(--sans);font-size:13px;cursor:pointer">Cancelar</button>
+      </div>
+    `;
+
+    const finish = escolha => {
+      document.removeEventListener('keydown', onKeyDown, true);
+      overlay.remove();
+      resolve(escolha);
+    };
+    const onKeyDown = event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        finish(null);
+      }
+    };
+
+    const lista = overlay.querySelector('#modalZerarLinksOpcoes');
+    opcoes.forEach(opcao => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;width:100%;padding:12px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:9px;color:var(--text);font-family:var(--sans);cursor:pointer';
+      btn.innerHTML = `
+        <span style="display:flex;flex-direction:column;gap:3px;min-width:0">
+          <strong style="font-size:13px">${opcao.titulo}</strong>
+          <small style="font-size:11px;line-height:1.35;color:var(--text3)">${opcao.detalhe}</small>
+        </span>
+        <span style="font-size:11px;font-weight:800;color:${opcao.chave === 'todos' ? '#ffb3b3' : 'var(--accent)'}">${opcao.chave === 'todos' ? 'TUDO' : opcao.tipos.join(', ')}</span>
+      `;
+      btn.addEventListener('mouseenter', () => {
+        btn.style.borderColor = opcao.chave === 'todos' ? 'rgba(245,90,90,0.65)' : 'var(--accent)';
+      });
+      btn.addEventListener('mouseleave', () => {
+        btn.style.borderColor = 'var(--border)';
+      });
+      btn.addEventListener('click', () => finish(opcao));
+      lista.appendChild(btn);
+    });
+
+    overlay.querySelector('#modalZerarLinksCancelar').addEventListener('click', () => finish(null));
+    overlay.querySelector('#modalZerarLinksFechar').addEventListener('click', () => finish(null));
+    overlay.addEventListener('click', event => {
+      if (event.target === overlay) finish(null);
+    });
+    document.addEventListener('keydown', onKeyDown, true);
+    document.body.appendChild(overlay);
+    lista.querySelector('button')?.focus();
+  });
+}
+
 async function zerarLinksMateriaDev() {
+  const escopo = await escolherEscopoLimpezaLinksMateria();
+  if (!escopo) return;
+
   const ok = await CT.confirm(
-    'Tem certeza que deseja apagar TODOS os links desta materia?\n\n' +
-    'Isso vai limpar os materiais da materia, dos topicos e dos subtopicos desta materia.',
-    { title: 'Zerar links da matéria', confirmLabel: 'Zerar links' }
+    `Tem certeza que deseja apagar ${escopo.titulo.toUpperCase()} desta materia?\n\n` +
+    'Isso vai limpar os materiais correspondentes da materia, dos topicos e dos subtopicos desta materia.',
+    { title: 'Zerar links da materia', confirmLabel: escopo.confirmLabel }
   );
   if (!ok) return;
 
-  const res = CT.limparLinksMateriaCompleta(mId);
+  const res = CT.limparLinksMateriaCompleta(mId, { tipos: escopo.tipos });
   if (!res || !res.ok) {
     alert('Nao foi possivel zerar os links: ' + ((res && res.erro) || 'erro desconhecido'));
     return;
@@ -1089,6 +1209,46 @@ function renderSubtopico(s) {
   </div>`;
 }
 // ── ESTUDADO / REABRIR ────────────────────
+function aplicarFocoRevisao() {
+  const params = new URLSearchParams(location.search);
+  const tipo = params.get('foco');
+  const alvoId = params.get('id');
+  if (!alvoId || (tipo !== 'topico' && tipo !== 'subtopico')) return;
+
+  setTimeout(() => {
+    const sub = tipo === 'subtopico' ? CT.getSubtopico(alvoId) : null;
+    const topicoId = tipo === 'subtopico'
+      ? (params.get('topicoId') || sub?.topicoId || '')
+      : alvoId;
+    const topicoEl = document.getElementById('tc_' + topicoId);
+    if (!topicoEl) return;
+
+    document.querySelectorAll('.topico-card.open').forEach(el => {
+      if (el !== topicoEl) el.classList.remove('open');
+    });
+    topicoEl.classList.add('open');
+
+    let alvoEl = topicoEl;
+    if (tipo === 'subtopico') {
+      alvoEl = document.getElementById('sc_' + alvoId) || topicoEl;
+      document.querySelectorAll('.subtopico-row').forEach(row => {
+        const body = row.querySelector('.sub-body');
+        const arrow = row.querySelector('.sub-expand');
+        if (body) body.style.display = 'none';
+        if (arrow) arrow.style.transform = '';
+      });
+      const body = alvoEl.querySelector('.sub-body');
+      const arrow = alvoEl.querySelector('.sub-expand');
+      if (body) body.style.display = '';
+      if (arrow) arrow.style.transform = 'rotate(90deg)';
+    }
+
+    alvoEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    alvoEl.classList.add('review-focus');
+    setTimeout(() => alvoEl.classList.remove('review-focus'), 2600);
+  }, 80);
+}
+
 function abrirPopupTopico(tid) {
   popupTopicoId = tid; popupSubId = null;
   const t = CT.getTopico(tid);

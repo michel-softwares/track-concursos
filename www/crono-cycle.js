@@ -28,7 +28,7 @@
     // Common exam abbreviations
     n = n.replace(/\bDireito\b/gi, 'Dir.');
     n = n.replace(/\bConhecimentos\b/gi, 'Con.');
-    n = n.replace(/\bAtualidades\b/gi, 'At.');
+    if (normName(n) !== 'ATUALIDADES') n = n.replace(/\bAtualidades\b/gi, 'At.');
     n = n.replace(/\bAdministrativo\b/gi, 'Adm.');
     return n;
   }
@@ -80,6 +80,11 @@
     if (!cid || typeof CT === 'undefined' || typeof CT.getMaterias !== 'function') return [];
     try { return CT.getMaterias(cid) || []; } catch (e) { return []; }
   }
+  function getMateriaById(materiaId) {
+    var id = (materiaId || '').toString();
+    if (!id) return null;
+    return getMateriasAtivas().find(function (m) { return (m.id || '').toString() === id; }) || null;
+  }
   function resolveMateriaId(nome) {
     var alvo = normName(nome);
     if (!alvo) return '';
@@ -110,6 +115,11 @@
     if (!item) return null;
     var rawNome = typeof item === 'string' ? item : (item.nome || '');
     var nome = sanitizeName(rawNome).toUpperCase();
+    var materiaId = (typeof item === 'object' && item.materiaId) ? item.materiaId : '';
+    var materiaOriginal = getMateriaById(materiaId);
+    if (/^AT\.?$/i.test(nome) && materiaOriginal && normName(materiaOriginal.nome) === 'ATUALIDADES') {
+      nome = sanitizeName(materiaOriginal.nome).toUpperCase();
+    }
     if (!nome) return null;
     
     // Core Logic: Never overwrite a user color if provided
@@ -133,7 +143,7 @@
     return {
       nome: nome,
       cor: cor,
-      materiaId: (typeof item === 'object' && item.materiaId) ? item.materiaId : (resolveMateriaId(nome) || '')
+      materiaId: materiaId || resolveMateriaId(nome) || ''
     };
   }
 

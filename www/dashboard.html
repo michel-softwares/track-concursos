@@ -731,6 +731,42 @@
       font-family: var(--mono);
     }
 
+    .prog-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 150px;
+    }
+
+    .prog-line {
+      display: grid;
+      grid-template-columns: 70px minmax(42px, 1fr) auto;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .prog-kind {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+
+    .prog-line.subtopics {
+      opacity: 0.88;
+    }
+
+    .prog-line.subtopics .prog-bar {
+      height: 3px;
+      background: rgba(255,255,255,0.04);
+    }
+
+    .prog-line.subtopics .prog-fill {
+      background: linear-gradient(90deg, var(--green), var(--accent));
+    }
+
     .history-card {
       background: var(--bg2);
       border: 1px solid var(--border);
@@ -1551,7 +1587,10 @@
         </div>
         <div class="report-footer" style="justify-content:space-between">
           
-          <button id="btnExportTemplate" class="btn-modal secondary" onclick="exportarTemplateDoModal()" style="display:inline-flex">Exportar Template</button>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button id="btnExportTemplate" class="btn-modal secondary" onclick="exportarTemplateDoModal()" style="display:inline-flex">Exportar Template</button>
+            <button id="btnExportCardImage" class="btn-modal secondary" onclick="exportarImagemCardDoModal()" style="display:inline-flex">Exportar imagem do card</button>
+          </div>
 <div style="display:flex;gap:12px">
             <button class="btn-modal secondary" onclick="fecharModalMerge()">Fechar</button>
             <button class="btn-modal primary" id="btnConfirmMerge" disabled onclick="executarMerge()">Confirmar e
@@ -1597,7 +1636,7 @@
     <div class="sidebar-concurso" id="sideCard">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
         <div id="sideLogoImg"
-          style="width:32px;height:32px;border-radius:6px;background:var(--bg2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">
+          style="width:56px;height:56px;border-radius:10px;background:var(--bg2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;overflow:hidden">
           📋</div>
         <div style="min-width:0">
           <div class="concurso-nome" id="sideNome">—</div>
@@ -1811,6 +1850,36 @@
     function coverageRocketHtml(c, size, extraStyle) {
       if (CT.renderCoverageRocket) return CT.renderCoverageRocket(c, size || 18, extraStyle || '');
       return '<img src="' + preEditalRocketSrc(c) + '" alt="Foguete da cobertura" style="width:' + (size || 18) + 'px;height:' + (size || 18) + 'px;object-fit:contain;display:inline-block;vertical-align:-4px;' + (extraStyle || '') + '">';
+    }
+    function materiaProgressParts(materiaId) {
+      var tops = CT.getTopicos(materiaId);
+      var subs = CT.getSubtopicos().filter(function (s) { return s.materiaId === materiaId; });
+      var topDone = tops.filter(function (t) { return t.estudado; }).length;
+      var subDone = subs.filter(function (s) { return s.estudado; }).length;
+      var totalUnits = tops.length + subs.length;
+      var doneUnits = topDone + subDone;
+      return {
+        tops: tops,
+        subs: subs,
+        topDone: topDone,
+        subDone: subDone,
+        totalTopicos: tops.length,
+        totalSubtopicos: subs.length,
+        doneUnits: doneUnits,
+        totalUnits: totalUnits,
+        pct: totalUnits ? Math.round(doneUnits / totalUnits * 100) : 0,
+        topPct: tops.length ? Math.round(topDone / tops.length * 100) : 0,
+        subPct: subs.length ? Math.round(subDone / subs.length * 100) : 0
+      };
+    }
+    function materiaProgressHtml(progress) {
+      var subLine = progress.totalSubtopicos
+        ? '<div class="prog-line subtopics"><span class="prog-kind">Subtóp.</span><div class="prog-bar"><div class="prog-fill" style="width:' + progress.subPct + '%"></div></div><span class="prog-text">' + progress.subDone + '/' + progress.totalSubtopicos + '</span></div>'
+        : '';
+      return '<div class="prog-stack">'
+        + '<div class="prog-line"><span class="prog-kind">Tópicos</span><div class="prog-bar"><div class="prog-fill" style="width:' + progress.topPct + '%"></div></div><span class="prog-text">' + progress.topDone + '/' + progress.totalTopicos + '</span></div>'
+        + subLine
+        + '</div>';
     }
     function triggerPreEditalMascotCelebration(concursoId) {
       var launchLayer = document.getElementById('preRocketLaunchLayer');
@@ -2126,11 +2195,10 @@
       var mediaSims = todosSims.length > 0 ? Math.round(todosSims.reduce(function (acc, pct) { return acc + pct; }, 0) / todosSims.length) : null;
       var materiasStats = {};
       materias.forEach(function (m) {
-        var tops = CT.getTopicos(m.id);
-        var est = tops.filter(function (t) { return t.estudado; }).length;
+        var progress = materiaProgressParts(m.id);
         var mSeg = CT.totalSegundos(CT.getSessoes().filter(function (s) { return s.materiaId === m.id; }));
         var mQ = CT.calcStats(CT.getQuestoes().filter(function (q) { return q.materiaId === m.id; }));
-        materiasStats[m.id] = { seg: mSeg, pct: mQ.pct, resolvidas: mQ.resolvidas, acertos: mQ.acertos, erros: mQ.erros, estudados: est, totalTopicos: tops.length };
+        materiasStats[m.id] = { seg: mSeg, pct: mQ.pct, resolvidas: mQ.resolvidas, acertos: mQ.acertos, erros: mQ.erros, progress: progress };
       });
       return {
         concurso: c,
@@ -2218,10 +2286,8 @@
         return;
       }
       tbody.innerHTML = materias.map(function (m) {
-        var tops = CT.getTopicos(m.id);
-        var est = tops.filter(function (t) { return t.estudado; }).length;
-        var pProg = tops.length ? Math.round(est / tops.length * 100) : 0;
         var mStats = snapshot.materiasStats[m.id] || { seg: 0, pct: null };
+        var progress = mStats.progress || materiaProgressParts(m.id);
         var revMat = CT.getRevisoes().filter(function (r) { var ctx = CT.getContextoRevisao(r); return ctx.materia && ctx.materia.id === m.id && !r.concluida; }).sort(function (a, b) { return a.data.localeCompare(b.data); });
         var revBadge = '<span class="badge-revisao none">&mdash;</span>';
         if (revMat.length) { var r = revMat[0]; if (r.data < hoje_str) revBadge = '<span class="badge-revisao atrasada">&#128308; ' + diasAtraso(r.data) + 'd</span>'; else if (r.data === hoje_str) revBadge = '<span class="badge-revisao hoje">&#128993; hoje</span>'; else revBadge = '<span class="badge-revisao futura">&#128197; ' + r.data.split('-').slice(1).reverse().join('/') + '</span>'; }
@@ -2232,7 +2298,7 @@
           + '<td>' + revBadge + '</td>'
           + '<td><span class="tempo-text" data-live-tempo="' + m.id + '">' + tempoStr + '</span></td>'
           + '<td>' + pctStr + '</td>'
-          + '<td><div class="prog-bar-wrap"><div class="prog-bar"><div class="prog-fill" style="width:' + pProg + '%"></div></div><span class="prog-text">' + est + '/' + tops.length + '</span></div></td>'
+          + '<td>' + materiaProgressHtml(progress) + '</td>'
           + '<td style="white-space:nowrap"><button data-mid="' + m.id + '" onclick="event.stopPropagation();deletarMateria(this.dataset.mid)" style="padding:2px 7px;border:1px solid var(--border);border-radius:5px;background:transparent;color:var(--text3);font-family:var(--sans);font-size:12px;cursor:pointer">&times;</button></td>'
           + '</tr>';
       }).join('');
@@ -2354,8 +2420,8 @@
       document.getElementById('sideNome').textContent = c.nome;
       document.getElementById('sideBanca').textContent = c.banca || '—';
       var logoHtml = '';
-      if (c.logoPath) logoHtml = '<img src="' + c.logoPath + '?t=' + Date.now() + '" style="width:100%;height:100%;object-fit:cover;border-radius:5px">';
-      else if (c.logoBase64) logoHtml = '<img src="' + c.logoBase64 + '" style="width:100%;height:100%;object-fit:cover;border-radius:5px">';
+      if (c.logoPath) logoHtml = '<img src="' + c.logoPath + '?t=' + Date.now() + '" style="width:100%;height:100%;object-fit:cover;border-radius:10px">';
+      else if (c.logoBase64) logoHtml = '<img src="' + c.logoBase64 + '" style="width:100%;height:100%;object-fit:cover;border-radius:10px">';
       else if (c.logoEmoji) logoHtml = c.logoEmoji;
       document.getElementById('sideLogoImg').innerHTML = logoHtml;
 
@@ -2363,7 +2429,7 @@
       if (boxSidebar) {
         boxSidebar.classList.add('clickable');
         boxSidebar.onclick = abrirModalMerge;
-        boxSidebar.title = c.preEdital ? "Clique para finalizar e fusionar este pré-edital" : "Clique para ver opções do concurso";
+        boxSidebar.title = "Clique para ver ou editar informações sobre o concurso";
       }
 
       if (c.preEdital) {
@@ -2450,9 +2516,7 @@
         tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:24px">Nenhuma matéria cadastrada.<br><small>Use ＋ Adicionar matéria acima.</small></td></tr>';
       } else {
         tbody.innerHTML = materias.map(function (m) {
-          var tops = CT.getTopicos(m.id);
-          var est = tops.filter(function (t) { return t.estudado; }).length;
-          var pProg = tops.length ? Math.round(est / tops.length * 100) : 0;
+          var progress = materiaProgressParts(m.id);
           var mSeg = CT.totalSegundos(CT.getSessoes().filter(function (s) { return s.materiaId === m.id; }));
           var mQ = CT.calcStats(CT.getQuestoes().filter(function (q) { return q.materiaId === m.id; }));
           var revMat = CT.getRevisoes().filter(function (r) { var ctx = CT.getContextoRevisao(r); return ctx.materia && ctx.materia.id === m.id && !r.concluida; }).sort(function (a, b) { return a.data.localeCompare(b.data); });
@@ -2465,7 +2529,7 @@
             + '<td>' + revBadge + '</td>'
             + '<td><span class="tempo-text">' + tempoStr + '</span></td>'
             + '<td>' + pctStr + '</td>'
-            + '<td><div class="prog-bar-wrap"><div class="prog-bar"><div class="prog-fill" style="width:' + pProg + '%"></div></div><span class="prog-text">' + est + '/' + tops.length + '</span></div></td>'
+            + '<td>' + materiaProgressHtml(progress) + '</td>'
             + '<td style="white-space:nowrap"><button data-mid="' + m.id + '" onclick="event.stopPropagation();deletarMateria(this.dataset.mid)" style="padding:2px 7px;border:1px solid var(--border);border-radius:5px;background:transparent;color:var(--text3);font-family:var(--sans);font-size:12px;cursor:pointer" onmouseover="this.style.borderColor=\'var(--red)\';this.style.color=\'var(--red)\'" onmouseout="this.style.borderColor=\'var(--border)\';this.style.color=\'var(--text3)\'">✕</button></td>'
             + '</tr>';
         }).join('');
@@ -2874,6 +2938,25 @@
       return String(rounded).replace(/\.0$/, '').replace('.', ',');
     }
 
+    function isPainelUnknownMarker(value) {
+      const raw = String(value ?? '').trim().toLowerCase();
+      return raw === 'x' || raw === 'y';
+    }
+
+    function painelNumberOrNull(value) {
+      if (isPainelUnknownMarker(value)) return null;
+      const parsed = Number(String(value ?? '').replace(',', '.'));
+      return Number.isFinite(parsed) ? parsed : null;
+    }
+
+    function groupUsesPoolScoring(group, scoringMode) {
+      if (group && group.useBlockData === false) return false;
+      if (group && group.useBlockData === true) return !!(Array.isArray(group.items) && group.items.length);
+      return !!(group && Array.isArray(group.items) && group.items.length && group.items.some(item =>
+        painelNumberOrNull(item.q) == null || (scoringMode !== 'cebraspe' && painelNumberOrNull(item.w) == null)
+      ));
+    }
+
     function normalizePainelConfig(rawConfig) {
       const config = rawConfig && typeof rawConfig === 'object' ? { ...rawConfig } : {};
       if (config.geral || config.especifico) {
@@ -2916,12 +2999,7 @@
       const materias = CT.getMaterias(cId);
       let totalGlobal = 0;
 
-      const metaHtml = isCespe ? `
-        <div style="padding:0 14px 12px; font-size:11px; color:var(--text3); display:flex; flex-wrap:wrap; gap:8px; align-items:center">
-          <span style="font-weight:800; color:var(--accent2)">Método CESPE/CEBRASPE</span>
-          <span>+1 por acerto • -${formatPainelNumero(errorPenalty)} por erro • 0 em branco</span>
-        </div>
-      ` : '';
+      const metaHtml = '';
 
       resEl.innerHTML = metaHtml + config.groups.map(g => {
         let groupScore = 0;
@@ -2942,31 +3020,39 @@
             </div>
           `;
         } else if (Array.isArray(g.items) && g.items.length) {
+          const usePool = groupUsesPoolScoring(g, config.scoringMode);
           itemsHtml = g.items.map(it => {
             const materia = materias.find(x => x.id === it.id);
             if (!materia) return '';
-            const questoes = Math.max(0, Number(it.q || 0));
-            const peso = Math.max(0, Number(it.w || 0));
+            const questoes = Math.max(0, painelNumberOrNull(it.q) ?? 0);
+            const peso = Math.max(0, painelNumberOrNull(it.w) ?? 0);
             const score = isAreaMean ? peso : (isCespe ? questoes : (questoes * peso));
-            groupScore += score;
+            const itemMetricHtml = usePool
+              ? (isCespe
+                ? `<span style="font-family:var(--mono)">--</span>`
+                : `<span style="font-family:var(--mono)">--</span>`)
+              : (isCespe
+                ? `<span style="font-family:var(--mono)">${questoes} questoes</span> - <span style="font-family:var(--mono)">+1 / -${formatPainelNumero(errorPenalty)}</span>`
+                : (isAreaMean
+                  ? `<span style="font-family:var(--mono)">${questoes} questoes</span> - peso <span style="font-family:var(--mono)">${formatPainelNumero(peso)}</span> na media`
+                  : `<span style="font-family:var(--mono)">${questoes} questoes</span> x <span style="font-family:var(--mono)">${formatPainelNumero(peso)} (peso)</span>`));
+            const itemScoreHtml = usePool ? '--' : (isAreaMean ? '10,0000' : `${formatPainelNumero(score)} pts`);
+            if (!usePool) groupScore += score;
             return `
               <div class="prova-stat-row">
                 <div style="font-weight:600; flex:1; padding-right:15px; word-break:break-word">${materia.nome}${Number(it.minPts || 0) > 0 ? `<div style="font-size:10px; color:var(--red); font-weight:700; margin-top:2px">Nota min.: ${formatPainelNumero(it.minPts)}</div>` : ''}</div>
                 <div style="display:flex; align-items:center; gap:12px; color:var(--text3); font-size:12px">
-                  <div style="text-align:right; white-space:nowrap">
-                    ${isCespe
-                      ? `<span style="font-family:var(--mono)">${questoes} questões</span> • <span style="font-family:var(--mono)">+1 / -${formatPainelNumero(errorPenalty)}</span>`
-                      : (isAreaMean
-                        ? `<span style="font-family:var(--mono)">${questoes} questões</span> • peso <span style="font-family:var(--mono)">${formatPainelNumero(peso)}</span> na média`
-                        : `<span style="font-family:var(--mono)">${questoes} questões</span> x <span style="font-family:var(--mono)">${formatPainelNumero(peso)} (peso)</span>`)}
-                  </div>
-                  <div style="font-weight:700; color:var(--text2); text-align:right; width:74px; white-space:nowrap">
-                    ${isAreaMean ? '10,0000' : `${formatPainelNumero(score)} pts`}
-                  </div>
+                  <div style="text-align:right; white-space:nowrap">${itemMetricHtml}</div>
+                  <div style="font-weight:700; color:var(--text2); text-align:right; width:74px; white-space:nowrap">${itemScoreHtml}</div>
                 </div>
               </div>
             `;
           }).join('');
+          if (usePool) {
+            const blocoQuestoes = Math.max(0, Number(g.q || 0));
+            const blocoPeso = Math.max(0, Number(g.w || 0));
+            groupScore = isAreaMean ? blocoPeso : (isCespe ? blocoQuestoes : (blocoQuestoes * blocoPeso));
+          }
           totalGlobal += groupScore;
         } else if (Number(g.q || 0) > 0) {
           const blocoQuestoes = Math.max(0, Number(g.q || 0));
@@ -2979,10 +3065,10 @@
               <div style="display:flex; align-items:center; gap:12px; color:var(--text3); font-size:12px">
                 <div style="text-align:right; white-space:nowrap">
                   ${isCespe
-                    ? `<span style="font-family:var(--mono)">${blocoQuestoes} questões</span> • <span style="font-family:var(--mono)">+1 / -${formatPainelNumero(errorPenalty)}</span>`
+                    ? `<span style="font-family:var(--mono)">${blocoQuestoes} questoes</span> - <span style="font-family:var(--mono)">+1 / -${formatPainelNumero(errorPenalty)}</span>`
                     : (isAreaMean
-                      ? `<span style="font-family:var(--mono)">${blocoQuestoes} questões</span> • peso <span style="font-family:var(--mono)">${formatPainelNumero(blocoPeso)}</span> na média`
-                      : `<span style="font-family:var(--mono)">${blocoQuestoes} questões</span> x <span style="font-family:var(--mono)">${formatPainelNumero(blocoPeso)} (peso)</span>`)}
+                      ? `<span style="font-family:var(--mono)">${blocoQuestoes} questoes</span> - peso <span style="font-family:var(--mono)">${formatPainelNumero(blocoPeso)}</span> na media`
+                      : `<span style="font-family:var(--mono)">${blocoQuestoes} questoes</span> x <span style="font-family:var(--mono)">${formatPainelNumero(blocoPeso)} (peso)</span>`)}
                 </div>
                 <div style="width:70px"></div>
               </div>
@@ -3060,7 +3146,7 @@
                 ${isCespe
                   ? `Modo atual: +1 por acerto, -${formatPainelNumero(localConfig.errorPenalty)} por erro e 0 ponto em branco. No simulado, o usuário informa acertos e em branco para o Track deduzir os erros.`
                   : (isAreaMean
-                    ? 'Modo atual: cada materia vira uma nota de 0 a 10; os pesos formam a media final. Ex.: MF = (LP + 2CE) / 3.'
+                    ? 'Modo atual: para bancas que utilizam o calculo de 0-10 como maximo em blocos, estilo a EEAR-EAGS; os pesos formam a media final. Ex.: MF = (LP + 2CE) / 3.'
                     : 'Modo atual: nota calculada por quantidade de questoes x peso de cada materia.')}
               </div>
             </div>
@@ -3137,9 +3223,14 @@
       }
 
       function renderConfigStandardPainel(g, isCespe, isAreaMean, materiasList) {
+        const useBlockData = !!g.useBlockData;
         const itemsHtml = (g.items || []).map(it => {
           const materia = materiasList.find(x => x.id === it.id);
           if (!materia) return '';
+          const itemQuestoesValue = useBlockData ? 'Imprevisivel' : (it.q ?? '');
+          const itemPesoValue = useBlockData ? 'Y' : (it.w ?? '');
+          const itemLockStyle = useBlockData ? 'opacity:.7;cursor:not-allowed;' : '';
+          const itemLockAttrs = useBlockData ? 'readonly tabindex="-1"' : '';
           return `
             <div style="background:var(--bg2); border:1px solid var(--border2); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:8px">
               <div style="display:flex; justify-content:space-between; align-items:center">
@@ -3147,8 +3238,8 @@
                 <button onclick="removerMatDoBloco('${g.id}', '${materia.id}')" style="color:var(--red); background:none; border:none; cursor:pointer; font-size:14px">x</button>
               </div>
               <div style="display:grid; grid-template-columns:${isCespe ? '1fr 1fr' : '1fr 1fr 1fr'}; gap:10px">
-                <div><label style="font-size:9px; color:var(--text3); display:block; margin-bottom:2px">Questoes</label><input type="number" value="${it.q}" oninput="updateMatVal('${g.id}','${materia.id}','q',this.value)" style="width:100%; background:var(--bg4); border:1px solid var(--border2); border-radius:6px; padding:6px; color:var(--text); font-size:12px"></div>
-                ${isCespe ? '' : `<div><label style="font-size:9px; color:var(--text3); display:block; margin-bottom:2px">${isAreaMean ? 'Peso na media' : 'Peso'}</label><input type="number" step="0.1" value="${it.w}" oninput="updateMatVal('${g.id}','${materia.id}','w',this.value)" style="width:100%; background:var(--bg4); border:1px solid var(--border2); border-radius:6px; padding:6px; color:var(--text); font-size:12px"></div>`}
+                <div><label style="font-size:9px; color:var(--text3); display:block; margin-bottom:2px">Questoes</label><input type="text" value="${itemQuestoesValue}" placeholder="X" ${itemLockAttrs} oninput="updateMatVal('${g.id}','${materia.id}','q',this.value)" style="width:100%; background:var(--bg4); border:1px solid var(--border2); border-radius:6px; padding:6px; color:var(--text); font-size:12px; ${itemLockStyle}"></div>
+                ${isCespe ? '' : `<div><label style="font-size:9px; color:var(--text3); display:block; margin-bottom:2px">${isAreaMean ? 'Peso na media' : 'Peso'}</label><input type="text" value="${itemPesoValue}" placeholder="Y" ${itemLockAttrs} oninput="updateMatVal('${g.id}','${materia.id}','w',this.value)" style="width:100%; background:var(--bg4); border:1px solid var(--border2); border-radius:6px; padding:6px; color:var(--text); font-size:12px; ${itemLockStyle}"></div>`}
                 <div><label style="font-size:9px; color:var(--text3); display:block; margin-bottom:2px">Nota min.</label><input type="number" step="0.0001" value="${it.minPts || ''}" placeholder="0" oninput="updateMatVal('${g.id}','${materia.id}','minPts',this.value)" style="width:100%; background:var(--bg4); border:1px solid var(--border2); border-radius:6px; padding:6px; color:var(--text); font-size:12px"></div>
               </div>
               ${isCespe ? `<div style="font-size:10px; color:var(--text3)">+1 por acerto, -${formatPainelNumero(localConfig.errorPenalty)} por erro e 0 em branco.</div>` : (isAreaMean ? `<div style="font-size:10px; color:var(--text3)">Nota da materia = acertos / questoes x 10. Este peso entra na media final.</div>` : '')}
@@ -3161,10 +3252,13 @@
           ? `<div style="background:rgba(255,165,0,0.03); border:1px dashed var(--border2); border-radius:10px; padding:15px; display:flex; align-items:center; gap:15px"><div style="font-size:11px; color:var(--text3); flex:1">Bloco sem divisao por materia?</div><div style="display:flex; gap:10px; flex-wrap:wrap"><div><label style="font-size:9px">Questoes</label><input type="number" value="${g.q || 0}" oninput="updateGroupVal('${g.id}','q',this.value)" style="width:70px"></div>${blocoMinInput}</div></div>`
           : `<div style="background:rgba(255,165,0,0.03); border:1px dashed var(--border2); border-radius:10px; padding:15px; display:flex; align-items:center; gap:15px"><div style="font-size:11px; color:var(--text3); flex:1">Bloco sem divisao por materia?</div><div style="display:flex; gap:10px; flex-wrap:wrap"><div><label style="font-size:9px">Questoes</label><input type="number" value="${g.q || 0}" oninput="updateGroupVal('${g.id}','q',this.value)" style="width:70px"></div><div><label style="font-size:9px">Peso</label><input type="number" step="0.1" value="${g.w || 1}" oninput="updateGroupVal('${g.id}','w',this.value)" style="width:70px"></div>${blocoMinInput}</div></div>`;
 
-        const blocoMinBar = (g.items && g.items.length)
-          ? `<div style="margin-top:12px; display:flex; justify-content:flex-end; align-items:center; gap:8px"><span style="font-size:10px; color:var(--text3); font-weight:700">NOTA MIN. DO BLOCO:</span><input type="number" step="0.0001" value="${g.minPts || ''}" placeholder="0" oninput="updateGroupVal('${g.id}','minPts',this.value)" style="width:80px; background:var(--bg4); border:1px solid var(--border2); border-radius:6px; padding:5px 8px; color:var(--text); font-size:12px; font-family:var(--mono)"></div>`
+        const blockDataAttrs = useBlockData ? '' : 'disabled';
+        const blockDataStyle = useBlockData ? '' : 'opacity:.45;filter:grayscale(.25);';
+        const blocoPesoInput = isCespe ? '' : `<div style="${blockDataStyle}"><label style="font-size:9px">Peso</label><input type="number" step="0.1" value="${useBlockData ? (g.w || '') : ''}" ${blockDataAttrs} oninput="updateGroupVal('${g.id}','w',this.value)" style="width:70px; background:var(--bg4); border:1px solid var(--border2); border-radius:6px; padding:5px 8px; color:var(--text); font-size:12px; font-family:var(--mono)"></div>`;
+        const blocoScoringBar = (g.items && g.items.length)
+          ? `<div style="margin-top:12px; display:flex; justify-content:flex-end; align-items:center; gap:8px; flex-wrap:wrap"><label style="display:flex;align-items:center;gap:7px;font-size:10px;color:var(--text3);font-weight:800;text-transform:uppercase;cursor:pointer"><input type="checkbox" ${useBlockData ? 'checked' : ''} onchange="toggleBlockData('${g.id}', this.checked)"> Dados do bloco</label><div style="${blockDataStyle}"><label style="font-size:9px">Questoes</label><input type="number" value="${useBlockData ? (g.q || '') : ''}" ${blockDataAttrs} oninput="updateGroupVal('${g.id}','q',this.value)" style="width:70px; background:var(--bg4); border:1px solid var(--border2); border-radius:6px; padding:5px 8px; color:var(--text); font-size:12px; font-family:var(--mono)"></div>${blocoPesoInput}<div style="${blockDataStyle}">${blocoMinInput}</div></div>`
           : '';
-        return `<div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:10px">${itemsHtml}</div>${(!g.items || !g.items.length) ? blocoFallback : blocoMinBar}`;
+        return `<div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:10px">${itemsHtml}</div>${(!g.items || !g.items.length) ? blocoFallback : blocoScoringBar}`;
       }
 
       window.addNovoBlocoConfig = (type) => {
@@ -3192,11 +3286,40 @@
         }
         const parsed = Number(String(val).replace(',', '.'));
         group[key] = Number.isFinite(parsed) ? parsed : 0;
+        if (group.useBlockData && key === 'w' && Array.isArray(group.items)) {
+          group.items.forEach(item => { item.w = 'Y'; });
+        }
+      };
+      window.toggleBlockData = (gid, enabled) => {
+        const group = localConfig.groups.find(x => x.id === gid);
+        if (!group) return;
+        group.useBlockData = !!enabled;
+        if (group.useBlockData) {
+          if (!Number.isFinite(Number(group.q)) || Number(group.q) <= 0) group.q = '';
+          if (!Number.isFinite(Number(group.w)) || Number(group.w) <= 0) group.w = 1;
+          (group.items || []).forEach(item => {
+            item.q = 'X';
+            item.w = 'Y';
+          });
+        } else {
+          group.q = '';
+          group.w = '';
+          group.minPts = '';
+          (group.items || []).forEach(item => {
+            item.q = '';
+            item.w = '';
+          });
+        }
+        window.reRenderModalConfigProva();
       };
       window.updateMatVal = (gid, mid, key, val) => {
         const group = localConfig.groups.find(x => x.id === gid);
         const item = group && group.items ? group.items.find(x => x.id === mid) : null;
         if (!item) return;
+        if ((key === 'q' || key === 'w') && isPainelUnknownMarker(val)) {
+          item[key] = String(val).trim().toUpperCase();
+          return;
+        }
         const parsed = Number(String(val).replace(',', '.'));
         item[key] = Number.isFinite(parsed) ? parsed : 0;
       };
@@ -3227,7 +3350,7 @@
         const group = localConfig.groups.find(x => x.id === gid);
         if (!group || group.type === 'redacao') return;
         if (!group.items) group.items = [];
-        group.items.push({ id: mid, q: 10, w: 1 });
+        group.items.push({ id: mid, q: group.useBlockData ? 'X' : 10, w: group.useBlockData ? 'Y' : 1 });
         window.reRenderModalConfigProva();
       };
       window.fecharModalSemSalvar = (btn) => { btn.closest('.modal-overlay').remove(); };
@@ -3904,7 +4027,7 @@
       }
       var res = CT.importarMateriaJson(raw, cId);
       if (!res || !res.ok) {
-        alert('Nao foi possivel importar a materia: ' + ((res && res.erro) || 'JSON invalido'));
+        alert('Nao foi possivel importar a(s) materia(s): ' + ((res && res.erro) || 'JSON invalido'));
         return;
       }
       document.getElementById('modalAddMatDash')?.remove();
@@ -3976,17 +4099,41 @@
             <div style="font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--text3)">Prompt para IA</div>
             <button id="btnCopyJsonPrompt" onclick="_dCopiarPromptJson()" style="padding:7px 12px;border:1px solid var(--accent);border-radius:8px;background:rgba(79,142,247,0.1);color:var(--accent);font-family:var(--sans);font-size:12px;font-weight:800;cursor:pointer">Copiar prompt</button>
           </div>
-          <textarea id="dashMatJsonPrompt" readonly spellcheck="false" style="width:100%;min-height:150px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px;color:var(--text2);font-family:var(--mono);font-size:11px;line-height:1.55;outline:none;box-sizing:border-box;resize:vertical">Voce vai transformar a lista de conteudos abaixo em JSON puro para importar uma unica materia no Track Concursos.&#10;&#10;Responda somente com JSON valido. Nao use markdown, nao use bloco de codigo, nao explique nada.&#10;&#10;Formato obrigatorio:&#10;{&#10;  "materia": {&#10;    "nome": "Nome da materia",&#10;    "topicos": [&#10;      { "nome": "Nome do topico", "subtopicos": ["Subtopico 1", "Subtopico 2"] }&#10;    ]&#10;  }&#10;}&#10;&#10;Regras:&#10;- Crie apenas uma materia.&#10;- Organize titulos, itens e incisos como topicos/subtopicos.&#10;- Use nomes curtos e objetivos.&#10;- Se um topico nao tiver subtopicos, use "subtopicos": [].&#10;- Preserve a ordem original.&#10;- Nao inclua comentarios.&#10;&#10;Conteudo para organizar:&#10;[COLE AQUI O CONTEUDO DA MATERIA]</textarea>
+          <textarea id="dashMatJsonPrompt" readonly spellcheck="false" style="width:100%;min-height:150px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px;color:var(--text2);font-family:var(--mono);font-size:11px;line-height:1.55;outline:none;box-sizing:border-box;resize:vertical">Voce vai transformar o conteudo abaixo em JSON puro para importar uma ou mais materias no Track Concursos. Use este prompt para lotes pequenos, idealmente 1 a 3 materias por vez.&#10;&#10;Responda somente com JSON valido. Nao use markdown, nao use bloco de codigo, nao explique nada.&#10;&#10;Formato obrigatorio:&#10;{&#10;  "materias": [&#10;    {&#10;      "nome": "Nome da materia",&#10;      "topicos": [&#10;        { "nome": "Nome do topico", "subtopicos": [] }&#10;      ]&#10;    }&#10;  ]&#10;}&#10;&#10;Regras:&#10;- Aceite 1, 2 ou 3 materias distintas no mesmo JSON.&#10;- Preserve 100% do conteudo informado. Nao resuma, nao omita, nao agrupe itens para encurtar.&#10;- Preserve a ordem original e a hierarquia materia -> topico -> subtopico.&#10;- Remova numeracao e rotulos como "TOPICO 01 -"; o nome deve ficar limpo.&#10;- Use "subtopicos": [] quando o topico for uma unidade unica.&#10;- Nunca crie subtopico unico repetindo o nome do topico.&#10;- Nao divida automaticamente por virgula ou "e". So crie subtopicos quando forem assuntos claramente independentes para estudar separadamente.&#10;- Divida por ponto e virgula quando houver lista de normas, leis, decretos, resolucoes, portarias, artigos ou atos numerados.&#10;- Em listas de normas, crie um subtopico para cada item da lista, sem deixar nenhum item de fora.&#10;- Nao inclua comentarios nem campos extras.&#10;&#10;Conteudo para organizar:&#10;[COLE AQUI O CONTEUDO DE 1 A 3 MATERIAS]</textarea>
+          <textarea id="dashMatJsonPromptBackupAntigo" style="display:none">Voce vai transformar a lista de conteudos abaixo em JSON puro para importar uma unica materia no Track Concursos.
+
+Responda somente com JSON valido. Nao use markdown, nao use bloco de codigo, nao explique nada.
+
+Formato obrigatorio:
+{
+  "materia": {
+    "nome": "Nome da materia",
+    "topicos": [
+      { "nome": "Nome do topico", "subtopicos": ["Subtopico 1", "Subtopico 2"] }
+    ]
+  }
+}
+
+Regras:
+- Crie apenas uma materia.
+- Organize titulos, itens e incisos como topicos/subtopicos.
+- Use nomes curtos e objetivos.
+- Se um topico nao tiver subtopicos, use "subtopicos": [].
+- Preserve a ordem original.
+- Nao inclua comentarios.
+
+Conteudo para organizar:
+[COLE AQUI O CONTEUDO DA MATERIA]</textarea>
         </div>
 
         <div>
           <div style="font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);margin-bottom:8px">Cole aqui o JSON puro retornado pela IA</div>
-          <textarea id="dashMatJson" spellcheck="false" placeholder='{"materia":{"nome":"Informatica","topicos":[{"nome":"Windows","subtopicos":["Atalhos","Explorador de Arquivos"]}]}}' style="width:100%;min-height:170px;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:12px;color:var(--text);font-family:var(--mono);font-size:12px;line-height:1.55;outline:none;box-sizing:border-box;resize:vertical"></textarea>
+          <textarea id="dashMatJson" spellcheck="false" placeholder='{"materias":[{"nome":"Informatica","topicos":[{"nome":"Windows","subtopicos":["Atalhos","Explorador de Arquivos"]}]}]}' style="width:100%;min-height:170px;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:12px;color:var(--text);font-family:var(--mono);font-size:12px;line-height:1.55;outline:none;box-sizing:border-box;resize:vertical"></textarea>
         </div>
       </div>
       <div style="display:flex;gap:10px;margin-top:18px">
         <button onclick="document.getElementById('modalAddMatDash').remove()" style="padding:10px 20px;border:1px solid var(--border);border-radius:10px;background:transparent;color:var(--text3);font-family:var(--sans);font-size:14px;cursor:pointer">Cancelar</button>
-        <button onclick="_dConfirmJson()" style="flex:1;padding:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:10px;color:#fff;font-family:var(--sans);font-size:14px;font-weight:600;cursor:pointer">Importar mat&eacute;ria</button>
+        <button onclick="_dConfirmJson()" style="flex:1;padding:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:10px;color:#fff;font-family:var(--sans);font-size:14px;font-weight:600;cursor:pointer">Importar mat&eacute;ria(s)</button>
       </div>
     </div>
   `;
@@ -4464,6 +4611,8 @@
       c.linkEdital = document.getElementById('infoLinkEdital')?.value.trim() || '';
       c.obs = document.getElementById('infoObs')?.value.trim() || '';
       CT.saveConcurso(c);
+      document.getElementById('sideBanca').textContent = c.banca || '—';
+      if (window.CT_renderSidebarConcursoInfo) window.CT_renderSidebarConcursoInfo(c);
       CT.toast('Informações do concurso salvas.', '✅');
     }
     // <CT_DEV_TOOLS_DASHBOARD_FUNCTIONS>
@@ -4477,6 +4626,11 @@
     function exportarTemplateDoModal() {
       const includeLinks = !!document.getElementById('chkExportIncludeLinksInline')?.checked;
       CT.exportarConcurso(cId, { includeLinks });
+    }
+    function exportarImagemCardDoModal() {
+      if (window.CT && typeof CT.exportarImagemCardConcurso === 'function') {
+        CT.exportarImagemCardConcurso(cId);
+      }
     }
     // </CT_DEV_TOOLS_DASHBOARD_FUNCTIONS>
     function fecharModalMerge() {

@@ -266,8 +266,8 @@
     }
 
     .preview-logo {
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       border-radius: 8px;
       background: linear-gradient(135deg, #1a3a6e, #0d2040);
       display: flex;
@@ -276,6 +276,21 @@
       font-size: 20px;
       border: 1px solid #2a4080;
       flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .preview-logo.has-image {
+      background: #f8fafc;
+      border-color: rgba(255,255,255,0.18);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.18), inset 0 0 0 1px rgba(15,23,42,0.06);
+    }
+
+    .preview-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 7px;
+      box-sizing: border-box;
     }
 
     .preview-nome {
@@ -302,6 +317,22 @@
       font-size: 20px;
       font-weight: 700;
       color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .preview-timer-num.is-mode {
+      color: var(--accent2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 14px;
+    }
+
+    .preview-timer-num.is-mode img {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
     }
 
     .preview-timer-label {
@@ -1144,15 +1175,15 @@
       <div class="preview-box">
         <div class="preview-label">Preview do card</div>
         <div class="preview-inst">
-          <div class="preview-logo">🏦</div>
+          <div class="preview-logo" id="cardPreviewLogo">🏛️</div>
           <div>
-            <div class="preview-nome">Banco do Brasil</div>
-            <div class="preview-banca">CESGRANRIO</div>
+            <div class="preview-nome" id="cardPreviewNome">Nome do concurso</div>
+            <div class="preview-banca" id="cardPreviewBanca">Banca não definida</div>
           </div>
         </div>
         <div class="preview-timer">
-          <div class="preview-timer-num">214</div>
-          <div class="preview-timer-label">dias para a prova</div>
+          <div class="preview-timer-num" id="cardPreviewTimerNum">—</div>
+          <div class="preview-timer-label" id="cardPreviewTimerLabel">data a definir</div>
         </div>
       </div>
     </aside>
@@ -1325,7 +1356,44 @@
 
         <div class="prompt-box">
           <div class="prompt-box-title">🤖 Prompt para gerar o JSON (testado no Gemini)</div>
-          <div class="prompt-text" id="promptTexto">Converta o edital abaixo para JSON seguindo exatamente este modelo:
+          <div class="prompt-text" id="promptTexto">Converta o edital abaixo para JSON valido neste formato:
+
+{
+  "materias": [
+    {
+      "id": "mat_001",
+      "nome": "Nome da Materia",
+      "topicos": [
+        {
+          "id": "top_001",
+          "nome": "Nome do Topico",
+          "subtopicos": []
+        }
+      ]
+    }
+  ]
+}
+
+Regras:
+- Retorne apenas JSON, sem Markdown ou explicacoes.
+- Preserve 100% do conteudo do edital. Nao resuma, nao omita, nao agrupe itens para encurtar.
+- Preserve a ordem e a hierarquia materia -> topico -> subtopico.
+- Remova numeracao e rotulos como "TOPICO 01 -"; o nome deve ficar limpo.
+- Use IDs sequenciais: mat_001, top_001, sub_001.
+- Nao adicione campos extras.
+- Use "subtopicos": [] quando o topico for uma unidade unica.
+- Nunca crie subtopico unico repetindo o nome do topico.
+- Nao divida automaticamente por virgula ou "e". So crie subtopicos quando forem assuntos claramente independentes para estudar separadamente.
+- Divida por ponto e virgula quando houver lista de normas, leis, decretos, resolucoes, portarias, artigos ou atos numerados.
+- Em listas de normas, mantenha o contexto no topico e crie um subtopico para cada item da lista, sem deixar nenhum item de fora.
+- Em listas de normas, prefixe cada item com o tipo do ato quando o contexto estiver no topico. Exemplo: "Resolucoes do CONTRAN: 04/1998; 14/1998" -> "Resolucao CONTRAN 04/1998", "Resolucao CONTRAN 14/1998".
+- Preserve observacoes de cada item, como "exceto os anexos", "exceto as fichas" ou "Anexo I", no subtopico correspondente.
+- Nao separe expressoes integradas como "Compreensao e interpretacao de textos", "Reescrita de frases e paragrafos", "Microfilmagem e preservacao", "Gestao e avaliacao do desempenho".
+- Pode separar quando forem blocos autonomos, como "Hardware e Software", "Word, Excel e Power Point", "Governanca, Governabilidade e Accountability".
+- Ao separar pares com termo compartilhado, complete o nome: "Regencia Nominal e Verbal" -> "Regencia Nominal", "Regencia Verbal".
+
+[Cole o edital abaixo]</div>
+          <div id="promptTextoBackupAntigo" style="display:none">Prompt antigo de verticalizacao:
 
             {
             "materias": [
@@ -1674,6 +1742,89 @@
     let currentStepR = 0;
     let resultadoSelecionado = null;
 
+    function dataLocalFromInput(value) {
+      if (!value) return null;
+      const partes = value.split('-').map(Number);
+      if (partes.length !== 3 || partes.some(Number.isNaN)) return null;
+      return new Date(partes[0], partes[1] - 1, partes[2]);
+    }
+
+    function formatarDataInput(value) {
+      const partes = value ? value.split('-') : [];
+      return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : '';
+    }
+
+    function diasAteProva(value) {
+      const prova = dataLocalFromInput(value);
+      if (!prova) return null;
+      const hoje = new Date();
+      hoje.setHours(0, 0, 0, 0);
+      return Math.ceil((prova - hoje) / 86400000);
+    }
+
+    function getLogoPreviewSrc(tipo) {
+      if (tipo === 'realizado') {
+        const img = document.getElementById('previewRImgEl');
+        return logoRealizadoBase64 || (img ? (img.getAttribute('src') || '') : '');
+      }
+      const img = document.getElementById('previewInstImgEl');
+      return logoInstBase64 || (img ? (img.getAttribute('src') || '') : '');
+    }
+
+    function atualizarPreviewCard() {
+      const logoEl = document.getElementById('cardPreviewLogo');
+      const nomeEl = document.getElementById('cardPreviewNome');
+      const bancaEl = document.getElementById('cardPreviewBanca');
+      const timerNumEl = document.getElementById('cardPreviewTimerNum');
+      const timerLabelEl = document.getElementById('cardPreviewTimerLabel');
+      if (!logoEl || !nomeEl || !bancaEl || !timerNumEl || !timerLabelEl) return;
+
+      const usandoRealizado = modoAtivo === 'realizado';
+      const nome = (document.getElementById(usandoRealizado ? 'r_nome' : 'a_nome')?.value || '').trim();
+      const banca = (document.getElementById(usandoRealizado ? 'r_banca' : 'inputBanca')?.value || '').trim();
+      const cargo = (document.getElementById(usandoRealizado ? 'r_cargo' : 'a_cargo')?.value || '').trim();
+      const dataVal = document.getElementById(usandoRealizado ? 'r_data' : 'a_data')?.value || '';
+      const logoSrc = getLogoPreviewSrc(usandoRealizado ? 'realizado' : 'ativo');
+      const emojiFallback = typeof selectedEmoji !== 'undefined' ? selectedEmoji : '🏛️';
+
+      nomeEl.textContent = nome || (usandoRealizado ? 'Concurso realizado' : 'Nome do concurso');
+      bancaEl.textContent = banca ? `${banca}${cargo ? ' · ' + cargo : ''}` : (cargo || 'Banca não definida');
+      logoEl.classList.toggle('has-image', !!logoSrc);
+      logoEl.innerHTML = logoSrc ? `<img src="${logoSrc}" alt="">` : emojiFallback;
+
+      timerNumEl.classList.remove('is-mode');
+      timerNumEl.textContent = '—';
+      timerLabelEl.textContent = usandoRealizado ? 'data da prova' : 'data a definir';
+
+      if (usandoRealizado) {
+        if (dataVal) {
+          timerNumEl.textContent = formatarDataInput(dataVal);
+          timerLabelEl.textContent = 'prova realizada';
+        }
+        return;
+      }
+
+      if (modoAtual === 'pre') {
+        if (currentStep >= 2) {
+          timerNumEl.classList.add('is-mode');
+          timerNumEl.innerHTML = '<img src="assets/mascots/pre-edital-rocket-still.png" alt=""> Pré-Edital';
+          timerLabelEl.textContent = 'modo do concurso';
+        }
+        return;
+      }
+
+      if (!dataVal || currentStep < 2) return;
+
+      if (currentStep >= 3) {
+        const dias = diasAteProva(dataVal);
+        timerNumEl.textContent = dias == null ? '—' : String(dias);
+        timerLabelEl.textContent = dias === 1 ? 'dia para a prova' : 'dias para a prova';
+      } else {
+        timerNumEl.textContent = formatarDataInput(dataVal);
+        timerLabelEl.textContent = currentStep >= 2 ? 'data da prova' : 'prova prevista';
+      }
+    }
+
     // ── ESCOLHA DO TIPO ───────────────────────
     function escolherTipo(tipo) {
       modoAtivo = tipo;
@@ -1688,6 +1839,7 @@
         document.getElementById('leftTitle').textContent = 'Registrar realizado';
         goStepR(1);
       }
+      atualizarPreviewCard();
     }
 
     function voltarTipo() {
@@ -1697,6 +1849,7 @@
       document.getElementById('stepsAtivo').style.display = '';
       document.getElementById('stepsRealizado').style.display = 'none';
       document.getElementById('leftTitle').textContent = 'Etapas do cadastro';
+      atualizarPreviewCard();
     }
 
     // ── WIZARD ATIVO ──────────────────────────
@@ -1713,6 +1866,7 @@
         else dot.textContent = i + 1;
       });
       currentStep = n;
+      atualizarPreviewCard();
       if (n === 4) {
         // Se materiasTemp ainda está vazio e tem JSON no textarea, parseia UMA vez
         if (!materiasTemp.length) {
@@ -1796,6 +1950,7 @@
         }
       });
       currentStepR = n;
+      atualizarPreviewCard();
       if (n === 4) {
         preencherResumoRealizado();
       }
@@ -1964,12 +2119,14 @@
             document.getElementById('previewInstSize').textContent = canvas.width + '×' + canvas.height + 'px';
             document.getElementById('uploadAreaInst').style.display = 'none';
             document.getElementById('previewInst').style.display = 'flex';
+            atualizarPreviewCard();
           } else if (tipo === 'r') {
             logoRealizadoBase64 = base64;
             document.getElementById('previewRImgEl').src = base64;
             document.getElementById('previewRName').textContent = file.name;
             document.getElementById('uploadAreaR').style.display = 'none';
             document.getElementById('previewR').style.display = 'flex';
+            atualizarPreviewCard();
           }
         };
         img.src = e.target.result;
@@ -1983,11 +2140,13 @@
         document.getElementById('fileInst').value = '';
         document.getElementById('previewInst').style.display = 'none';
         document.getElementById('uploadAreaInst').style.display = '';
+        atualizarPreviewCard();
       } else if (tipo === 'r') {
         logoRealizadoBase64 = null;
         document.getElementById('fileR').value = '';
         document.getElementById('previewR').style.display = 'none';
         document.getElementById('uploadAreaR').style.display = '';
+        atualizarPreviewCard();
       }
     }
 
@@ -2217,6 +2376,17 @@
           setTimeout(parsearJSONParaLista, 100);
         });
       }
+      [
+        'a_nome', 'a_cargo', 'inputBanca', 'a_data',
+        'r_nome', 'r_cargo', 'r_banca', 'r_data'
+      ].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', atualizarPreviewCard);
+          el.addEventListener('change', atualizarPreviewCard);
+        }
+      });
+      atualizarPreviewCard();
     });
 
     let modoAtual = 'data'; // rastreia se é 'pre' ou 'data'
@@ -2226,6 +2396,7 @@
       el.classList.add('selected');
       const wrap = document.getElementById('date-input-wrap');
       wrap.classList.toggle('visible', mode === 'data');
+      atualizarPreviewCard();
     }
 
     // expand/collapse materia
@@ -2271,6 +2442,7 @@
           document.getElementById('previewR').style.display = 'flex';
         }
         sessionStorage.setItem('ct_editando_realizado_id', editandoId);
+        atualizarPreviewCard();
         return;
       }
 
@@ -2313,6 +2485,7 @@
 
         // Guarda o id para sobrescrever ao salvar
         sessionStorage.setItem('ct_editando_realizado_id', editandoId);
+        atualizarPreviewCard();
       } else {
         // Abre o wizard normal de concurso ativo
         escolherTipo('ativo');
@@ -2365,6 +2538,7 @@
         if (cnt2) cnt2.textContent = '2 / 2';
 
         sessionStorage.setItem('ct_editando', editandoId);
+        atualizarPreviewCard();
       }
     });
   </script>
@@ -2467,6 +2641,7 @@
         if (emoji) {
           selectedEmoji = emoji.trim().slice(0, 2);
           el.querySelector('.logo-placeholder-icon').textContent = selectedEmoji;
+          atualizarPreviewCard();
         }
       };
     });

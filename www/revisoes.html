@@ -375,6 +375,29 @@ function pctColor(p){return CT.pctColor?CT.pctColor(p):'var(--text3)';}
 function pctClass(p){return CT.pctClass?CT.pctClass(p):'none';}
 function diasAtraso(d){return Math.floor((new Date(CT._today())-new Date(d))/86400000);}
 function fmtDate(d){const p=d.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+function jsArg(v){return String(v||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
+
+function abrirAlvoRevisao(event, alvoId) {
+  if (event && event.ctrlKey) {
+    event.stopPropagation();
+    CT.copy(event.currentTarget.innerText);
+    return;
+  }
+  const ctx = CT.getContextoRevisao(alvoId);
+  const materiaId = ctx.materia?.id || ctx.topico?.materiaId || ctx.subtopico?.materiaId || null;
+  const targetId = ctx.subtopId || ctx.topicoId;
+  if (!materiaId || !targetId) return;
+
+  if (ctx.concursoId) sessionStorage.setItem('ct_concurso_ativo', ctx.concursoId);
+  sessionStorage.setItem('ct_materia_ativa', materiaId);
+
+  const params = new URLSearchParams({
+    foco: ctx.subtopId ? 'subtopico' : 'topico',
+    id: targetId
+  });
+  if (ctx.topicoId) params.set('topicoId', ctx.topicoId);
+  location.href = 'aba_materia.html?' + params.toString();
+}
 
 function cardRevisao(r, tipo) {
   const ctx = CT.getContextoRevisao(r);
@@ -399,7 +422,7 @@ function cardRevisao(r, tipo) {
   return `
   <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
     <div style="flex:1;min-width:0">
-      <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer" onclick="if(event.ctrlKey){event.stopPropagation();CT.copy(this.innerText)}">${ctx.nome}</div>
+      <div title="Abrir na aba da matéria" style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer" onclick="abrirAlvoRevisao(event,'${jsArg(alvoId)}')">${ctx.nome}</div>
       <div style="font-size:12px;color:var(--text3)">${mat ? mat.nome + (ctx.subtopId ? ' • ' + t.nome : '') : '—'}</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0">
@@ -491,7 +514,8 @@ function render() {
 
 function abrirPopupRevisao(topicoId) {
   _revTopicoId = topicoId;
-  const t = CT.getTopico(topicoId);
+  const ctx = CT.getContextoRevisao(topicoId);
+  const t = ctx && ctx.nome ? { nome: ctx.nome } : null;
   document.getElementById('popupTopico').textContent = t ? t.nome : '—';
   document.getElementById('popupDataCustom').value = '';
   document.querySelectorAll('.popup-opt').forEach((o,i) => o.classList.toggle('selected', i===0));
@@ -521,7 +545,8 @@ function confirmarRevisao(agendar) {
 function adiarRevisao(topicoId) {
   // Abre popup mas no modo "adiar" — só reagenda sem marcar como concluída
   _revTopicoId = topicoId;
-  const t = CT.getTopico(topicoId);
+  const ctx = CT.getContextoRevisao(topicoId);
+  const t = ctx && ctx.nome ? { nome: ctx.nome } : null;
   document.getElementById('popupTopico').textContent = '📅 Adiar: ' + (t ? t.nome : '—');
   document.getElementById('popupDataCustom').value = '';
   document.querySelectorAll('.popup-opt').forEach((o,i) => o.classList.toggle('selected', i===0));

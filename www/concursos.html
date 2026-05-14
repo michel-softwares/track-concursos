@@ -83,27 +83,35 @@
   .card-top-stripe:active{cursor:grabbing;}
   .card-top-stripe::before{content:'';position:absolute;left:0;right:0;top:0;height:18px;}
   .card-body{padding:20px;flex:1;}
-  .card-inst{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
-  .card-logo{width:84px;height:84px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:40px;flex-shrink:0;border:1px solid var(--border);background:var(--bg3);}
+  .card-inst{display:flex;align-items:flex-start;gap:10px;margin-bottom:16px;}
+  .card-logo{width:105px;height:105px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:50px;flex-shrink:0;align-self:flex-start;border:1px solid var(--border);background:var(--bg3);}
   .card-inst-info{flex:1;min-width:0;}
-  .card-nome{font-size:16px;font-weight:700;color:var(--text);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-0.02em;}
-  .card-banca{font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:2px;}
-  .card-cargo{font-size:13px;color:var(--text2);font-weight:500;}
-  .card-timer{text-align:right;flex-shrink:0;}
+  .card-nome{font-size:16px;font-weight:700;color:var(--text);margin-bottom:6px;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;letter-spacing:0;line-height:1.18;}
+  .card-banca{font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:2px;white-space:normal;overflow-wrap:anywhere;}
+  .card-cargo{font-size:13px;color:var(--text2);font-weight:500;line-height:1.25;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;display:block;}
+  .card-salario{font-size:11px;color:var(--text3);font-weight:700;line-height:1.2;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .card-timer{text-align:right;flex:0 0 72px;}
   .card-timer-num{font-family:var(--mono);font-size:22px;font-weight:700;line-height:1;}
   .card-timer-label{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-top:2px;}
-  .card-pre-edital{text-align:right;flex-shrink:0;}
-  .card-pre-tag{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--accent2);text-transform:uppercase;margin-bottom:4px;}
-  .card-rocket-row{display:flex;align-items:center;justify-content:flex-end;gap:4px;}
-  .card-coberto{font-family:var(--mono);font-size:12px;font-weight:700;}
+  .card-pre-edital{text-align:right;flex:0 0 92px;}
+  .card-pre-tag{font-size:12px;font-weight:700;letter-spacing:0.7px;color:var(--accent2);text-transform:uppercase;margin-bottom:4px;white-space:nowrap;}
+  .card-rocket-row{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-wrap:nowrap;}
+  .card-coberto{font-family:var(--mono);font-size:12px;font-weight:700;white-space:nowrap;}
   .card-coberto span{color:var(--accent2);}
   .cover-rocket-icon{width:18px;height:18px;object-fit:contain;display:block;flex-shrink:0;}
+  .card-faixa-row{display:flex;align-items:center;gap:6px;margin-top:8px;min-width:0;flex-wrap:nowrap;}
+  .card-faixa-icon{width:16px;height:16px;object-fit:contain;display:block;flex:0 0 16px;}
+  .card-faixa-name{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;line-height:1;white-space:nowrap;}
   .card-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
   .card-stat{background:var(--bg3);border-radius:8px;padding:8px 10px;text-align:center;}
   .card-stat-val{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--text);line-height:1;}
   .card-stat-label{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-top:3px;}
-  .card-prog-label{display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-bottom:6px;}
-  .card-prog-label span{font-family:var(--mono);color:var(--text2);}
+  .card-prog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px;}
+  .card-prog-main{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:12px;color:var(--text3);}
+  .card-prog-total{font-family:var(--mono);font-weight:700;color:var(--text2);}
+  .card-prog-breakdown{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--text3);text-align:right;}
+  .card-prog-breakdown span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
+  .card-prog-breakdown strong{font-family:var(--mono);font-weight:700;color:var(--text2);}
   .card-prog-bar{height:5px;background:var(--bg3);border-radius:5px;overflow:hidden;margin-bottom:14px;}
   .card-prog-fill{height:100%;border-radius:5px;}
   .card-toggle-row{display:flex;align-items:center;justify-content:space-between;}
@@ -432,6 +440,11 @@
     border:1px solid rgba(62,207,142,0.22);font-size:20px;flex-shrink:0;
   }
   .premium-success-copy{font-size:13px;line-height:1.75;color:var(--text2);}
+  .premium-success-notice{
+    display:none;padding:14px 16px;border-radius:14px;background:rgba(79,142,247,0.08);
+    border:1px solid rgba(79,142,247,0.2);color:var(--text2);font-size:12.5px;line-height:1.65;
+  }
+  .premium-success-notice strong{display:block;color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px;}
   .premium-success-footer{display:flex;justify-content:flex-end;padding-top:2px;}
   :root[data-theme="light"] .premium-success-head{
     background:
@@ -441,6 +454,9 @@
   }
   :root[data-theme="light"] .premium-success-highlight{
     background:rgba(21,107,82,0.05);border-color:rgba(21,107,82,0.14);
+  }
+  :root[data-theme="light"] .premium-success-notice{
+    background:rgba(31,95,209,0.06);border-color:rgba(31,95,209,0.16);
   }
   .btn-modal:disabled{opacity:0.48;cursor:not-allowed;filter:none;transform:none;box-shadow:none;}
   @media (max-width:640px){
@@ -626,6 +642,7 @@
             Bons estudos e boa sorte nessa jornada!
           </div>
         </div>
+        <div id="premiumSuccessNotice" class="premium-success-notice"></div>
         <div class="premium-success-footer">
           <button class="btn-modal primary" type="button" onclick="fecharModalPremiumSuccess()">Perfeito</button>
         </div>
@@ -799,10 +816,29 @@ function lastStudy(c){
   if(s[0].data===CT._dateString(ontem))return'ontem';
   return 'há ' + Math.floor((new Date(hoje)-new Date(s[0].data))/86400000) + ' dias';
 }
-function logoHTML(c, size='84px') {
+function logoHTML(c, size='105px') {
   if (c.logoPath) return `<div class="card-logo" style="width:${size};height:${size};padding:0;overflow:hidden"><img src="${c.logoPath}?t=${Date.now()}" style="width:100%;height:100%;object-fit:cover"></div>`;
   if (c.logoBase64) return `<div class="card-logo" style="width:${size};height:${size};padding:0;overflow:hidden"><img src="${c.logoBase64}" style="width:100%;height:100%;object-fit:cover"></div>`;
   return `<div class="card-logo">${c.logoEmoji||'🏛️'}</div>`;
+}
+function formatarSalarioCard(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+
+  const match = raw.match(/(?:R\$\s*)?\d[\d.\s]*(?:,\d{1,2})?/i);
+  if (!match) return raw;
+
+  let amount = match[0].replace(/R\$/i, '').trim().replace(/\s+/g, '');
+  const numeric = Number(amount.replace(/\./g, '').replace(',', '.'));
+  if (!Number.isFinite(numeric)) return match[0].trim();
+
+  const formatted = numeric.toLocaleString('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+  const afterFirstValue = raw.slice(match.index + match[0].length);
+  const hasAdditional = /\+|adicion|benef|aux[ií]lio|vale|gratifica/i.test(afterFirstValue);
+  return `R$ ${formatted}${hasAdditional ? ' +...' : ''}`;
 }
 function concursoGrupo(c){
   return c && c.grupoMeusConcursos === 'mira' ? 'mira' : 'foco';
@@ -822,7 +858,11 @@ function ordenarMeusConcursos(lista){
 function cardAtivo(c){
   const top=CT.getTopicos().filter(t=>t.concursoId===c.id);
   const est=top.filter(t=>t.estudado).length;
-  const pProg=top.length?Math.round(est/top.length*100):0;
+  const sub=CT.getSubtopicos().filter(s=>s.concursoId===c.id);
+  const subEst=sub.filter(s=>s.estudado).length;
+  const totalUnidades=top.length+sub.length;
+  const concluidas=est+subEst;
+  const pProg=totalUnidades?Math.round(concluidas/totalUnidades*100):0;
   const sess=CT.getSessoes({concursoId:c.id});
   const segundos=CT.totalSegundos(sess);
   const horas=CT.formatarTempo(segundos);
@@ -850,6 +890,7 @@ function cardAtivo(c){
 
   const rocketSrc = CT.getPreEditalRocketAsset ? CT.getPreEditalRocketAsset(c) : ((c.coberto || 0) > 0 ? 'assets/mascots/pre-edital-rocket.gif' : 'assets/mascots/pre-edital-rocket-still.png');
   const rocketImg = `<img src="${rocketSrc}" class="cover-rocket-icon" alt="Foguete da cobertura">`;
+  const salarioCard = formatarSalarioCard(c.salario);
   const cobertoPos = (!c.preEdital && c.coberto > 0)
     ? `<div style="margin-top:2px; text-align:right">
         <div style="font-size:10px; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:0.5px">Pós-edital</div>
@@ -869,9 +910,10 @@ function cardAtivo(c){
           <div class="card-nome">${c.nome}</div>
           <div class="card-banca">${c.banca||'Banca não definida'}</div>
           ${c.cargo?`<div class="card-cargo">${c.cargo}</div>`:''}
-          <div style="display:flex;align-items:center;gap:6px;margin-top:8px">
-            <img src="${faixa.imagem}" style="width:16px;height:16px;object-fit:contain">
-            <span style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px">${faixa.nome}</span>
+          ${salarioCard?`<div class="card-salario">${salarioCard}</div>`:''}
+          <div class="card-faixa-row">
+            <img src="${faixa.imagem}" class="card-faixa-icon" alt="">
+            <span class="card-faixa-name">${faixa.nome}</span>
           </div>
         </div>
         ${timerEl}
@@ -881,7 +923,16 @@ function cardAtivo(c){
         <div class="card-stat"><div class="card-stat-val">${q.resolvidas>0?q.resolvidas:'<span style="color:var(--text3);font-size:12px">-</span>'}</div><div class="card-stat-label">Questões</div></div>
         <div class="card-stat"><div class="card-stat-val" style="color:${pctColor(q.pct)}">${q.pct!=null?q.pct+'%':'<span style="color:var(--text3);font-size:12px">-</span>'}</div><div class="card-stat-label">Acertos</div></div>
       </div>
-      <div class="card-prog-label">Progresso <span>${est} / ${top.length} (${pProg}%)</span></div>
+      <div class="card-prog-head">
+        <div class="card-prog-main">
+          <span>Progresso</span>
+          <span class="card-prog-total">${concluidas} / ${totalUnidades} (${pProg}%)</span>
+        </div>
+        <div class="card-prog-breakdown">
+          <span>Tópicos <strong>${est}/${top.length}</strong></span>
+          ${sub.length?`<span>Subtópicos <strong>${subEst}/${sub.length}</strong></span>`:''}
+        </div>
+      </div>
       <div class="card-prog-bar"><div class="card-prog-fill" style="width:${pProg}%;background:${stripe(c)}"></div></div>
       <div class="card-toggle-row">
         <span class="card-toggle-label">Contar nas estatísticas gerais</span>
@@ -909,6 +960,7 @@ function cardRealizado(c){
   const isAp=c.resultado==='aprovado',isCR=c.resultado==='cr',isRep=c.resultado==='reprovado',isAgu=c.resultado==='aguardando',isElim=c.resultado==='eliminado';
   const sColor=isAp?'var(--green)':isCR?'var(--yellow)':isAgu?'var(--text)':isRep?'var(--red)':'var(--red)';
   const sLabel=resultadoTexto(isAp?'aprovado':isCR?'cr':isAgu?'aguardando':isRep?'reprovado':'eliminado',{colocacao:c.colocacao});
+  const salarioCard = formatarSalarioCard(c.salario);
   
   const isNom = c.nomeado && c.nomeado.ativo;
   const nomeadoHtml = isNom ? `<div class="nomeado-belt-wrap"><div class="nomeado-belt"><span class="belt-title">🎉 ${resultadoTexto('nomeado').toUpperCase()} 🎉</span>${c.nomeado.data?`<span class="belt-date">${c.nomeado.data}</span>`:''}</div></div>` : '';
@@ -925,6 +977,7 @@ function cardRealizado(c){
           <div class="card-nome">${c.nome}</div>
           <div class="card-banca">${c.banca||'Banca não definida'}</div>
           ${c.cargo?`<div class="card-cargo">${c.cargo}</div>`:''}
+          ${salarioCard?`<div class="card-salario">${salarioCard}</div>`:''}
           ${c.colocacao?`<div style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:20px;padding:2px 10px;margin-top:8px">
             <span style="font-family:var(--mono);font-size:12px;font-weight:700;color:${sColor}">${c.colocacao}º ${flexGenero('colocado','colocada')}</span>
           </div>`:''}
@@ -1058,8 +1111,24 @@ function fecharModalImportPremium(){
   if (overlay) overlay.classList.remove('visible');
   limparImportPremium();
 }
-function abrirModalPremiumSuccess(){
+function formatarDataPremiumBR(value){
+  const parts = String(value || '').split('-');
+  if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  return value || '';
+}
+function abrirModalPremiumSuccess(importInfo){
   const overlay = document.getElementById('modalPremiumSuccess');
+  const notice = document.getElementById('premiumSuccessNotice');
+  if (notice) {
+    if (importInfo && importInfo.convertedPastPostEdital) {
+      const data = formatarDataPremiumBR(importInfo.originalDataProva);
+      notice.innerHTML = `<strong>P&oacute;s-edital antigo convertido</strong>A prova deste edital premium${data ? ` foi em ${data}` : ''} e j&aacute; ocorreu. O Track importou a estrutura como pr&eacute;-edital para voc&ecirc; usar na prepara&ccedil;&atilde;o do pr&oacute;ximo concurso.`;
+      notice.style.display = 'block';
+    } else {
+      notice.innerHTML = '';
+      notice.style.display = 'none';
+    }
+  }
   if (overlay) overlay.classList.add('visible');
 }
 function fecharModalPremiumSuccess(){
@@ -1144,7 +1213,7 @@ async function confirmarImportacaoEditalPremium(){
     if (r && r.ok) {
       fecharModalImportPremium();
       render();
-      abrirModalPremiumSuccess();
+      abrirModalPremiumSuccess(r);
       return;
     }
     if (btn) btn.disabled = false;

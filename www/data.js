@@ -1285,42 +1285,74 @@ _get(key) {
     }
   },
 
-  limparLinksMateriaCompleta(materiaId) {
+  limparLinksMateriaCompleta(materiaId, filtros = {}) {
     try {
       const materia = this.getMateria(materiaId);
       if (!materia) throw new Error('Materia nao encontrada.');
+
+      const rawTipos = Array.isArray(filtros)
+        ? filtros
+        : (Array.isArray(filtros.tipos) ? filtros.tipos : []);
+      const tiposPermitidos = rawTipos
+        .map(tipo => {
+          const meta = this._linkIaTypeMeta(tipo);
+          return meta ? meta.rotulo : String(tipo || '').trim().toUpperCase();
+        })
+        .filter(Boolean);
+      const filtrarPorTipo = tiposPermitidos.length > 0;
+      const tiposSet = new Set(tiposPermitidos);
 
       const resumo = {
         ok: true,
         linksRemovidos: 0,
         materiaAtualizada: false,
         topicosAtualizados: 0,
-        subtopicosAtualizados: 0
+        subtopicosAtualizados: 0,
+        tiposRemovidos: filtrarPorTipo ? tiposPermitidos : null
       };
 
-      const materiaLinks = Array.isArray(materia.cadernos) ? materia.cadernos.length : 0;
-      if (materiaLinks > 0) {
-        materia.cadernos = [];
+      const limparCadernos = cadernos => {
+        const lista = Array.isArray(cadernos) ? cadernos : [];
+        if (!filtrarPorTipo) {
+          return { atualizados: [], removidos: lista.length };
+        }
+
+        const atualizados = [];
+        let removidos = 0;
+        lista.forEach(item => {
+          const rotulo = String(item && item.rotulo || '').trim().toUpperCase();
+          if (tiposSet.has(rotulo)) {
+            removidos += 1;
+          } else {
+            atualizados.push(item);
+          }
+        });
+        return { atualizados, removidos };
+      };
+
+      const materiaLimpa = limparCadernos(materia.cadernos);
+      if (materiaLimpa.removidos > 0) {
+        materia.cadernos = materiaLimpa.atualizados;
         this.saveMateria(materia);
-        resumo.linksRemovidos += materiaLinks;
+        resumo.linksRemovidos += materiaLimpa.removidos;
         resumo.materiaAtualizada = true;
       }
 
       this.getTopicos(materiaId).forEach(topico => {
-        const topicoLinks = Array.isArray(topico.cadernos) ? topico.cadernos.length : 0;
-        if (topicoLinks > 0) {
-          topico.cadernos = [];
+        const topicoLimpo = limparCadernos(topico.cadernos);
+        if (topicoLimpo.removidos > 0) {
+          topico.cadernos = topicoLimpo.atualizados;
           this.saveTopico(topico);
-          resumo.linksRemovidos += topicoLinks;
+          resumo.linksRemovidos += topicoLimpo.removidos;
           resumo.topicosAtualizados += 1;
         }
 
         this.getSubtopicos(topico.id).forEach(subtopico => {
-          const subtopicoLinks = Array.isArray(subtopico.cadernos) ? subtopico.cadernos.length : 0;
-          if (subtopicoLinks > 0) {
-            subtopico.cadernos = [];
+          const subtopicoLimpo = limparCadernos(subtopico.cadernos);
+          if (subtopicoLimpo.removidos > 0) {
+            subtopico.cadernos = subtopicoLimpo.atualizados;
             this.saveSubtopico(subtopico);
-            resumo.linksRemovidos += subtopicoLinks;
+            resumo.linksRemovidos += subtopicoLimpo.removidos;
             resumo.subtopicosAtualizados += 1;
           }
         });
@@ -2072,47 +2104,58 @@ _get(key) {
   importarMateriaJson(json, concursoId) {
     try {
       const data = typeof json === 'string' ? JSON.parse(json) : json;
-      const materia = data.materia || (Array.isArray(data.materias) ? data.materias[0] : data);
-      if (!materia || !materia.nome) throw new Error('Informe uma materia com nome.');
+      const materias = Array.isArray(data)
+        ? data
+        : Array.isArray(data.materias)
+          ? data.materias
+          : data.materia
+            ? [data.materia]
+            : [data];
+      const validas = materias.filter(m => m && m.nome);
+      if (!validas.length) throw new Error('Informe ao menos uma materia com nome.');
 
-      const materiaId = this._id();
-      this.saveMateria({
-        id: materiaId,
-        concursoId,
-        nome: materia.nome,
-        ordem: materia.ordem || 0,
-      });
-
+      const materiaIds = [];
       let totalTopicos = 0;
       let totalSubtopicos = 0;
-      (materia.topicos || []).forEach((top, ti) => {
-        if (!top || !top.nome) return;
-        const topicoId = this._id();
-        this.saveTopico({
-          id: topicoId,
-          materiaId,
+      validas.forEach((materia, mi) => {
+        const materiaId = this._id();
+        materiaIds.push(materiaId);
+        this.saveMateria({
+          id: materiaId,
           concursoId,
-          nome: top.nome,
-          ordem: top.ordem != null ? top.ordem : ti,
+          nome: materia.nome,
+          ordem: materia.ordem != null ? materia.ordem : mi,
         });
-        totalTopicos++;
 
-        (top.subtopicos || []).forEach((sub, si) => {
-          const nomeSub = typeof sub === 'string' ? sub : sub && sub.nome;
-          if (!nomeSub) return;
-          this.saveSubtopico({
-            id: this._id(),
-            topicoId,
+        (materia.topicos || []).forEach((top, ti) => {
+          if (!top || !top.nome) return;
+          const topicoId = this._id();
+          this.saveTopico({
+            id: topicoId,
             materiaId,
             concursoId,
-            nome: nomeSub,
-            ordem: sub && sub.ordem != null ? sub.ordem : si,
+            nome: top.nome,
+            ordem: top.ordem != null ? top.ordem : ti,
           });
-          totalSubtopicos++;
+          totalTopicos++;
+
+          (top.subtopicos || []).forEach((sub, si) => {
+            const nomeSub = typeof sub === 'string' ? sub : sub && sub.nome;
+            if (!nomeSub) return;
+            this.saveSubtopico({
+              id: this._id(),
+              topicoId,
+              materiaId,
+              concursoId,
+              nome: nomeSub,
+              ordem: sub && sub.ordem != null ? sub.ordem : si,
+            });
+            totalSubtopicos++;
+          });
         });
       });
 
-      return { ok: true, materiaId, materias: 1, topicos: totalTopicos, subtopicos: totalSubtopicos };
+      return { ok: true, materiaId: materiaIds[0], materiaIds, materias: validas.length, topicos: totalTopicos, subtopicos: totalSubtopicos };
     } catch(e) {
       return { ok: false, erro: e.message };
     }
@@ -2549,6 +2592,517 @@ _get(key) {
   // ─────────────────────────────────────────
 
   // <CT_DEV_TOOLS_EXPORT_CONCURSO>
+  _cardExportFaixas() {
+    return [
+      { nome:'Faixa Branca', imagem:'assets/faixas/faixabranca.png', semanas:0, questoes:0, sims80:0, cor:'#e8eaf2' },
+      { nome:'Faixa Amarela', imagem:'assets/faixas/faixaamarela.png', semanas:2, questoes:250, sims80:1, cor:'#f5c842' },
+      { nome:'Faixa Vermelha', imagem:'assets/faixas/faixavermelha.png', semanas:4, questoes:500, sims80:2, cor:'#f55a5a' },
+      { nome:'Faixa Laranja', imagem:'assets/faixas/faixalaranja.png', semanas:8, questoes:1000, sims80:3, cor:'#f5874a' },
+      { nome:'Faixa Verde', imagem:'assets/faixas/faixaverde.png', semanas:12, questoes:2000, sims80:4, cor:'#3ecf8e' },
+      { nome:'Faixa Roxa', imagem:'assets/faixas/faixaroxa.png', semanas:16, questoes:3000, sims80:5, cor:'#7c5cfc' },
+      { nome:'Faixa Marrom', imagem:'assets/faixas/faixamarrom.png', semanas:20, questoes:5000, sims80:6, cor:'#795548' },
+      { nome:'Faixa Preta', imagem:'assets/faixas/faixapreta.png', semanas:24, questoes:8000, sims80:7, cor:'#ffffff' }
+    ];
+  },
+
+  _cardExportFaixa(concursoId, questoesStats) {
+    const faixas = this._cardExportFaixas();
+    const semanas = parseInt(localStorage.getItem('ct_semanas_completas_' + concursoId) || '0', 10) || 0;
+    const sims80 = this.getSimulados(concursoId).filter(s => (s.pct || this.getSimuladoPct(s) || 0) >= 80).length;
+    let idx = 0;
+    for (let i = faixas.length - 1; i >= 0; i--) {
+      if (semanas >= faixas[i].semanas || (questoesStats.resolvidas || 0) >= faixas[i].questoes || sims80 >= faixas[i].sims80) {
+        idx = i;
+        break;
+      }
+    }
+    return faixas[idx];
+  },
+
+  _cardExportMoney(value) {
+    const raw = String(value || '').trim();
+    if (!raw) return '';
+    const match = raw.match(/(?:R\$\s*)?\d[\d.\s]*(?:,\d{1,2})?/i);
+    if (!match) return raw;
+    const amount = match[0].replace(/R\$/i, '').trim().replace(/\s+/g, '');
+    const numeric = Number(amount.replace(/\./g, '').replace(',', '.'));
+    if (!Number.isFinite(numeric)) return match[0].trim();
+    const formatted = numeric.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const afterFirstValue = raw.slice(match.index + match[0].length);
+    const hasAdditional = /\+|adicion|benef|aux[ií]lio|vale|gratifica/i.test(afterFirstValue);
+    return 'R$ ' + formatted + (hasAdditional ? ' +...' : '');
+  },
+
+  _cardExportRoundRect(ctx, x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + w, y, x + w, y + h, radius);
+    ctx.arcTo(x + w, y + h, x, y + h, radius);
+    ctx.arcTo(x, y + h, x, y, radius);
+    ctx.arcTo(x, y, x + w, y, radius);
+    ctx.closePath();
+  },
+
+  _cardExportFillRound(ctx, x, y, w, h, r, fill) {
+    this._cardExportRoundRect(ctx, x, y, w, h, r);
+    ctx.fillStyle = fill;
+    ctx.fill();
+  },
+
+  _cardExportStrokeRound(ctx, x, y, w, h, r, stroke, lineWidth = 1) {
+    this._cardExportRoundRect(ctx, x, y, w, h, r);
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
+  },
+
+  _cardExportFitText(ctx, text, x, y, maxWidth, font, fill, minSize = 14) {
+    const match = String(font || '').match(/(\d+)px/);
+    const originalSize = match ? parseInt(match[1], 10) : 18;
+    let size = originalSize;
+    let nextFont = font;
+    ctx.font = nextFont;
+    while (size > minSize && ctx.measureText(String(text || '')).width > maxWidth) {
+      size -= 1;
+      nextFont = String(font).replace(/\d+px/, size + 'px');
+      ctx.font = nextFont;
+    }
+    let out = String(text || '');
+    while (ctx.measureText(out).width > maxWidth && out.length > 4) out = out.slice(0, -2);
+    if (out !== String(text || '')) out = out.replace(/\s+$/,'') + '...';
+    ctx.font = nextFont;
+    ctx.fillStyle = fill;
+    ctx.fillText(out, x, y);
+  },
+
+  _cardExportLoadImage(src) {
+    return new Promise(resolve => {
+      if (!src) return resolve(null);
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  },
+
+  _cardExportDrawImageContain(ctx, img, x, y, w, h) {
+    if (!img) return;
+    const ratio = Math.min(w / img.width, h / img.height);
+    const dw = img.width * ratio;
+    const dh = img.height * ratio;
+    ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  },
+
+  _cardExportDrawImageCover(ctx, img, x, y, w, h) {
+    if (!img) return;
+    const ratio = Math.max(w / img.width, h / img.height);
+    const dw = img.width * ratio;
+    const dh = img.height * ratio;
+    ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  },
+
+  _cardExportStripeColors(concurso) {
+    if (concurso && concurso.resultado === 'aprovado') return ['#1a7a3a', '#3ecf8e', '#1a7a3a'];
+    if (concurso && concurso.resultado === 'cr') return ['#ffd700', '#ffe55e', '#ffd700'];
+    if (concurso && concurso.resultado === 'aguardando') return ['#e8eaf2', '#8b90a8', '#e8eaf2'];
+    if (concurso && (concurso.resultado === 'reprovado' || concurso.resultado === 'eliminado')) return ['#f55a5a', '#c43030'];
+    const dias = concurso ? this.diasRestantes(concurso) : null;
+    if (dias != null && dias <= 7) return ['#f55a5a', '#c43030'];
+    if (dias != null && dias <= 30) return ['#f5874a', '#ffd700'];
+    return ['#4f8ef7', '#7c5cfc'];
+  },
+
+  async _cardExportLogoSource(concurso) {
+    if (!concurso) return '';
+    if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.get_logo_base64 === 'function') {
+      try {
+        const resp = await window.pywebview.api.get_logo_base64(concurso.id);
+        if (resp && resp.ok && resp.base64) return 'data:image/png;base64,' + resp.base64;
+      } catch(e) {}
+    }
+    return concurso.logoBase64 || concurso.logoPath || '';
+  },
+
+  async gerarImagemCardConcurso(id) {
+    const c = this.getConcurso(id);
+    if (!c) return { ok: false, motivo: 'concurso_nao_encontrado' };
+
+    {
+      const W = 376;
+      const H = 269;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+
+      const topicos = this.getTopicos().filter(t => t.concursoId === c.id);
+      const subtopicos = this.getSubtopicos().filter(s => s.concursoId === c.id);
+      const topDone = topicos.filter(t => t.estudado).length;
+      const subDone = subtopicos.filter(s => s.estudado).length;
+      const totalUnits = topicos.length + subtopicos.length;
+      const doneUnits = topDone + subDone;
+      const progPct = totalUnits ? Math.round(doneUnits / totalUnits * 100) : 0;
+      const segundos = this.totalSegundos(this.getSessoes({ concursoId: c.id }));
+      const q = this.calcStats(this.getQuestoes({ concursoId: c.id }));
+      const faixa = this._cardExportFaixa(c.id, q);
+      const salario = this._cardExportMoney(c.salario);
+      const logoImg = await this._cardExportLoadImage(await this._cardExportLogoSource(c));
+      const faixaImg = await this._cardExportLoadImage(faixa.imagem);
+
+      this._cardExportFillRound(ctx, 0, 0, W, H, 16, '#10141f');
+      const stripeColors = this._cardExportStripeColors(c);
+      const grad = ctx.createLinearGradient(0, 0, W, 0);
+      if (stripeColors.length === 3) {
+        grad.addColorStop(0, stripeColors[0]);
+        grad.addColorStop(0.5, stripeColors[1]);
+        grad.addColorStop(1, stripeColors[2]);
+      } else {
+        grad.addColorStop(0, stripeColors[0]);
+        grad.addColorStop(1, stripeColors[1]);
+      }
+      ctx.save();
+      this._cardExportRoundRect(ctx, 0, 0, W, H, 16);
+      ctx.clip();
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, 3);
+      ctx.restore();
+      this._cardExportStrokeRound(ctx, 0.5, 0.5, W - 1, H - 1, 16, 'rgba(79,142,247,0.55)', 1);
+
+      const pad = 26;
+      const logoX = pad;
+      const logoY = 29;
+      const logoSize = 105;
+      this._cardExportFillRound(ctx, logoX, logoY, logoSize, logoSize, 20, logoImg ? '#f8fafc' : '#1a1f2d');
+      if (logoImg) {
+        ctx.save();
+        this._cardExportRoundRect(ctx, logoX, logoY, logoSize, logoSize, 20);
+        ctx.clip();
+        this._cardExportDrawImageCover(ctx, logoImg, logoX, logoY, logoSize, logoSize);
+        ctx.restore();
+      } else {
+        ctx.font = '50px Inter, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#e8eaf2';
+        ctx.fillText(c.logoEmoji || '🏛️', logoX + logoSize / 2, logoY + logoSize / 2);
+      }
+
+      const infoX = logoX + logoSize + 10;
+      const infoW = 116;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      this._cardExportFitText(ctx, c.nome || 'Concurso', infoX, 48, infoW, '700 16px Inter, Arial, sans-serif', '#f1f4fb', 12);
+      this._cardExportFitText(ctx, c.banca || 'Banca nao definida', infoX, 66, infoW, '800 12px Inter, Arial, sans-serif', '#aeb6cf', 9);
+
+      const cargoWords = String(c.cargo || '').split(/\s+/).filter(Boolean);
+      let cargoLine1 = cargoWords.join(' ');
+      let cargoLine2 = '';
+      ctx.font = '700 13px Inter, Arial, sans-serif';
+      if (ctx.measureText(cargoLine1).width > infoW && cargoWords.length > 1) {
+        cargoLine1 = '';
+        for (let i = 0; i < cargoWords.length; i++) {
+          const test = (cargoLine1 ? cargoLine1 + ' ' : '') + cargoWords[i];
+          if (ctx.measureText(test).width <= infoW || !cargoLine1) cargoLine1 = test;
+          else {
+            cargoLine2 = cargoWords.slice(i).join(' ');
+            break;
+          }
+        }
+      }
+      this._cardExportFitText(ctx, cargoLine1, infoX, 81, infoW, '700 13px Inter, Arial, sans-serif', '#f1f4fb', 9);
+      let cargoY = 81;
+      if (cargoLine2) {
+        cargoY = 96;
+        this._cardExportFitText(ctx, cargoLine2, infoX, cargoY, infoW, '700 13px Inter, Arial, sans-serif', '#f1f4fb', 9);
+      }
+      if (salario) this._cardExportFitText(ctx, salario, infoX, cargoY + 14, infoW, '800 11px Inter, Arial, sans-serif', '#9fb2d3', 8);
+
+      ctx.textAlign = 'right';
+      if (c.preEdital) {
+        ctx.font = '800 12px Inter, Arial, sans-serif';
+        ctx.fillStyle = '#8d73ff';
+        ctx.fillText('PRE-EDITAL', W - 20, 61);
+        ctx.font = '800 12px Inter, Arial, sans-serif';
+        ctx.fillStyle = '#d7def1';
+        ctx.fillText('🚀 coberto x' + (c.coberto || 0), W - 20, 79);
+      } else {
+        const dias = this.diasRestantes(c);
+        ctx.font = '800 22px Inter, Arial, sans-serif';
+        ctx.fillStyle = dias == null ? '#4f8ef7' : dias <= 7 ? '#f55a5a' : dias <= 30 ? '#f5874a' : '#4f8ef7';
+        ctx.fillText(dias == null ? '-' : String(dias), W - 20, 58);
+        ctx.font = '800 11px Inter, Arial, sans-serif';
+        ctx.fillStyle = '#929bb7';
+        ctx.fillText('DIAS /', W - 20, 73);
+        ctx.fillText('PROVA', W - 20, 87);
+      }
+
+      const faixaY = 125;
+      ctx.textAlign = 'left';
+      if (faixaImg) this._cardExportDrawImageContain(ctx, faixaImg, infoX, faixaY, 16, 16);
+      ctx.font = '800 11px Inter, Arial, sans-serif';
+      ctx.fillStyle = '#aeb6cf';
+      ctx.fillText(String(faixa.nome || 'Faixa Branca').toUpperCase(), infoX + 22, faixaY + 13);
+
+      const statY = 159;
+      const statW = 103;
+      const statH = 49;
+      const statGap = 8;
+      const stats = [
+        { val: segundos > 0 ? this.formatarTempo(segundos) : '-', label: 'HORAS' },
+        { val: q.resolvidas > 0 ? String(q.resolvidas) : '-', label: 'QUESTÕES' },
+        { val: q.pct != null ? q.pct + '%' : '-', label: 'ACERTOS' }
+      ];
+      stats.forEach((st, i) => {
+        const x = pad + i * (statW + statGap);
+        this._cardExportFillRound(ctx, x, statY, statW, statH, 8, '#171d2b');
+        ctx.textAlign = 'center';
+        ctx.font = '800 12px Inter, Arial, sans-serif';
+        ctx.fillStyle = st.val === '-' ? '#a1a6c2' : '#f1f4fb';
+        ctx.fillText(st.val, x + statW / 2, statY + 18);
+        ctx.font = '700 12px Inter, Arial, sans-serif';
+        ctx.fillStyle = '#9099b5';
+        ctx.fillText(st.label, x + statW / 2, statY + 36);
+      });
+
+      const progY = 230;
+      ctx.textAlign = 'left';
+      ctx.font = '700 12px Inter, Arial, sans-serif';
+      ctx.fillStyle = '#aeb6cf';
+      ctx.fillText('Progresso', pad, progY);
+      ctx.font = '800 13px Inter, Arial, sans-serif';
+      ctx.fillStyle = '#f1f4fb';
+      ctx.fillText(doneUnits + ' / ' + totalUnits + ' (' + progPct + '%)', pad, progY + 15);
+
+      ctx.font = '700 11px Inter, Arial, sans-serif';
+      ctx.fillStyle = '#aeb6cf';
+      ctx.fillText('Tópicos', 180, progY + 1);
+      ctx.font = '800 11px Inter, Arial, sans-serif';
+      ctx.fillStyle = '#f1f4fb';
+      ctx.fillText(topDone + '/' + topicos.length, 226, progY + 1);
+      if (subtopicos.length) {
+        ctx.font = '700 11px Inter, Arial, sans-serif';
+        ctx.fillStyle = '#aeb6cf';
+        ctx.fillText('Subtópicos', 260, progY + 1);
+        ctx.font = '800 11px Inter, Arial, sans-serif';
+        ctx.fillStyle = '#f1f4fb';
+        ctx.fillText(subDone + '/' + subtopicos.length, 330, progY + 1);
+      }
+
+      ctx.fillStyle = '#10141f';
+      ctx.fillRect(154, progY - 12, W - 170, 18);
+      const drawProgressMetric = (label, value, x, y) => {
+        ctx.font = '700 11px Inter, Arial, sans-serif';
+        ctx.fillStyle = '#aeb6cf';
+        ctx.fillText(label, x, y);
+        const labelW = ctx.measureText(label).width;
+        ctx.font = '800 11px Inter, Arial, sans-serif';
+        ctx.fillStyle = '#f1f4fb';
+        ctx.fillText(value, x + labelW + 4, y);
+      };
+      drawProgressMetric('Tópicos', topDone + '/' + topicos.length, 164, progY + 1);
+      if (subtopicos.length) drawProgressMetric('Subtópicos', subDone + '/' + subtopicos.length, 254, progY + 1);
+
+      this._cardExportFillRound(ctx, pad, 260, W - pad * 2, 5, 3, '#1d2332');
+      if (progPct > 0) this._cardExportFillRound(ctx, pad, 260, (W - pad * 2) * progPct / 100, 5, 3, grad);
+
+      return { ok: true, dataUrl: canvas.toDataURL('image/png'), nome: c.nome || 'concurso' };
+    }
+
+    const canvas = document.createElement('canvas');
+    const W = 740;
+    const H = 548;
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    const topicos = this.getTopicos().filter(t => t.concursoId === c.id);
+    const subtopicos = this.getSubtopicos().filter(s => s.concursoId === c.id);
+    const topDone = topicos.filter(t => t.estudado).length;
+    const subDone = subtopicos.filter(s => s.estudado).length;
+    const totalUnits = topicos.length + subtopicos.length;
+    const doneUnits = topDone + subDone;
+    const progPct = totalUnits ? Math.round(doneUnits / totalUnits * 100) : 0;
+    const segundos = this.totalSegundos(this.getSessoes({ concursoId: c.id }));
+    const q = this.calcStats(this.getQuestoes({ concursoId: c.id }));
+    const faixa = this._cardExportFaixa(c.id, q);
+    const salario = this._cardExportMoney(c.salario);
+    const logoImg = await this._cardExportLoadImage(await this._cardExportLogoSource(c));
+    const faixaImg = await this._cardExportLoadImage(faixa.imagem);
+
+    ctx.clearRect(0, 0, W, H);
+    this._cardExportFillRound(ctx, 0, 0, W, H, 32, '#10141f');
+    const stripeColors = this._cardExportStripeColors(c);
+    const grad = ctx.createLinearGradient(0, 0, W, 0);
+    if (stripeColors.length === 3) {
+      grad.addColorStop(0, stripeColors[0]);
+      grad.addColorStop(0.5, stripeColors[1]);
+      grad.addColorStop(1, stripeColors[2]);
+    } else {
+      grad.addColorStop(0, stripeColors[0]);
+      grad.addColorStop(1, stripeColors[1]);
+    }
+    ctx.save();
+    this._cardExportRoundRect(ctx, 0, 0, W, H, 32);
+    ctx.clip();
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, 6);
+    ctx.restore();
+    this._cardExportStrokeRound(ctx, 1, 1, W - 2, H - 2, 32, 'rgba(79,142,247,0.55)', 2);
+
+    const pad = 52;
+    const logoSize = 210;
+    const logoX = pad;
+    const logoY = 58;
+    this._cardExportFillRound(ctx, logoX, logoY, logoSize, logoSize, 40, logoImg ? '#f8fafc' : '#1a1f2d');
+    if (logoImg) {
+      ctx.save();
+      this._cardExportRoundRect(ctx, logoX, logoY, logoSize, logoSize, 40);
+      ctx.clip();
+      this._cardExportDrawImageCover(ctx, logoImg, logoX, logoY, logoSize, logoSize);
+      ctx.restore();
+    } else {
+      ctx.font = '100px Inter, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#e8eaf2';
+      ctx.fillText(c.logoEmoji || '🏛️', logoX + logoSize / 2, logoY + logoSize / 2);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+    }
+
+    const infoX = logoX + logoSize + 20;
+    const infoW = 230;
+    ctx.textBaseline = 'alphabetic';
+    this._cardExportFitText(ctx, c.nome || 'Concurso', infoX, 96, infoW, '700 32px Inter, Arial, sans-serif', '#f1f4fb', 24);
+    this._cardExportFitText(ctx, c.banca || 'Banca nao definida', infoX, 132, infoW, '800 24px Inter, Arial, sans-serif', '#aeb6cf', 18);
+    const cargoText = String(c.cargo || '');
+    const cargoWords = cargoText.split(/\s+/).filter(Boolean);
+    let cargoLine1 = cargoText;
+    let cargoLine2 = '';
+    ctx.font = '700 26px Inter, Arial, sans-serif';
+    if (ctx.measureText(cargoLine1).width > infoW && cargoWords.length > 1) {
+      cargoLine1 = '';
+      for (let i = 0; i < cargoWords.length; i++) {
+        const test = (cargoLine1 ? cargoLine1 + ' ' : '') + cargoWords[i];
+        if (ctx.measureText(test).width <= infoW || !cargoLine1) cargoLine1 = test;
+        else {
+          cargoLine2 = cargoWords.slice(i).join(' ');
+          break;
+        }
+      }
+    }
+    this._cardExportFitText(ctx, cargoLine1, infoX, 162, infoW, '700 26px Inter, Arial, sans-serif', '#f1f4fb', 18);
+    let nextY = 162;
+    if (cargoLine2) {
+      nextY = 192;
+      this._cardExportFitText(ctx, cargoLine2, infoX, nextY, infoW, '700 26px Inter, Arial, sans-serif', '#f1f4fb', 18);
+    }
+    if (salario) this._cardExportFitText(ctx, salario, infoX, nextY + 28, infoW, '800 22px Inter, Arial, sans-serif', '#9fb2d3', 16);
+
+    ctx.textAlign = 'right';
+    if (c.preEdital) {
+      ctx.font = '800 24px Inter, Arial, sans-serif';
+      ctx.fillStyle = '#8d73ff';
+      ctx.fillText('PRE-EDITAL', W - 40, 122);
+      ctx.font = '800 24px Inter, Arial, sans-serif';
+      ctx.fillStyle = '#d7def1';
+      ctx.fillText('🚀 coberto x' + (c.coberto || 0), W - 40, 158);
+    } else {
+      const dias = this.diasRestantes(c);
+      ctx.font = '800 44px Inter, Arial, sans-serif';
+      ctx.fillStyle = dias == null ? '#4f8ef7' : dias <= 7 ? '#f55a5a' : dias <= 30 ? '#f5874a' : '#4f8ef7';
+      ctx.fillText(dias == null ? '-' : String(dias), W - 40, 116);
+      ctx.font = '800 22px Inter, Arial, sans-serif';
+      ctx.fillStyle = '#929bb7';
+      ctx.fillText('DIAS /', W - 40, 146);
+      ctx.fillText('PROVA', W - 40, 174);
+    }
+    ctx.textAlign = 'left';
+
+    const faixaY = 250;
+    if (faixaImg) this._cardExportDrawImageContain(ctx, faixaImg, infoX, faixaY, 32, 32);
+    ctx.font = '800 22px Inter, Arial, sans-serif';
+    ctx.fillStyle = '#aeb6cf';
+    ctx.fillText(String(faixa.nome || 'Faixa Branca').toUpperCase(), infoX + 44, faixaY + 25);
+
+    const statY = 318;
+    const statW = 206;
+    const statH = 98;
+    const statGap = 16;
+    const stats = [
+      { val: segundos > 0 ? this.formatarTempo(segundos) : '-', label: 'HORAS' },
+      { val: q.resolvidas > 0 ? String(q.resolvidas) : '-', label: 'QUESTÕES' },
+      { val: q.pct != null ? q.pct + '%' : '-', label: 'ACERTOS' }
+    ];
+    stats.forEach((st, i) => {
+      const x = pad + i * (statW + statGap);
+      this._cardExportFillRound(ctx, x, statY, statW, statH, 16, '#171d2b');
+      ctx.textAlign = 'center';
+      ctx.font = '800 24px Inter, Arial, sans-serif';
+      ctx.fillStyle = st.val === '-' ? '#a1a6c2' : '#f1f4fb';
+      ctx.fillText(st.val, x + statW / 2, statY + 36);
+      ctx.font = '700 24px Inter, Arial, sans-serif';
+      ctx.fillStyle = '#9099b5';
+      ctx.fillText(st.label, x + statW / 2, statY + 72);
+    });
+    ctx.textAlign = 'left';
+
+    const progY = 462;
+    ctx.font = '700 24px Inter, Arial, sans-serif';
+    ctx.fillStyle = '#aeb6cf';
+    ctx.fillText('Progresso', pad, progY);
+    ctx.font = '800 26px Inter, Arial, sans-serif';
+    ctx.fillStyle = '#f1f4fb';
+    ctx.fillText(doneUnits + ' / ' + totalUnits + ' (' + progPct + '%)', pad, progY + 28);
+
+    ctx.font = '700 22px Inter, Arial, sans-serif';
+    ctx.fillStyle = '#aeb6cf';
+    ctx.fillText('Tópicos', 356, progY + 3);
+    ctx.font = '800 22px Inter, Arial, sans-serif';
+    ctx.fillStyle = '#f1f4fb';
+    ctx.fillText(topDone + '/' + topicos.length, 438, progY + 3);
+    if (subtopicos.length) {
+      ctx.font = '700 22px Inter, Arial, sans-serif';
+      ctx.fillStyle = '#aeb6cf';
+      ctx.fillText('Subtópicos', 504, progY + 3);
+      ctx.font = '800 22px Inter, Arial, sans-serif';
+      ctx.fillStyle = '#f1f4fb';
+      ctx.fillText(subDone + '/' + subtopicos.length, 626, progY + 3);
+    }
+
+    this._cardExportFillRound(ctx, pad, 520, W - pad * 2, 10, 5, '#1d2332');
+    if (progPct > 0) this._cardExportFillRound(ctx, pad, 520, (W - pad * 2) * progPct / 100, 10, 5, grad);
+
+    return { ok: true, dataUrl: canvas.toDataURL('image/png'), nome: c.nome || 'concurso' };
+  },
+
+  async exportarImagemCardConcurso(id) {
+    const generated = await this.gerarImagemCardConcurso(id);
+    if (!generated || !generated.ok) {
+      alert('Nao foi possivel gerar a imagem do card: ' + ((generated && generated.motivo) || 'erro desconhecido'));
+      return generated;
+    }
+    const fileName = ('card_premium_' + generated.nome).replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '').toLowerCase() || 'card_premium_concurso';
+    if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.salvar_imagem_png === 'function') {
+      const res = await window.pywebview.api.salvar_imagem_png(fileName, generated.dataUrl);
+      if (res && res.ok) alert('✅ Imagem do card exportada com sucesso!\nSalva em: ' + res.caminho);
+      else if (res && res.motivo !== 'cancelado') alert('❌ Erro ao exportar imagem: ' + res.motivo);
+      return res;
+    }
+    const a = document.createElement('a');
+    a.href = generated.dataUrl;
+    a.download = fileName + '.png';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    return { ok: true };
+  },
+
   async exportarConcurso(id, options = {}) {
     const c = this.getConcurso(id);
     if (!c) return;
@@ -2690,6 +3244,17 @@ _get(key) {
 
         // 1. Salva o concurso
         const cData = data.concurso || {};
+        const normalizeDateOnly = value => {
+          const match = String(value || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+          return match ? `${match[1]}-${match[2]}-${match[3]}` : '';
+        };
+        const importedDataProva = normalizeDateOnly(cData.dataProva);
+        const importedPastPostEdital = !!(
+          importedDataProva &&
+          !cData.preEdital &&
+          !cData.realizado &&
+          importedDataProva < this._today()
+        );
         const newCId = this._id();
         const materiaIdMap = {};
         const resolveImportedMateriaId = ({ sourceId, nome } = {}) => {
@@ -2711,10 +3276,10 @@ _get(key) {
             logoBase64: cData.logoBase64 || null,
             logoEmoji: cData.logoEmoji || null,
             logoPath: null,
-            dataProva: cData.dataProva || null,
+            dataProva: importedPastPostEdital ? null : (importedDataProva || cData.dataProva || null),
             localProva: cData.localProva || '',
             linkEdital: editalLinkInfo.ok ? editalLinkInfo.url : '',
-            preEdital: !!cData.preEdital,
+            preEdital: importedPastPostEdital || !!cData.preEdital,
             pontuacaoMax: cData.pontuacaoMax ?? null,
             vagas: cData.vagas ?? null,
             realizado: false,
@@ -2887,7 +3452,12 @@ _get(key) {
             });
         }
 
-        return { ok: true, id: newCId };
+        return {
+          ok: true,
+          id: newCId,
+          convertedPastPostEdital: importedPastPostEdital,
+          originalDataProva: importedPastPostEdital ? importedDataProva : null
+        };
     } catch(e) {
         return { ok: false, erro: e.message };
     }

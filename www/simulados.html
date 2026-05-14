@@ -1408,10 +1408,45 @@ function getPainelMateriaInfo() {
     }
 
     if (Array.isArray(group.items) && group.items.length) {
+      if (groupUsesPoolScoring(group, config.scoringMode)) {
+        const blocoQuestoes = Math.max(0, Number(group.q || 0));
+        const blocoPeso = Math.max(0, Number(group.w || 0));
+        const materiasPool = group.items
+          .map(item => materiasMap.get(String(item.id)))
+          .filter(Boolean);
+        if (blocoQuestoes > 0 && materiasPool.length) {
+          const pontosMax = roundTo(isAreaMean ? (blocoPeso * 10) : (isCespe ? blocoQuestoes : (blocoQuestoes * blocoPeso)), 4);
+          const key = `${group.id || 'g' + groupIndex}::pool`;
+          entries.push({
+            key,
+            type: 'pool',
+            groupId: String(group.id || 'g' + groupIndex),
+            materiaId: `pool:${group.id || 'g' + groupIndex}`,
+            materiaIds: materiasPool.map(m => String(m.id)),
+            nome: group.name || 'Bloco',
+            materiasNomes: materiasPool.map(m => m.nome),
+            groupName: group.name || 'Bloco',
+            questoes: blocoQuestoes,
+            peso: isCespe ? 1 : blocoPeso,
+            pontosMax,
+            minPts: 0,
+            groupMinPts: Math.max(0, Number(group.minPts || 0)),
+            scoringMode: config.scoringMode,
+            errorPenalty
+          });
+          totalQuestoes += blocoQuestoes;
+          totalPontos += pontosMax;
+        } else if (blocoQuestoes > 0) {
+          ignoredBlocks += 1;
+          ignoredPontos += isAreaMean ? (blocoPeso * 10) : (isCespe ? blocoQuestoes : (blocoQuestoes * blocoPeso));
+        }
+        return;
+      }
+
       group.items.forEach((item, itemIndex) => {
         const materia = materiasMap.get(String(item.id));
-        const questoes = Math.max(0, Number(item.q || 0));
-        const peso = Math.max(0, Number(item.w || 0));
+        const questoes = Math.max(0, painelNumberOrNull(item.q) ?? 0);
+        const peso = Math.max(0, painelNumberOrNull(item.w) ?? 0);
         if (!materia || questoes <= 0) return;
 
         const pontosMax = roundTo(questoes * peso, 1);
@@ -2514,6 +2549,25 @@ function normalizePainelSimConfig(rawConfig) {
   return config;
 }
 
+function isPainelUnknownMarker(value) {
+  const raw = String(value ?? '').trim().toLowerCase();
+  return raw === 'x' || raw === 'y';
+}
+
+function painelNumberOrNull(value) {
+  if (isPainelUnknownMarker(value)) return null;
+  const parsed = Number(String(value ?? '').replace(',', '.'));
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function groupUsesPoolScoring(group, scoringMode) {
+  if (group && group.useBlockData === false) return false;
+  if (group && group.useBlockData === true) return !!(Array.isArray(group.items) && group.items.length);
+  return !!(group && Array.isArray(group.items) && group.items.length && group.items.some(item =>
+    painelNumberOrNull(item.q) == null || (scoringMode !== 'cebraspe' && painelNumberOrNull(item.w) == null)
+  ));
+}
+
 function loadPainelProvaConfig() {
   try {
     const saved = localStorage.getItem('ct_config_prova_' + cId);
@@ -2558,10 +2612,45 @@ function getPainelMateriaInfo() {
     }
 
     if (Array.isArray(group.items) && group.items.length) {
+      if (groupUsesPoolScoring(group, config.scoringMode)) {
+        const blocoQuestoes = Math.max(0, Number(group.q || 0));
+        const blocoPeso = Math.max(0, Number(group.w || 0));
+        const materiasPool = group.items
+          .map(item => materiasMap.get(String(item.id)))
+          .filter(Boolean);
+        if (blocoQuestoes > 0 && materiasPool.length) {
+          const pontosMax = roundTo(isAreaMean ? (blocoPeso * 10) : (isCespe ? blocoQuestoes : (blocoQuestoes * blocoPeso)), 4);
+          const key = `${group.id || 'g' + groupIndex}::pool`;
+          entries.push({
+            key,
+            type: 'pool',
+            groupId: String(group.id || 'g' + groupIndex),
+            materiaId: `pool:${group.id || 'g' + groupIndex}`,
+            materiaIds: materiasPool.map(m => String(m.id)),
+            nome: group.name || 'Bloco',
+            materiasNomes: materiasPool.map(m => m.nome),
+            groupName: group.name || 'Bloco',
+            questoes: blocoQuestoes,
+            peso: isCespe ? 1 : blocoPeso,
+            pontosMax,
+            minPts: 0,
+            groupMinPts: Math.max(0, Number(group.minPts || 0)),
+            scoringMode: config.scoringMode,
+            errorPenalty
+          });
+          totalQuestoes += blocoQuestoes;
+          totalPontos += pontosMax;
+        } else if (blocoQuestoes > 0) {
+          ignoredBlocks += 1;
+          ignoredPontos += isAreaMean ? (blocoPeso * 10) : (isCespe ? blocoQuestoes : (blocoQuestoes * blocoPeso));
+        }
+        return;
+      }
+
       group.items.forEach((item, itemIndex) => {
         const materia = materiasMap.get(String(item.id));
-        const questoes = Math.max(0, Number(item.q || 0));
-        const peso = Math.max(0, Number(item.w || 0));
+        const questoes = Math.max(0, painelNumberOrNull(item.q) ?? 0);
+        const peso = Math.max(0, painelNumberOrNull(item.w) ?? 0);
         if (!materia || questoes <= 0) return;
 
         const pontosMax = roundTo(isAreaMean ? (peso * 10) : (isCespe ? questoes : (questoes * peso)), 4);
@@ -3004,15 +3093,19 @@ function buildPainelAutoRowsHTML(sim, painelInfo) {
 
   return painelInfo.entries.map((entry, index) => {
     const snap = snapMap.get(entry.key);
+    const poolHint = entry.type === 'pool' && entry.materiasNomes && entry.materiasNomes.length
+      ? `<div style="font-size:10px;color:var(--text3);margin-top:3px;line-height:1.35">Materias no bloco: ${entry.materiasNomes.join(', ')}</div>`
+      : '';
     return `
       <div style="border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--bg3);margin-bottom:10px">
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px">
           <div style="min-width:0">
             <div style="font-size:12px;font-weight:700;color:var(--text);word-break:break-word">${entry.nome}</div>
+            ${poolHint}
             <div style="font-size:11px;color:var(--text3);margin-top:3px">
-              ${entry.groupName} • ${entry.questoes} questões • ${isCespe ? `+1 / -${formatPainelPenaltyPt(entry.errorPenalty)} • máximo ${formatPoints(entry.pontosMax)} pts` : (isAreaMean ? `peso ${formatPainelPenaltyPt(entry.peso)} na média • nota 0-10` : `peso ${formatPainelPenaltyPt(entry.peso)} • máximo ${formatPoints(entry.pontosMax)} pts`)}
-              ${entry.minPts > 0 ? ` • min. ${formatPainelMinimumScore(entry.minPts, entry.scoringMode)}` : ''}
-              ${entry.groupMinPts > 0 ? ` • bloco min. ${formatPainelMinimumScore(entry.groupMinPts, entry.scoringMode)}` : ''}
+              ${entry.groupName} - ${entry.questoes} questoes - ${isCespe ? `+1 / -${formatPainelPenaltyPt(entry.errorPenalty)} - maximo ${formatPoints(entry.pontosMax)} pts` : (isAreaMean ? `peso ${formatPainelPenaltyPt(entry.peso)} na media - nota 0-10` : `peso ${formatPainelPenaltyPt(entry.peso)} - maximo ${formatPoints(entry.pontosMax)} pts`)}
+              ${entry.minPts > 0 ? ` - min. ${formatPainelMinimumScore(entry.minPts, entry.scoringMode)}` : ''}
+              ${entry.groupMinPts > 0 ? ` - bloco min. ${formatPainelMinimumScore(entry.groupMinPts, entry.scoringMode)}` : ''}
             </div>
           </div>
           ${isCespe ? `
@@ -3102,9 +3195,12 @@ function atualizarResumoPainelSimulado() {
     totalPontos += state.pontosObtidos;
     const nota10 = entry.scoringMode === 'media_areas' ? roundTo(state.pct / 10, 4) : null;
     const previewItem = {
+      type: entry.type || 'materia',
       groupId: entry.groupId,
       materiaId: entry.materiaId,
+      materiaIds: entry.materiaIds || null,
       nome: entry.nome,
+      materiasNomes: entry.materiasNomes || null,
       groupName: entry.groupName,
       scoringMode: entry.scoringMode,
       minPts: entry.minPts,
@@ -3193,9 +3289,12 @@ function buildPainelSnapshotFromModal() {
 
     items.push({
       key: entry.key,
+      type: entry.type || 'materia',
       groupId: entry.groupId,
       materiaId: entry.materiaId,
+      materiaIds: entry.materiaIds || null,
       nome: entry.nome,
+      materiasNomes: entry.materiasNomes || null,
       groupName: entry.groupName,
       questoes: entry.questoes,
       peso: entry.peso,
@@ -3216,6 +3315,8 @@ function buildPainelSnapshotFromModal() {
     totalEmBranco += state.emBranco || 0;
     totalErros += state.erros || 0;
     totalPontos += state.pontosObtidos;
+
+    if (entry.type === 'pool') continue;
 
     const agregado = materiasMap.get(entry.materiaId) || {
       materiaId: entry.materiaId,

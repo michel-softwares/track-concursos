@@ -186,6 +186,11 @@ def _path_to_file_url(path):
     return Path(path).resolve().as_uri()
 
 
+def _desktop_dir():
+    desktop = os.path.join(os.path.expanduser('~'), 'Desktop')
+    return desktop if os.path.isdir(desktop) else os.path.expanduser('~')
+
+
 def _find_logo_file(contest_id):
     for ext in ('png', 'jpg', 'jpeg'):
         candidate = os.path.join(LOGOS_DIR, f'{contest_id}.{ext}')
@@ -199,6 +204,16 @@ def _write_text_atomic(path, text):
     temp_path = f'{path}.tmp'
     with open(temp_path, 'w', encoding='utf-8', newline='\n') as handle:
         handle.write(text)
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(temp_path, path)
+
+
+def _write_bytes_atomic(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    temp_path = f'{path}.tmp'
+    with open(temp_path, 'wb') as handle:
+        handle.write(data)
         handle.flush()
         os.fsync(handle.fileno())
     os.replace(temp_path, path)
@@ -1130,7 +1145,7 @@ class Api:
         try:
             result = _window.create_file_dialog(
                 webview.SAVE_DIALOG,
-                directory=os.path.expanduser('~'),
+                directory=_desktop_dir(),
                 save_filename=f'{nome_arquivo}.json',
                 file_types=('JSON (*.json)',),
             )
@@ -1142,6 +1157,35 @@ class Api:
                 path += '.json'
 
             _write_text_atomic(path, json_str)
+            return {'ok': True, 'caminho': path}
+        except Exception as exc:
+            return {'ok': False, 'motivo': str(exc)}
+
+    def salvar_imagem_png(self, nome_arquivo, data_url):
+        try:
+            base_name = re.sub(r'[<>:"/\\|?*\x00-\x1f]+', '_', str(nome_arquivo or 'card_concurso')).strip(' ._')
+            base_name = base_name or 'card_concurso'
+            if not base_name.lower().endswith('.png'):
+                base_name = f'{base_name}.png'
+
+            result = _window.create_file_dialog(
+                webview.SAVE_DIALOG,
+                directory=_desktop_dir(),
+                save_filename=base_name,
+                file_types=('PNG (*.png)',),
+            )
+            if not result:
+                return {'ok': False, 'motivo': 'cancelado'}
+
+            path = result[0] if isinstance(result, (list, tuple)) else result
+            if not path.lower().endswith('.png'):
+                path += '.png'
+
+            payload = str(data_url or '')
+            if ',' in payload:
+                payload = payload.split(',', 1)[1]
+            img_data = base64.b64decode(payload)
+            _write_bytes_atomic(path, img_data)
             return {'ok': True, 'caminho': path}
         except Exception as exc:
             return {'ok': False, 'motivo': str(exc)}
@@ -1249,7 +1293,7 @@ def main():
     )
     _window.events.loaded += on_loaded
     _window.events.closing += on_closing
-    webview.start(debug=True)
+    webview.start(debug=False)
 
 
 if __name__ == '__main__':
