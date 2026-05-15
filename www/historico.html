@@ -90,6 +90,9 @@
   .chart-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;}
   .chart-grid-3{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-bottom:18px;}
   .chart-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px;overflow:hidden;}
+  .shareable-chart-card{cursor:pointer;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+  .shareable-chart-card:hover{transform:translateY(-1px);border-color:rgba(79,142,247,.45);box-shadow:0 18px 42px rgba(0,0,0,.22)}
+  .shareable-chart-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
   .chart-card.full{grid-column:1/-1;}
   .chart-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
   .chart-title{font-size:14px;font-weight:700;color:var(--text);}
@@ -226,6 +229,38 @@
   .question-result{display:flex;align-items:center;justify-content:flex-end;gap:12px;min-width:260px}
   .question-result span{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-family:var(--mono);font-size:12px;font-weight:900;color:var(--text2)}
   .question-result small{font-family:var(--sans);font-size:9px;text-transform:uppercase;letter-spacing:.45px;color:var(--text3);font-weight:800}
+  .materia-share-overlay{position:fixed;inset:0;background:rgba(0,0,0,.74);backdrop-filter:blur(8px);z-index:120000;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+  .materia-share-modal{width:min(470px,100%);max-height:94vh;display:flex;flex-direction:column;gap:12px;align-items:center;overflow:auto;padding:2px 0}
+  .materia-share-card{width:min(430px,100%);min-height:744px;background:radial-gradient(circle at 20% -10%,rgba(79,142,247,.20),transparent 34%),linear-gradient(180deg,#151924 0%,#0d0f14 100%);border:1px solid rgba(255,255,255,.10);border-radius:26px;padding:26px 24px 24px;box-shadow:0 28px 90px rgba(0,0,0,.58);position:relative;overflow:hidden;color:#f1f4fb}
+  .materia-share-card::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--green))}
+  .materia-share-brand{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px;position:relative;z-index:1}
+  .materia-share-brand img{height:34px;max-width:168px;object-fit:contain}
+  .materia-share-kicker{font-size:10px;font-weight:900;letter-spacing:1.8px;text-transform:uppercase;color:var(--text3);text-align:right}
+  .materia-share-title{font-size:24px;font-weight:900;line-height:1.08;letter-spacing:0;margin-bottom:6px;position:relative;z-index:1}
+  .materia-share-sub{font-size:12px;color:var(--text3);line-height:1.45;margin-bottom:18px;position:relative;z-index:1}
+  .materia-share-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;position:relative;z-index:1}
+  .materia-share-stat{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:11px 12px;min-width:0}
+  .materia-share-stat-value{font-family:var(--mono);font-size:18px;font-weight:900;color:#fff;line-height:1.05}
+  .materia-share-stat-label{font-size:9px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);margin-top:5px}
+  .materia-share-belt{display:flex;align-items:center;gap:9px;min-height:30px}
+  .materia-share-belt img{width:30px;height:30px;object-fit:contain;flex:0 0 30px}
+  .materia-share-chart{height:192px;margin:4px auto 18px;position:relative;z-index:1}
+  .materia-share-list{display:flex;flex-direction:column;gap:0;position:relative;z-index:1}
+  .materia-share-row{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;gap:7px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+  .materia-share-dot{width:10px;height:10px;border-radius:3px}
+  .materia-share-name{font-size:11px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .materia-share-meta{font-size:8.5px;font-weight:800;color:var(--text3);margin-top:2px;line-height:1.2;letter-spacing:.1px}
+  .materia-share-time{font-family:var(--mono);font-size:11px;font-weight:800;color:#b8c3ec;text-align:right}
+  .materia-share-pct{font-family:var(--mono);font-size:11px;font-weight:900;text-align:right;width:34px}
+  .materia-share-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;width:100%}
+  .materia-share-actions button{height:38px;border-radius:10px;border:1px solid var(--border2);background:var(--bg2);color:var(--text2);font-family:var(--sans);font-size:12px;font-weight:900;padding:0 14px;cursor:pointer}
+  .materia-share-actions button.primary{border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+  .materia-share-actions button:hover{transform:translateY(-1px);border-color:rgba(79,142,247,.45)}
+  .materia-share-empty{padding:28px 14px;text-align:center;border:1px dashed rgba(255,255,255,.14);border-radius:16px;color:var(--text3);font-size:12px;line-height:1.45}
+  .today-vertical-card{min-height:0}
+  .today-vertical-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;position:relative;z-index:1}
+  .today-vertical-metric{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:13px 14px;min-height:72px;display:flex;flex-direction:column;justify-content:center}
+  .today-vertical-metric.wide{grid-column:1/-1}
   @keyframes todayFlash{
     0%{box-shadow:0 0 0 0 rgba(255,255,255,0)}
     35%{box-shadow:0 0 0 999px rgba(255,255,255,0.08)}
@@ -329,8 +364,11 @@
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
 
     <!-- Distribuição por Matéria (Pizza) -->
-    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px">
-      <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px">📚 Distribuição por Matéria</div>
+    <div id="pizzaShareCard" class="shareable-chart-card" role="button" tabindex="0" onclick="abrirPopupDistribuicaoMateria()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirPopupDistribuicaoMateria();}" title="Abrir versão vertical para print" style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px">
+        <div style="font-size:14px;font-weight:700;color:var(--text)">📚 Distribuição por Matéria</div>
+        <div style="font-size:10px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;color:var(--accent)">PRINT</div>
+      </div>
       <div style="font-size:12px;color:var(--text3);margin-bottom:16px" id="lblPizza">Tempo estudado</div>
       <div style="display:flex;align-items:center;gap:20px">
         <div style="flex-shrink:0;width:200px;height:200px"><canvas id="chartPizza"></canvas></div>
@@ -339,7 +377,7 @@
     </div>
 
     <!-- Estudos do dia -->
-    <div class="today-summary-card" id="todayShareCard">
+    <div class="today-summary-card shareable-chart-card" id="todayShareCard" role="button" tabindex="0" onclick="abrirPopupEstudosDia()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirPopupEstudosDia();}" title="Abrir versão vertical para print">
       <div class="today-brand left"><img src="assets/Track Concursos logo.png" alt="Track Concursos"></div>
       <div class="today-brand right"><img src="assets/logoMichelSoftwares.png" alt="Michel Softwares"></div>
       <div class="today-summary-header">
@@ -347,7 +385,7 @@
           <div style="font-size:14px;font-weight:700;color:var(--text)">Estudos do dia</div>
           <div style="font-size:12px;color:var(--text3);margin-top:4px" id="todaySummarySub">Resumo do dia atual</div>
         </div>
-        <button id="todayShareBtn" class="today-share-btn" type="button" title="Clique para tirar um PRINT, ficará salvo para colar com CTRL + V">PRINT 📷</button>
+        <button id="todayShareBtn" class="today-share-btn" type="button" title="Abrir versão vertical para print">PRINT 📷</button>
       </div>
       <div class="today-summary-grid">
         <div class="today-panel">
@@ -434,8 +472,10 @@ const cId = sessionStorage.getItem('ct_concurso_ativo');
 if (!cId) location.href = 'concursos.html';
 
 let _janela = 0;
-let _chartHoras = null, _chartQuestoes = null, _chartPizza = null, _chartTodayHours = null, _chartTodayQuestions = null;
+let _chartHoras = null, _chartQuestoes = null, _chartPizza = null, _chartPizzaShare = null, _chartTodayHours = null, _chartTodayQuestions = null;
 let _chartDayHours = null, _chartDayQuestions = null;
+let _pizzaShareState = null;
+let _todayShareState = null;
 
 const PIZZA_COLORS = [
   '#4f8ef7','#7c5cfc','#3ecf8e','#f5874a','#f55a5a',
@@ -928,6 +968,309 @@ async function shareTodaySummary() {
   }
 }
 
+function prepararEstadoEstudosDia(c, hojeKey, totalSegHoje, statsHoje, sessoesHoje) {
+  const faixa = getFaixaAtualMetricas(c.id);
+  return {
+    concurso: c.nome || 'Meu concurso',
+    detalhes: [c.banca, c.cargo].filter(Boolean).join(' | '),
+    dataLabel: hojeKey ? hojeKey.split('-').reverse().join('/') : '',
+    horas: formatStudyTime(totalSegHoje || 0),
+    questoes: statsHoje.resolvidas || 0,
+    acertosPct: statsHoje.pct,
+    sessoes: sessoesHoje.length || 0,
+    faixa
+  };
+}
+
+function fecharPopupEstudosDia() {
+  document.getElementById('todayVerticalOverlay')?.remove();
+}
+
+function abrirPopupEstudosDia() {
+  if (!_todayShareState) render();
+  const state = _todayShareState;
+  if (!state) return;
+  fecharPopupEstudosDia();
+  const overlay = document.createElement('div');
+  overlay.id = 'todayVerticalOverlay';
+  overlay.className = 'materia-share-overlay';
+  overlay.innerHTML = `
+    <div class="materia-share-modal">
+      <div class="materia-share-card today-vertical-card" id="todayVerticalCapture">
+        <div class="materia-share-brand">
+          <img src="assets/Track Concursos logo.png" alt="Track Concursos">
+          <div class="materia-share-kicker">Estudos do Dia</div>
+        </div>
+        <div class="materia-share-title">${escapeHtml(state.concurso)}</div>
+        <div class="materia-share-sub">${state.dataLabel ? 'Hoje | ' + escapeHtml(state.dataLabel) : 'Hoje'}${state.detalhes ? ' | ' + escapeHtml(state.detalhes) : ''}</div>
+        <div class="today-vertical-metrics">
+          <div class="today-vertical-metric wide">
+            <div class="materia-share-belt">
+              <img src="${state.faixa.imagem}" alt="">
+              <div class="materia-share-stat-value" style="font-size:15px;color:${state.faixa.cor || '#fff'};line-height:30px">${escapeHtml(state.faixa.nome || 'Faixa Branca')}</div>
+            </div>
+          </div>
+          <div class="today-vertical-metric">
+            <div class="materia-share-stat-value">${escapeHtml(state.horas)}</div>
+            <div class="materia-share-stat-label">Horas estudadas</div>
+          </div>
+          <div class="today-vertical-metric">
+            <div class="materia-share-stat-value">${state.questoes}</div>
+            <div class="materia-share-stat-label">Questões feitas</div>
+          </div>
+          <div class="today-vertical-metric">
+            <div class="materia-share-stat-value">${state.acertosPct != null ? state.acertosPct + '%' : '-'}</div>
+            <div class="materia-share-stat-label">Acertos</div>
+          </div>
+          <div class="today-vertical-metric">
+            <div class="materia-share-stat-value">${state.sessoes}</div>
+            <div class="materia-share-stat-label">Sessões de estudo</div>
+          </div>
+        </div>
+      </div>
+      <div class="materia-share-actions">
+        <button type="button" onclick="fecharPopupEstudosDia()">Fechar</button>
+        <button type="button" class="primary" onclick="copiarPrintEstudosDia()">Copiar imagem</button>
+      </div>
+    </div>
+  `;
+  overlay.addEventListener('click', function(event) {
+    if (event.target === overlay) fecharPopupEstudosDia();
+  });
+  document.body.appendChild(overlay);
+}
+
+async function copiarPrintEstudosDia() {
+  const card = document.getElementById('todayVerticalCapture');
+  if (!card || typeof html2canvas === 'undefined') return;
+  try {
+    const canvas = await html2canvas(card, {
+      backgroundColor: null,
+      scale: 2,
+      useCORS: true,
+      logging: false
+    });
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) throw new Error('Falha ao gerar imagem');
+    if (navigator.clipboard && window.ClipboardItem) {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      CT.toast('Imagem pronta para colar.', '📸');
+    } else {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'track-concursos-estudos-do-dia.png';
+      link.click();
+      URL.revokeObjectURL(url);
+      CT.toast('Imagem baixada.', '📸');
+    }
+  } catch (err) {
+    console.error(err);
+    CT.toast('Não foi possível gerar a imagem agora.', '❌');
+  }
+}
+
+function getFaixaAtualMetricas(concursoId) {
+  try {
+    const stats = CT.calcStats(CT.getQuestoes({ concursoId }));
+    if (CT._cardExportFaixa) return CT._cardExportFaixa(concursoId, stats);
+  } catch (e) {}
+  return { nome: 'Faixa Branca', imagem: 'assets/faixas/faixabranca.png', cor: '#e8eaf2' };
+}
+
+function prepararEstadoCompartilhamentoPizza(c, ranking, totalSeg, paletteColors) {
+  const positivos = ranking.filter(item => item.seg > 0);
+  const maxRows = 8;
+  const principais = positivos.slice(0, maxRows);
+  const restantes = positivos.slice(maxRows);
+  const items = principais.map((item, index) => ({
+    label: item.nome,
+    seconds: item.seg,
+    value: item.seg,
+    questoes: item.q && item.q.resolvidas ? item.q.resolvidas : 0,
+    acertosPct: item.q && item.q.pct != null ? item.q.pct : null,
+    color: paletteColors[index % paletteColors.length],
+    pct: totalSeg > 0 ? Math.round((item.seg / totalSeg) * 100) : 0
+  }));
+  if (restantes.length) {
+    const restSeg = restantes.reduce((acc, item) => acc + item.seg, 0);
+    const restQuestoes = restantes.reduce((acc, item) => acc + ((item.q && item.q.resolvidas) || 0), 0);
+    const restAcertos = restantes.reduce((acc, item) => acc + ((item.q && item.q.acertos) || 0), 0);
+    items.push({
+      label: 'Outras matérias',
+      seconds: restSeg,
+      value: restSeg,
+      questoes: restQuestoes,
+      acertosPct: restQuestoes > 0 ? Math.round((restAcertos / restQuestoes) * 100) : null,
+      color: '#94a3b8',
+      pct: totalSeg > 0 ? Math.round((restSeg / totalSeg) * 100) : 0
+    });
+  }
+  const faixa = getFaixaAtualMetricas(c.id);
+  const cobertura = (c.coberto || 0) + (c.cobertoPre || 0);
+  const detalhes = [c.banca, c.cargo].filter(Boolean).join(' | ');
+  const questoesStatsTotal = CT.calcStats(CT.getQuestoes({ concursoId: c.id }));
+  return {
+    concurso: c.nome || 'Meu concurso',
+    detalhes,
+    totalSeg,
+    totalLabel: totalSeg > 0 ? CT.formatarTempo(totalSeg) : '0min',
+    questoesTotal: questoesStatsTotal.resolvidas || 0,
+    acertosPctTotal: questoesStatsTotal.pct,
+    cobertura,
+    faixa,
+    items
+  };
+}
+
+function fecharPopupDistribuicaoMateria() {
+  document.getElementById('materiaShareOverlay')?.remove();
+  if (_chartPizzaShare) {
+    _chartPizzaShare.destroy();
+    _chartPizzaShare = null;
+  }
+}
+
+function renderizarGraficoPopupDistribuicao(state) {
+  const canvas = document.getElementById('materiaShareChart');
+  if (!canvas || !state || !state.items.length) return;
+  const theme = themePalette();
+  if (_chartPizzaShare) _chartPizzaShare.destroy();
+  _chartPizzaShare = new Chart(canvas.getContext('2d'), {
+    type: 'doughnut',
+    data: {
+      labels: state.items.map(item => item.label),
+      datasets: [{
+        data: state.items.map(item => item.value),
+        backgroundColor: state.items.map(item => item.color),
+        borderColor: '#0d0f14',
+        borderWidth: 3,
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '58%',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: theme.tooltipBg,
+          borderColor: theme.tooltipBorder,
+          borderWidth: 1,
+          titleColor: theme.tooltipTitle,
+          bodyColor: theme.tooltipBody,
+          callbacks: {
+            label: function(ctx) {
+              const item = state.items[ctx.dataIndex];
+              return ' ' + formatStudyTime(item.seconds) + ' (' + item.pct + '%)';
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+function abrirPopupDistribuicaoMateria() {
+  if (!_pizzaShareState) render();
+  const state = _pizzaShareState;
+  if (!state) return;
+  fecharPopupDistribuicaoMateria();
+  const rows = state.items.length ? state.items.map(item => `
+    <div class="materia-share-row">
+      <div class="materia-share-dot" style="background:${item.color}"></div>
+      <div>
+        <div class="materia-share-name">${escapeHtml(item.label)}</div>
+        <div class="materia-share-meta">${item.questoes || 0} questões | ${item.acertosPct != null ? item.acertosPct + '% de acertos' : 'sem acertos registrados'}</div>
+      </div>
+      <div class="materia-share-time">${formatStudyTime(item.seconds)}</div>
+      <div class="materia-share-pct" style="color:${item.color}">${item.pct}%</div>
+    </div>
+  `).join('') : '<div class="materia-share-empty">Nenhuma sessão registrada ainda.</div>';
+
+  const overlay = document.createElement('div');
+  overlay.id = 'materiaShareOverlay';
+  overlay.className = 'materia-share-overlay';
+  overlay.innerHTML = `
+    <div class="materia-share-modal">
+      <div class="materia-share-card" id="materiaShareCapture">
+        <div class="materia-share-brand">
+          <img src="assets/Track Concursos logo.png" alt="Track Concursos">
+          <div class="materia-share-kicker">Gráficos de Estudo</div>
+        </div>
+        <div class="materia-share-title">${escapeHtml(state.concurso)}</div>
+        <div class="materia-share-sub">${state.detalhes ? escapeHtml(state.detalhes) : 'Métricas do concurso'}</div>
+        <div class="materia-share-stats">
+          <div class="materia-share-stat">
+            <div class="materia-share-stat-value">${escapeHtml(state.totalLabel)}</div>
+            <div class="materia-share-stat-label">Horas estudadas</div>
+          </div>
+          <div class="materia-share-stat">
+            <div class="materia-share-stat-value">x${state.cobertura || 0}</div>
+            <div class="materia-share-stat-label">Edital coberto</div>
+          </div>
+          <div class="materia-share-stat">
+            <div class="materia-share-belt">
+              <img src="${state.faixa.imagem}" alt="">
+              <div>
+                <div class="materia-share-stat-value" style="font-size:14px;color:${state.faixa.cor || '#fff'};line-height:30px">${escapeHtml(state.faixa.nome || 'Faixa Branca')}</div>
+              </div>
+            </div>
+          </div>
+          <div class="materia-share-stat">
+            <div class="materia-share-stat-value">${state.questoesTotal || 0}</div>
+            <div class="materia-share-stat-label">${state.acertosPctTotal != null ? state.acertosPctTotal + '% acertos' : 'Acertos'}</div>
+          </div>
+        </div>
+        <div class="materia-share-chart">
+          ${state.items.length ? '<canvas id="materiaShareChart"></canvas>' : '<div class="materia-share-empty">Sem dados para gerar gráfico.</div>'}
+        </div>
+        <div class="materia-share-list">${rows}</div>
+      </div>
+      <div class="materia-share-actions">
+        <button type="button" onclick="fecharPopupDistribuicaoMateria()">Fechar</button>
+        <button type="button" class="primary" onclick="copiarPrintDistribuicaoMateria()">Copiar imagem</button>
+      </div>
+    </div>
+  `;
+  overlay.addEventListener('click', function(event) {
+    if (event.target === overlay) fecharPopupDistribuicaoMateria();
+  });
+  document.body.appendChild(overlay);
+  setTimeout(function() { renderizarGraficoPopupDistribuicao(state); }, 30);
+}
+
+async function copiarPrintDistribuicaoMateria() {
+  const card = document.getElementById('materiaShareCapture');
+  if (!card || typeof html2canvas === 'undefined') return;
+  try {
+    const canvas = await html2canvas(card, {
+      backgroundColor: null,
+      scale: 2,
+      useCORS: true,
+      logging: false
+    });
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) throw new Error('Falha ao gerar imagem');
+    if (navigator.clipboard && window.ClipboardItem) {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      CT.toast('Imagem pronta para colar.', '📸');
+    } else {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'track-concursos-distribuicao-por-materia.png';
+      link.click();
+      URL.revokeObjectURL(url);
+      CT.toast('Imagem baixada.', '📸');
+    }
+  } catch (err) {
+    console.error(err);
+    CT.toast('Não foi possível gerar a imagem agora.', '❌');
+  }
+}
+
 function setJanela(dias, el) {
   _janela = dias;
   document.querySelectorAll('.filtro-chip').forEach(c => c.classList.remove('active'));
@@ -1335,6 +1678,7 @@ function render() {
   const pizzaData   = ranking.map(m => parseFloat((m.seg/3600).toFixed(2)));
   const paletteColors = getPizzaColors();
   const pizzaColors   = ranking.map((_,i) => paletteColors[i % paletteColors.length]);
+  _pizzaShareState = prepararEstadoCompartilhamentoPizza(c, ranking, totalSeg, paletteColors);
 
   document.getElementById('lblPizza').textContent = totalSeg > 0
     ? CT.formatarTempo(totalSeg) + ' no total'
@@ -1409,6 +1753,7 @@ function render() {
   const questoesHoje = todasQuestoes.filter(q => q.data === hojeKey);
   const totalSegHoje = CT.totalSegundos(sessoesHoje);
   const statsHoje = CT.calcStats(questoesHoje);
+  _todayShareState = prepararEstadoEstudosDia(c, hojeKey, totalSegHoje, statsHoje, sessoesHoje);
   const colorByMateria = new Map();
   ranking.forEach((m, i) => colorByMateria.set(m.nome, paletteColors[i % paletteColors.length]));
   const horasHojeByMateria = materias.map((m, i) => {
@@ -1468,7 +1813,10 @@ function render() {
   );
 }
 
-document.getElementById('todayShareBtn')?.addEventListener('click', shareTodaySummary);
+document.getElementById('todayShareBtn')?.addEventListener('click', function(event) {
+  event.stopPropagation();
+  abrirPopupEstudosDia();
+});
 render();
 </script>
 

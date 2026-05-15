@@ -247,6 +247,24 @@
   .popup-btn-skip:hover { border-color:var(--red); color:var(--red); }
   .popup-btn-ok { flex:2; padding:10px; border-radius:8px; border:none; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-family:var(--sans); font-size:12px; font-weight:700; cursor:pointer; transition:all 0.2s; box-shadow:0 4px 14px rgba(79,142,247,0.3); }
   .popup-btn-ok:hover { transform:translateY(-1px); box-shadow:0 6px 18px rgba(79,142,247,0.4); }
+  .links-import-popup { max-width:760px; width:min(760px, calc(100vw - 36px)); padding:24px; }
+  .links-import-title { font-size:18px; font-weight:800; color:var(--text); margin-bottom:6px; }
+  .links-import-sub { font-size:12.5px; color:var(--text3); line-height:1.55; margin-bottom:14px; }
+  .links-import-tip { background:rgba(79,142,247,0.08); border:1px solid rgba(79,142,247,0.22); border-radius:10px; padding:12px 14px; color:var(--text2); font-size:12px; line-height:1.55; margin-bottom:14px; }
+  .links-import-textarea { width:100%; min-height:260px; resize:vertical; background:var(--bg3); border:1px solid var(--border2); border-radius:10px; padding:12px 14px; color:var(--text); font-family:ui-monospace, SFMono-Regular, Consolas, monospace; font-size:12px; line-height:1.5; outline:none; }
+  .links-import-textarea:focus { border-color:var(--accent); box-shadow:0 0 0 2px rgba(79,142,247,0.12); }
+  .links-import-actions { display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  .links-import-secondary { padding:10px 14px; border-radius:8px; border:1px solid var(--border2); background:transparent; color:var(--text2); font-family:var(--sans); font-size:12px; font-weight:700; cursor:pointer; }
+  .links-import-secondary:hover { border-color:var(--accent); color:var(--accent); }
+  .links-import-primary { padding:10px 16px; border-radius:8px; border:none; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-family:var(--sans); font-size:12px; font-weight:800; cursor:pointer; box-shadow:0 8px 22px rgba(79,142,247,0.25); }
+  .links-premium-icon { width:42px; height:42px; border-radius:14px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,rgba(79,142,247,0.18),rgba(124,92,252,0.14)); border:1px solid rgba(79,142,247,0.28); color:var(--accent); font-size:13px; font-weight:900; margin-bottom:14px; }
+  .links-premium-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:14px 0; }
+  .links-premium-stat { background:var(--bg3); border:1px solid var(--border); border-radius:10px; padding:11px 12px; }
+  .links-premium-stat strong { display:block; font-size:18px; color:var(--text); margin-bottom:3px; }
+  .links-premium-stat span { display:block; font-size:11px; line-height:1.35; color:var(--text3); font-weight:700; text-transform:uppercase; letter-spacing:.5px; }
+  .links-premium-list { display:grid; gap:8px; margin-top:12px; }
+  .links-premium-list div { display:flex; gap:8px; align-items:flex-start; color:var(--text3); font-size:12.5px; line-height:1.45; }
+  .links-premium-dot { width:7px; height:7px; border-radius:999px; background:var(--accent); flex:0 0 7px; margin-top:5px; }
 
   /* AJUSTE MANUAL STYLES */
   .adj-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px; }
@@ -367,10 +385,10 @@
     <div class="topbar-materia" id="topbarNome">📘 Matéria</div>
     <!-- <CT_DEV_TOOLS_ABA_MATERIA_TOOLBAR> -->
     <div class="ia-toolbar-actions">
-      <button class="topbar-cadernos-btn" data-dev-tool onclick="copiarPromptLinksIA()">Prompt IA</button>
-      <button class="topbar-cadernos-btn" data-dev-tool onclick="exportarEstruturaLinksIA()">Exportar IA</button>
-      <button class="topbar-cadernos-btn" data-dev-tool onclick="importarLinksIA()">Importar Links</button>
-      <button class="topbar-cadernos-btn" data-dev-tool onclick="zerarLinksMateriaDev()" style="border-color:rgba(245,90,90,0.45);color:#ffb3b3">Zerar Links</button>
+      <button class="topbar-cadernos-btn" onclick="copiarPromptLinksIA()">Prompt Gemini Google Drive</button>
+      <button class="topbar-cadernos-btn" onclick="exportarEstruturaLinksIA()">Exportar Template .JSON</button>
+      <button class="topbar-cadernos-btn" onclick="importarLinksIA()">Importar Links</button>
+      <button class="topbar-cadernos-btn" onclick="zerarLinksMateriaDev()" style="border-color:rgba(245,90,90,0.45);color:#ffb3b3">Zerar Links</button>
     </div>
     <input type="file" id="fileImportLinksIa" accept=".json,application/json" style="display:none" onchange="importarArquivoLinksIA(this)">
     <!-- </CT_DEV_TOOLS_ABA_MATERIA_TOOLBAR> -->
@@ -618,14 +636,88 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // <CT_DEV_TOOLS_ABA_MATERIA_FUNCTIONS>
-async function exportarEstruturaLinksIA() {
+function abrirModalMensagemLinksIA({ titulo, subtitulo = '', corpo = '', acaoLabel = 'Entendi', onAction = null }) {
+  const old = document.getElementById('modalMensagemLinksIA');
+  if (old) old.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'modalMensagemLinksIA';
+  overlay.className = 'popup-overlay visible';
+  overlay.innerHTML = `
+    <div class="popup links-import-popup" onclick="event.stopPropagation()">
+      <div class="links-premium-icon">IA</div>
+      <div class="links-import-title">${escapeHtml(titulo)}</div>
+      ${subtitulo ? `<div class="links-import-sub">${escapeHtml(subtitulo)}</div>` : ''}
+      ${corpo || ''}
+      <div class="links-import-actions">
+        <button type="button" class="links-import-primary" id="modalMensagemLinksIAOk">${escapeHtml(acaoLabel)}</button>
+      </div>
+    </div>
+  `;
+
+  const fechar = () => {
+    overlay.remove();
+    if (typeof onAction === 'function') onAction();
+  };
+  overlay.addEventListener('click', event => {
+    if (event.target === overlay) fechar();
+  });
+  document.body.appendChild(overlay);
+  overlay.querySelector('#modalMensagemLinksIAOk')?.addEventListener('click', fechar);
+}
+
+function exportarEstruturaLinksIA() {
+  abrirModalExportarEstruturaLinksIA();
+}
+
+function abrirModalExportarEstruturaLinksIA() {
+  const old = document.getElementById('modalExportarLinksIA');
+  if (old) old.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'modalExportarLinksIA';
+  overlay.className = 'popup-overlay visible';
+  overlay.innerHTML = `
+    <div class="popup links-import-popup" onclick="event.stopPropagation()">
+      <div class="links-import-title">Exportar Template .JSON</div>
+      <div class="links-import-sub">
+        Esta ferramenta exporta o template da matéria em formato .json, mantendo tópicos, subtópicos e campos de links prontos para preenchimento.
+      </div>
+      <div class="links-import-tip">
+        Ela é aconselhável quando você quer linkar PDFs locais no PC com uma IA + ferramenta IDE. Para cruzar PDFs offline no seu computador com tópicos do Track Concursos, recomendamos utilizar uma IA com uma IDE muito boa.
+      </div>
+      <div class="links-import-sub" style="margin-bottom:0">
+        No futuro, haverá um guia passo a passo específico para linkar PDFs offline disponível no site.
+      </div>
+      <div class="links-import-actions">
+        <button type="button" class="links-import-secondary" onclick="fecharModalExportarEstruturaLinksIA()">Cancelar</button>
+        <button type="button" class="links-import-primary" onclick="confirmarExportarEstruturaLinksIA()">Exportar .json</button>
+      </div>
+    </div>
+  `;
+  overlay.addEventListener('click', event => {
+    if (event.target === overlay) fecharModalExportarEstruturaLinksIA();
+  });
+  document.body.appendChild(overlay);
+}
+
+function fecharModalExportarEstruturaLinksIA() {
+  document.getElementById('modalExportarLinksIA')?.remove();
+}
+
+async function confirmarExportarEstruturaLinksIA() {
   const res = await CT.exportarMateriaLinksIA(mId);
   if (res && res.ok) {
+    fecharModalExportarEstruturaLinksIA();
     CT.toast(`Estrutura IA exportada: ${res.quantidade || 1} arquivo.`, '📤');
     return;
   }
   if (res && res.motivo && res.motivo !== 'cancelado') {
-    alert('Nao foi possivel exportar a estrutura para IA: ' + res.motivo);
+    abrirModalMensagemLinksIA({
+      titulo: 'Não foi possível exportar',
+      subtitulo: 'A exportação do template .JSON não foi concluída.',
+      corpo: `<div class="links-import-tip">${escapeHtml(res.motivo)}</div>`
+    });
   }
 }
 
@@ -633,7 +725,7 @@ async function copiarPromptLinksIA() {
   const prompt = CT.gerarPromptLinksMateriaIA(mId);
   try {
     await navigator.clipboard.writeText(prompt);
-    CT.toast('Prompt IA copiado.', '🤖');
+    CT.toast('Prompt Gemini Google Drive copiado.', 'IA');
   } catch (e) {
     const area = document.createElement('textarea');
     area.value = prompt;
@@ -644,43 +736,118 @@ async function copiarPromptLinksIA() {
     area.select();
     document.execCommand('copy');
     document.body.removeChild(area);
-    CT.toast('Prompt IA copiado.', '🤖');
+    CT.toast('Prompt Gemini Google Drive copiado.', 'IA');
   }
+  abrirModalMensagemLinksIA({
+    titulo: 'Prompt Gemini Google Drive copiado',
+    subtitulo: 'O prompt já inclui a estrutura JSON desta matéria no final.',
+    corpo: `
+      <div class="links-import-tip">Use no Gemini do Google Drive para linkar automaticamente os PDFs da sua pasta com os tópicos da matéria.</div>
+      <div class="links-premium-list">
+        <div><span class="links-premium-dot"></span><span>O Gemini deve retornar um JSON final.</span></div>
+        <div><span class="links-premium-dot"></span><span>Depois clique em Importar Links para colar o código retornado ou importar o arquivo .json.</span></div>
+      </div>
+    `
+  });
 }
 
-function resumoImportacaoLinksIA(res) {
-  return [
-    'Importacao de links concluida.',
-    `Adicionados: ${res.adicionados || 0}`,
-    `Repetidos no mesmo destino: ${res.repetidosIgnorados || 0}`,
-    `Ignorados por regra (topico com subtopicos): ${res.ignoradosPorRegra || 0}`,
-    `Destinos nao encontrados: ${res.destinosNaoEncontrados || 0}`,
-    `Links invalidos: ${res.linksInvalidos || 0}`
-  ].join('\n');
+function abrirResumoImportacaoLinksIA(res) {
+  abrirModalMensagemLinksIA({
+    titulo: 'Importação de links concluída',
+    subtitulo: 'O JSON foi processado e os materiais válidos foram adicionados.',
+    corpo: `
+      <div class="links-premium-grid">
+        <div class="links-premium-stat"><strong>${res.adicionados || 0}</strong><span>Adicionados</span></div>
+        <div class="links-premium-stat"><strong>${res.repetidosIgnorados || 0}</strong><span>Repetidos ignorados</span></div>
+        <div class="links-premium-stat"><strong>${res.ignoradosPorRegra || 0}</strong><span>Ignorados por regra</span></div>
+        <div class="links-premium-stat"><strong>${res.destinosNaoEncontrados || 0}</strong><span>Destinos não encontrados</span></div>
+      </div>
+      <div class="links-import-tip">Links inválidos: <strong>${res.linksInvalidos || 0}</strong></div>
+    `
+  });
 }
 
 function aplicarImportacaoLinksIA(conteudo) {
   const res = CT.importarLinksMateriaIA(conteudo, mId);
   if (!res || !res.ok) {
-    alert('Nao foi possivel importar os links: ' + ((res && res.erro) || 'erro desconhecido'));
-    return;
+    abrirModalMensagemLinksIA({
+      titulo: 'Não foi possível importar',
+      subtitulo: 'Revise se o conteúdo colado é o JSON final retornado pela IA.',
+      corpo: `<div class="links-import-tip">${escapeHtml((res && res.erro) || 'Erro desconhecido')}</div>`
+    });
+    return false;
   }
   materia = CT.getMateria(mId);
   renderCadernos();
   renderTopicos();
   updateProgresso();
-  alert(resumoImportacaoLinksIA(res));
+  abrirResumoImportacaoLinksIA(res);
+  return true;
 }
 
 async function importarLinksIA() {
+  abrirModalImportarLinksIA();
+}
+
+function abrirModalImportarLinksIA() {
+  const old = document.getElementById('modalImportarLinksIA');
+  if (old) old.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'modalImportarLinksIA';
+  overlay.className = 'popup-overlay visible';
+  overlay.innerHTML = `
+    <div class="popup links-import-popup" onclick="event.stopPropagation()">
+      <div class="links-import-title">Importar Links</div>
+      <div class="links-import-sub">Cole o JSON retornado pelo Gemini ou selecione um arquivo .json exportado pela IA.</div>
+      <div class="links-import-tip">
+        Colar o JSON é seguro para retornos normais do Gemini. Se o texto vier muito grande ou travar o campo, prefira importar o arquivo .json.
+      </div>
+      <textarea id="linksIaJsonColado" class="links-import-textarea" spellcheck="false" placeholder="Cole aqui o JSON final retornado pela IA..."></textarea>
+      <div class="links-import-actions">
+        <button type="button" class="links-import-secondary" onclick="fecharModalImportarLinksIA()">Cancelar</button>
+        <button type="button" class="links-import-secondary" onclick="importarLinksIAArquivoDireto()">Importar arquivo .json</button>
+        <button type="button" class="links-import-primary" onclick="importarLinksIAColado()">Importar JSON colado</button>
+      </div>
+    </div>
+  `;
+  overlay.addEventListener('click', event => {
+    if (event.target === overlay) fecharModalImportarLinksIA();
+  });
+  document.body.appendChild(overlay);
+  setTimeout(() => document.getElementById('linksIaJsonColado')?.focus(), 50);
+}
+
+function fecharModalImportarLinksIA() {
+  document.getElementById('modalImportarLinksIA')?.remove();
+}
+
+function importarLinksIAColado() {
+  const textarea = document.getElementById('linksIaJsonColado');
+  const conteudo = textarea ? textarea.value.trim() : '';
+  if (!conteudo) {
+    abrirModalMensagemLinksIA({
+      titulo: 'JSON vazio',
+      subtitulo: 'Cole o JSON retornado pela IA antes de importar.'
+    });
+    return;
+  }
+  if (aplicarImportacaoLinksIA(conteudo)) fecharModalImportarLinksIA();
+}
+
+async function importarLinksIAArquivoDireto() {
   if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.selecionar_arquivo_json === 'function') {
     const res = await window.pywebview.api.selecionar_arquivo_json();
     if (res && res.ok) {
-      aplicarImportacaoLinksIA(res.conteudo);
+      if (aplicarImportacaoLinksIA(res.conteudo)) fecharModalImportarLinksIA();
       return;
     }
     if (res && res.motivo !== 'cancelado') {
-      alert('Nao foi possivel abrir o arquivo JSON: ' + res.motivo);
+      abrirModalMensagemLinksIA({
+        titulo: 'Não foi possível abrir o arquivo',
+        subtitulo: 'O arquivo .json não pôde ser lido.',
+        corpo: `<div class="links-import-tip">${escapeHtml(res.motivo)}</div>`
+      });
     }
     return;
   }
@@ -692,12 +859,15 @@ function importarArquivoLinksIA(input) {
   if (!file) return;
   const reader = new FileReader();
   reader.onload = event => {
-    aplicarImportacaoLinksIA(event.target.result);
+    if (aplicarImportacaoLinksIA(event.target.result)) fecharModalImportarLinksIA();
     input.value = '';
   };
   reader.onerror = () => {
     input.value = '';
-    alert('Nao foi possivel ler o arquivo selecionado.');
+    abrirModalMensagemLinksIA({
+      titulo: 'Não foi possível ler o arquivo',
+      subtitulo: 'Selecione outro arquivo .json e tente novamente.'
+    });
   };
   reader.readAsText(file, 'utf-8');
 }

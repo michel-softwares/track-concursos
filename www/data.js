@@ -17,8 +17,8 @@
 
 const CT = {
   // <CT_DEV_TOOLS_DATA_JS>
-  DEV_TOOLS_BUTTON_ENABLED: true,
-  DEV_TOOLS_DEFAULT_ENABLED: true,
+  DEV_TOOLS_BUTTON_ENABLED: false,
+  DEV_TOOLS_DEFAULT_ENABLED: false,
   DEV_TOOLS_STORAGE_KEY: 'ct_dev_tools_enabled',
 
   isDevToolsButtonEnabled() {
@@ -980,12 +980,74 @@ _get(key) {
     return result;
   },
 
+  _buildMateriaLinksIaPayload(materiaId) {
+    const materia = this.getMateria(materiaId);
+    if (!materia) return null;
+
+    const concurso = this.getConcurso(materia.concursoId);
+    const pad = value => String(value).padStart(2, '0');
+    const topicos = this.getTopicos(materiaId);
+    return {
+      type: 'track_concursos_links_ai_export',
+      version: '1.0',
+      exportadoEm: new Date().toISOString(),
+      concurso: {
+        id: materia.concursoId || '',
+        nome: concurso ? (concurso.nome || '') : '',
+        banca: concurso ? (concurso.banca || '') : ''
+      },
+      materia: {
+        id: materia.id,
+        nome: materia.nome || '',
+        linksExistentes: this._serializeIaLinkList(materia.cadernos),
+        linksSugeridos: []
+      },
+      regras: {
+        importacao: 'adicao_sem_substituicao',
+        duplicidade: 'o mesmo link so e duplicado dentro do mesmo destino',
+        topicoComSubtopicos: 'usar como contexto; preencher links apenas nos subtopicos',
+        topicoSemSubtopicos: 'pode preencher links diretamente no topico'
+      },
+      tiposAceitos: ['PDF', 'VIDEO', 'FLASH', 'QUEST'],
+      topicos: topicos.map((topico, topicoIndex) => {
+        const subtopicos = this.getSubtopicos(topico.id);
+        const possuiSubtopicos = subtopicos.length > 0;
+        const topicoCode = `T${pad(topicoIndex + 1)}`;
+        return {
+          codigo: topicoCode,
+          id: topico.id,
+          nome: topico.nome || '',
+          possuiSubtopicos,
+          receberLinksNoTopico: !possuiSubtopicos,
+          linksExistentes: this._serializeIaLinkList(topico.cadernos),
+          linksSugeridos: [],
+          subtopicos: subtopicos.map((subtopico, subtopicoIndex) => ({
+            codigo: `${topicoCode}.S${pad(subtopicoIndex + 1)}`,
+            id: subtopico.id,
+            nome: subtopico.nome || '',
+            linksExistentes: this._serializeIaLinkList(subtopico.cadernos),
+            linksSugeridos: []
+          }))
+        };
+      }),
+      lote: {
+        numero: 1,
+        total: 1,
+        codigo: 'L01',
+        estrategia: 'materia_completa',
+        topicosIncluidos: topicos.map((topico, topicoIndex) => `T${pad(topicoIndex + 1)}`)
+      }
+    };
+  },
+
   gerarPromptLinksMateriaIA(materiaId) {
     const materia = this.getMateria(materiaId);
     const nomeMateria = materia ? materia.nome : 'a materia exportada';
-    return [
-      `Voce vai receber um JSON exportado pelo Track Concursos da materia "${nomeMateria}".`,
-      'Analise os topicos e subtopicos dessa materia usando os arquivos do Google Drive.',
+    const payload = this._buildMateriaLinksIaPayload(materiaId);
+    const linhas = [
+      `Voce vai receber abaixo um JSON exportado pelo Track Concursos da materia "${nomeMateria}".`,
+      'Use o Gemini do Google Drive para analisar os topicos e subtopicos dessa materia usando os arquivos da pasta aberta no Google Drive.',
+      'Seu objetivo e linkar automaticamente os PDFs e materiais encontrados no Google Drive com os topicos corretos da materia.',
       'Regras obrigatorias:',
       '1. Preserve todo o JSON exatamente como veio. Nao remova campos, nao renomeie campos, nao altere ids, codigos ou a estrutura.',
       '2. Preencha apenas os arrays "linksSugeridos".',
@@ -997,7 +1059,12 @@ _get(key) {
       '8. Retorne apenas o JSON final, sem explicacoes antes ou depois.',
       '9. Nao use bloco de codigo Markdown.',
       '10. Nao escape caracteres visuais do Markdown no JSON. Nao escreva \\_, \\[, \\], \\{ ou \\}.'
-    ].join('\n');
+    ];
+
+    if (payload) {
+      linhas.push('', 'JSON DA MATERIA:', JSON.stringify(payload, null, 2));
+    }
+    return linhas.join('\n');
   },
 
   _countMateriaIaBatchUnits(topico) {
@@ -1092,59 +1159,8 @@ _get(key) {
     const materia = this.getMateria(materiaId);
     if (!materia) return { ok: false, motivo: 'Materia nao encontrada.' };
 
-    const concurso = this.getConcurso(materia.concursoId);
-    const pad = value => String(value).padStart(2, '0');
-    const payload = {
-      type: 'track_concursos_links_ai_export',
-      version: '1.0',
-      exportadoEm: new Date().toISOString(),
-      concurso: {
-        id: materia.concursoId || '',
-        nome: concurso ? (concurso.nome || '') : '',
-        banca: concurso ? (concurso.banca || '') : ''
-      },
-      materia: {
-        id: materia.id,
-        nome: materia.nome || '',
-        linksExistentes: this._serializeIaLinkList(materia.cadernos),
-        linksSugeridos: []
-      },
-      regras: {
-        importacao: 'adicao_sem_substituicao',
-        duplicidade: 'o mesmo link so e duplicado dentro do mesmo destino',
-        topicoComSubtopicos: 'usar como contexto; preencher links apenas nos subtopicos',
-        topicoSemSubtopicos: 'pode preencher links diretamente no topico'
-      },
-      tiposAceitos: ['PDF', 'VIDEO', 'FLASH', 'QUEST'],
-      topicos: this.getTopicos(materiaId).map((topico, topicoIndex) => {
-        const subtopicos = this.getSubtopicos(topico.id);
-        const possuiSubtopicos = subtopicos.length > 0;
-        const topicoCode = `T${pad(topicoIndex + 1)}`;
-        return {
-          codigo: topicoCode,
-          id: topico.id,
-          nome: topico.nome || '',
-          possuiSubtopicos,
-          receberLinksNoTopico: !possuiSubtopicos,
-          linksExistentes: this._serializeIaLinkList(topico.cadernos),
-          linksSugeridos: [],
-          subtopicos: subtopicos.map((subtopico, subtopicoIndex) => ({
-            codigo: `${topicoCode}.S${pad(subtopicoIndex + 1)}`,
-            id: subtopico.id,
-            nome: subtopico.nome || '',
-            linksExistentes: this._serializeIaLinkList(subtopico.cadernos),
-            linksSugeridos: []
-          }))
-        };
-      }),
-      lote: {
-        numero: 1,
-        total: 1,
-        codigo: 'L01',
-        estrategia: 'materia_completa',
-        topicosIncluidos: this.getTopicos(materiaId).map((topico, topicoIndex) => `T${pad(topicoIndex + 1)}`)
-      }
-    };
+    const payload = this._buildMateriaLinksIaPayload(materiaId);
+    if (!payload) return { ok: false, motivo: 'Materia nao encontrada.' };
     const baseName = ('links_ia_' + (materia.nome || 'materia')).replace(/[^a-z0-9]/gi, '_').toLowerCase();
     const jsonStr = JSON.stringify(payload, null, 2);
 
@@ -2676,6 +2692,53 @@ _get(key) {
     ctx.fillText(out, x, y);
   },
 
+  _cardExportWrapText(ctx, text, maxWidth) {
+    const value = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!value) return [];
+    const words = value.split(' ');
+    const lines = [];
+    let line = '';
+    const pushLongWord = (word) => {
+      let chunk = '';
+      for (const ch of word) {
+        const test = chunk + ch;
+        if (chunk && ctx.measureText(test).width > maxWidth) {
+          lines.push(chunk);
+          chunk = ch;
+        } else {
+          chunk = test;
+        }
+      }
+      if (chunk) return chunk;
+      return '';
+    };
+
+    words.forEach(word => {
+      const test = line ? line + ' ' + word : word;
+      if (ctx.measureText(test).width <= maxWidth) {
+        line = test;
+        return;
+      }
+      if (line) {
+        lines.push(line);
+        line = '';
+      }
+      if (ctx.measureText(word).width > maxWidth) line = pushLongWord(word);
+      else line = word;
+    });
+    if (line) lines.push(line);
+    return lines;
+  },
+
+  _cardExportDrawWrappedText(ctx, text, x, y, maxWidth, font, fill, lineHeight, maxLines = 0) {
+    ctx.font = font;
+    ctx.fillStyle = fill;
+    const lines = this._cardExportWrapText(ctx, text, maxWidth);
+    const drawn = maxLines > 0 ? lines.slice(0, maxLines) : lines;
+    drawn.forEach((line, idx) => ctx.fillText(line, x, y + idx * lineHeight));
+    return { lines: drawn.length, y: drawn.length ? y + (drawn.length - 1) * lineHeight : y };
+  },
+
   _cardExportLoadImage(src) {
     return new Promise(resolve => {
       if (!src) return resolve(null);
@@ -2791,34 +2854,16 @@ _get(key) {
       }
 
       const infoX = logoX + logoSize + 10;
-      const infoW = 116;
+      const infoW = 140;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
-      this._cardExportFitText(ctx, c.nome || 'Concurso', infoX, 48, infoW, '700 16px Inter, Arial, sans-serif', '#f1f4fb', 12);
-      this._cardExportFitText(ctx, c.banca || 'Banca nao definida', infoX, 66, infoW, '800 12px Inter, Arial, sans-serif', '#aeb6cf', 9);
-
-      const cargoWords = String(c.cargo || '').split(/\s+/).filter(Boolean);
-      let cargoLine1 = cargoWords.join(' ');
-      let cargoLine2 = '';
-      ctx.font = '700 13px Inter, Arial, sans-serif';
-      if (ctx.measureText(cargoLine1).width > infoW && cargoWords.length > 1) {
-        cargoLine1 = '';
-        for (let i = 0; i < cargoWords.length; i++) {
-          const test = (cargoLine1 ? cargoLine1 + ' ' : '') + cargoWords[i];
-          if (ctx.measureText(test).width <= infoW || !cargoLine1) cargoLine1 = test;
-          else {
-            cargoLine2 = cargoWords.slice(i).join(' ');
-            break;
-          }
-        }
-      }
-      this._cardExportFitText(ctx, cargoLine1, infoX, 81, infoW, '700 13px Inter, Arial, sans-serif', '#f1f4fb', 9);
-      let cargoY = 81;
-      if (cargoLine2) {
-        cargoY = 96;
-        this._cardExportFitText(ctx, cargoLine2, infoX, cargoY, infoW, '700 13px Inter, Arial, sans-serif', '#f1f4fb', 9);
-      }
-      if (salario) this._cardExportFitText(ctx, salario, infoX, cargoY + 14, infoW, '800 11px Inter, Arial, sans-serif', '#9fb2d3', 8);
+      const nomeDraw = this._cardExportDrawWrappedText(ctx, c.nome || 'Concurso', infoX, 48, infoW, '700 13px Inter, Arial, sans-serif', '#f1f4fb', 14, 2);
+      const bancaY = nomeDraw.y + 16;
+      const bancaDraw = this._cardExportDrawWrappedText(ctx, c.banca || 'Banca nao definida', infoX, bancaY, infoW, '800 12px Inter, Arial, sans-serif', '#aeb6cf', 13, 1);
+      const cargoYStart = bancaDraw.y + 14;
+      const cargoDraw = this._cardExportDrawWrappedText(ctx, c.cargo || '', infoX, cargoYStart, infoW, '700 12px Inter, Arial, sans-serif', '#f1f4fb', 12, 3);
+      const salarioY = (cargoDraw.lines ? cargoDraw.y : cargoYStart - 12) + 13;
+      if (salario) this._cardExportFitText(ctx, salario, infoX, salarioY, infoW, '800 11px Inter, Arial, sans-serif', '#9fb2d3', 8);
 
       ctx.textAlign = 'right';
       if (c.preEdital) {
@@ -2839,7 +2884,7 @@ _get(key) {
         ctx.fillText('PROVA', W - 20, 87);
       }
 
-      const faixaY = 125;
+      const faixaY = Math.max(125, Math.min(140, salario ? salarioY + 13 : cargoYStart + 18));
       ctx.textAlign = 'left';
       if (faixaImg) this._cardExportDrawImageContain(ctx, faixaImg, infoX, faixaY, 16, 16);
       ctx.font = '800 11px Inter, Arial, sans-serif';
@@ -2976,33 +3021,15 @@ _get(key) {
     }
 
     const infoX = logoX + logoSize + 20;
-    const infoW = 230;
+    const infoW = 280;
     ctx.textBaseline = 'alphabetic';
-    this._cardExportFitText(ctx, c.nome || 'Concurso', infoX, 96, infoW, '700 32px Inter, Arial, sans-serif', '#f1f4fb', 24);
-    this._cardExportFitText(ctx, c.banca || 'Banca nao definida', infoX, 132, infoW, '800 24px Inter, Arial, sans-serif', '#aeb6cf', 18);
-    const cargoText = String(c.cargo || '');
-    const cargoWords = cargoText.split(/\s+/).filter(Boolean);
-    let cargoLine1 = cargoText;
-    let cargoLine2 = '';
-    ctx.font = '700 26px Inter, Arial, sans-serif';
-    if (ctx.measureText(cargoLine1).width > infoW && cargoWords.length > 1) {
-      cargoLine1 = '';
-      for (let i = 0; i < cargoWords.length; i++) {
-        const test = (cargoLine1 ? cargoLine1 + ' ' : '') + cargoWords[i];
-        if (ctx.measureText(test).width <= infoW || !cargoLine1) cargoLine1 = test;
-        else {
-          cargoLine2 = cargoWords.slice(i).join(' ');
-          break;
-        }
-      }
-    }
-    this._cardExportFitText(ctx, cargoLine1, infoX, 162, infoW, '700 26px Inter, Arial, sans-serif', '#f1f4fb', 18);
-    let nextY = 162;
-    if (cargoLine2) {
-      nextY = 192;
-      this._cardExportFitText(ctx, cargoLine2, infoX, nextY, infoW, '700 26px Inter, Arial, sans-serif', '#f1f4fb', 18);
-    }
-    if (salario) this._cardExportFitText(ctx, salario, infoX, nextY + 28, infoW, '800 22px Inter, Arial, sans-serif', '#9fb2d3', 16);
+    const nomeDraw = this._cardExportDrawWrappedText(ctx, c.nome || 'Concurso', infoX, 96, infoW, '700 28px Inter, Arial, sans-serif', '#f1f4fb', 30, 2);
+    const bancaY = nomeDraw.y + 34;
+    const bancaDraw = this._cardExportDrawWrappedText(ctx, c.banca || 'Banca nao definida', infoX, bancaY, infoW, '800 24px Inter, Arial, sans-serif', '#aeb6cf', 26, 1);
+    const cargoYStart = bancaDraw.y + 30;
+    const cargoDraw = this._cardExportDrawWrappedText(ctx, c.cargo || '', infoX, cargoYStart, infoW, '700 24px Inter, Arial, sans-serif', '#f1f4fb', 25, 3);
+    const salarioY = (cargoDraw.lines ? cargoDraw.y : cargoYStart - 25) + 28;
+    if (salario) this._cardExportFitText(ctx, salario, infoX, salarioY, infoW, '800 22px Inter, Arial, sans-serif', '#9fb2d3', 16);
 
     ctx.textAlign = 'right';
     if (c.preEdital) {
@@ -3024,7 +3051,7 @@ _get(key) {
     }
     ctx.textAlign = 'left';
 
-    const faixaY = 250;
+    const faixaY = Math.max(250, Math.min(282, salario ? salarioY + 28 : cargoYStart + 36));
     if (faixaImg) this._cardExportDrawImageContain(ctx, faixaImg, infoX, faixaY, 32, 32);
     ctx.font = '800 22px Inter, Arial, sans-serif';
     ctx.fillStyle = '#aeb6cf';
