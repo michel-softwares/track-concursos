@@ -1786,7 +1786,7 @@ function abrirModalCaderno(tid, sid, isMateria) {
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px">${tiposHtml}</div>
       <div style="margin-bottom:16px">
         <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:6px">Link</div>
-        <input id="modalLinkInput" type="text" placeholder="https://..."
+        <input id="modalLinkInput" type="text" placeholder="https://... ou C:\\caminho\\arquivo.pdf"
           style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;
           padding:10px 14px;color:var(--text);font-family:var(--sans);font-size:12px;outline:none;box-sizing:border-box"
           onkeydown="if(event.key==='Enter')confirmarModalCaderno()">
@@ -1867,6 +1867,16 @@ function confirmarModalCaderno() {
     return;
   }
   const tipo = CADERNO_TIPOS[_modalTipoSel];
+  const info = CT._safeMaterialUrlInfo
+    ? CT._safeMaterialUrlInfo(url, { allowInternalFlash: tipo.rotulo === 'FLASH' })
+    : { ok: true, url };
+  if (!info.ok) {
+    document.getElementById('modalLinkInput').style.borderColor = 'var(--red)';
+    setTimeout(() => document.getElementById('modalLinkInput').style.borderColor = '', 1200);
+    alert('Link bloqueado por seguranca:\n' + (info.reason || 'URL invalida.'));
+    return;
+  }
+  url = info.url;
   const cad = { rotulo: tipo.rotulo, url, nome: tipo.nome, emoji: tipo.emoji };
   fecharModalCaderno();
 
@@ -1905,10 +1915,6 @@ async function abrirCaderno(event, url, rotulo) {
   if (!info.ok) {
     alert('Link bloqueado por segurança:\n' + (info.reason || 'URL inválida.'));
     return;
-  }
-  if (info.warnings && info.warnings.length) {
-    const msg = 'Este link vem de ' + (info.host || 'um domínio externo') + ' e possui alerta de segurança: ' + info.warnings.join(', ') + '.\n\nAbra somente se confiar na origem do edital/template.\n\nDeseja abrir mesmo assim?';
-    if (!(await CT.confirm(msg, { title: 'Abrir link externo', confirmLabel: 'Abrir mesmo assim' }))) return;
   }
   if (rotulo === 'FLASH') {
     window.location.href = info.url;

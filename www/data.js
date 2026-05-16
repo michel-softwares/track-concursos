@@ -792,9 +792,21 @@ _get(key) {
       return { ok: true, url: raw, internal: true, trusted: true, warnings: [] };
     }
 
-    const safeLocalMediaPattern = /\.(pdf|mp4|webm|mkv|avi|mov|m4v|wmv)(?:[?#].*)?$/i;
-    if ((/^[a-zA-Z]:[\\/]/.test(raw) || /^\\\\[^\\\/]+[\\\/][^\\\/]/.test(raw)) && safeLocalMediaPattern.test(raw)) {
-      return { ok: true, url: raw, local: true, trusted: true, warnings: [] };
+    const safeLocalFilePattern = /\.(pdf|html?|mp4|webm|mkv|avi|mov|m4v|wmv)(?:[?#].*)?$/i;
+    const isWindowsLocalPath = /^[a-zA-Z]:[\\/]/.test(raw) || /^\\\\[^\\\/]+[\\\/][^\\\/]/.test(raw);
+    const toLocalFileUrl = value => {
+      const normalized = String(value || '').replace(/\\/g, '/');
+      if (/^[a-zA-Z]:\//.test(normalized)) {
+        return new URL('file:///' + normalized).href;
+      }
+      if (/^\/\/[^\/]+\/[^\/]/.test(normalized)) {
+        return new URL('file:' + normalized).href;
+      }
+      return normalized;
+    };
+
+    if (isWindowsLocalPath && safeLocalFilePattern.test(raw)) {
+      return { ok: true, url: toLocalFileUrl(raw), local: true, trusted: true, warnings: [] };
     }
 
     let parsed;
@@ -805,8 +817,15 @@ _get(key) {
     }
 
     const protocol = parsed.protocol.toLowerCase();
-    if (protocol === 'file:' && safeLocalMediaPattern.test(decodeURIComponent(parsed.pathname || ''))) {
-      return { ok: true, url: parsed.href, local: true, trusted: true, warnings: [] };
+    if (protocol === 'file:') {
+      let localPath = parsed.pathname || '';
+      try {
+        localPath = decodeURIComponent(localPath);
+      } catch (error) {}
+      if (safeLocalFilePattern.test(localPath)) {
+        return { ok: true, url: parsed.href, local: true, trusted: true, warnings: [] };
+      }
+      return { ok: false, reason: 'Arquivos locais precisam ser PDF, HTML ou video.' };
     }
 
     if (protocol !== 'https:') {
