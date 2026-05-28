@@ -108,6 +108,7 @@
   .pre-edital-card .card-salario{max-width:100%;}
   .card-faixa-row{display:flex;align-items:center;gap:6px;margin-top:8px;min-width:0;flex-wrap:nowrap;}
   .card-faixa-icon{width:16px;height:16px;object-fit:contain;display:block;flex:0 0 16px;}
+  .card-faixa-icon.faixa-preta-icon{filter:drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 0 5px rgba(255,255,255,.72));}
   .card-faixa-name{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;line-height:1;white-space:nowrap;}
   .card-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
   .card-stat{background:var(--bg3);border-radius:8px;padding:8px 10px;text-align:center;}
@@ -352,10 +353,11 @@
   .profile-stack{display:flex;flex-direction:column;gap:16px;}
   .profile-actions-footer{display:flex;justify-content:flex-end;gap:12px;padding-top:6px;}
   .premium-import-card{max-width:760px;}
+  .premium-library-card{max-width:min(1180px,96vw);width:min(1180px,96vw);max-height:92vh;overflow:auto;}
   .premium-import-head{padding:32px 32px 18px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(124,92,252,0.16),rgba(79,142,247,0.08) 55%,transparent);}
   .premium-import-eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(124,92,252,0.12);border:1px solid rgba(124,92,252,0.2);color:var(--accent2);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:14px;}
   .premium-import-title{font-size:28px;font-weight:700;letter-spacing:-0.6px;color:var(--text);margin-bottom:8px;}
-  .premium-import-sub{font-size:14px;line-height:1.7;color:var(--text3);max-width:560px;}
+  .premium-import-sub{font-size:14px;line-height:1.7;color:var(--text3);max-width:760px;}
   .premium-import-body{padding:26px 32px 32px;display:flex;flex-direction:column;gap:18px;}
   .premium-import-panel{background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:18px;padding:20px;}
   .premium-import-label{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;}
@@ -421,6 +423,57 @@
     font-size:12px;line-height:1.65;color:var(--text3);margin-top:14px;
   }
   .premium-import-actions{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;}
+  .premium-store-shell{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start;}
+  .premium-store-main{display:flex;flex-direction:column;gap:16px;min-width:0;}
+  .premium-store-toolbar{display:grid;grid-template-columns:minmax(210px,1fr) 160px 180px auto;gap:10px;align-items:end;}
+  .premium-filter-field{display:flex;flex-direction:column;gap:7px;min-width:0;}
+  .premium-filter-label{font-size:10px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);}
+  .premium-filter-input,.premium-filter-select{
+    width:100%;height:40px;border-radius:12px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);
+    padding:0 12px;font-family:var(--sans);font-size:13px;font-weight:700;outline:none;transition:border-color .18s,box-shadow .18s,background .18s;
+  }
+  .premium-filter-input:focus,.premium-filter-select:focus{border-color:rgba(79,142,247,.7);box-shadow:0 0 0 3px rgba(79,142,247,.15);}
+  .premium-filter-select{appearance:auto;}
+  .premium-store-status{min-height:18px;font-size:12px;line-height:1.55;color:var(--text3);}
+  .premium-store-status strong{color:var(--text2);}
+  .premium-store-status.error{padding:11px 12px;border-radius:12px;border:1px solid rgba(245,90,90,.26);background:rgba(245,90,90,.08);color:var(--red);font-weight:700;}
+  .premium-store-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px;}
+  .premium-store-card{
+    background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.018));border:1px solid var(--border);
+    border-radius:18px;overflow:hidden;display:flex;flex-direction:column;min-width:0;transition:border-color .18s,transform .18s,box-shadow .18s,background .18s;
+  }
+  .premium-store-card:hover{border-color:rgba(79,142,247,.45);transform:translateY(-2px);box-shadow:0 18px 40px rgba(0,0,0,.22),0 0 0 1px rgba(79,142,247,.08) inset;background:linear-gradient(180deg,rgba(79,142,247,.07),rgba(255,255,255,.018));}
+  .premium-store-card.selected{border-color:rgba(79,142,247,.68);box-shadow:0 0 0 1px rgba(79,142,247,.2) inset,0 16px 36px rgba(79,142,247,.12);}
+  .premium-store-media{background:#080d18;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:center;padding:0;overflow:auto;}
+  .premium-store-media img{display:block;width:auto;max-width:100%;height:auto;object-fit:contain;flex:0 0 auto;}
+  .premium-store-media.placeholder{min-height:160px;align-items:center;padding:18px;color:var(--text3);font-size:12px;font-weight:800;text-align:center;}
+  .premium-store-content{padding:14px;display:flex;flex-direction:column;gap:10px;min-height:0;flex:1;}
+  .premium-store-kicker{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;color:var(--accent);}
+  .premium-store-year{color:var(--text3);letter-spacing:0;text-transform:none;font-size:11px;font-weight:800;}
+  .premium-store-title{font-size:15px;font-weight:900;line-height:1.25;color:var(--text);letter-spacing:0;}
+  .premium-store-cargo{font-size:12px;line-height:1.45;color:var(--text3);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+  .premium-store-tags{display:flex;flex-wrap:wrap;gap:6px;}
+  .premium-store-tag{display:inline-flex;align-items:center;min-height:22px;padding:3px 8px;border-radius:999px;background:rgba(79,142,247,.1);border:1px solid rgba(79,142,247,.18);color:var(--text2);font-size:10px;font-weight:800;}
+  .premium-store-actions{margin-top:auto;display:flex;gap:8px;align-items:center;}
+  .premium-store-actions .profile-btn-small{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:38px;}
+  .premium-store-empty{padding:26px;border-radius:16px;border:1px dashed var(--border2);background:rgba(255,255,255,.02);text-align:center;color:var(--text3);font-size:13px;line-height:1.65;}
+  .premium-details-panel{
+    position:sticky;top:0;background:linear-gradient(180deg,rgba(79,142,247,.07),rgba(124,92,252,.045));border:1px solid rgba(79,142,247,.22);
+    border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;
+  }
+  .premium-details-title{font-size:15px;font-weight:900;color:var(--text);line-height:1.3;}
+  .premium-details-sub{font-size:12px;line-height:1.6;color:var(--text3);}
+  .premium-details-list{display:flex;flex-direction:column;gap:8px;}
+  .premium-details-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.07);}
+  .premium-details-label{font-size:10px;font-weight:900;letter-spacing:.7px;text-transform:uppercase;color:var(--text3);}
+  .premium-details-value{font-size:12px;font-weight:800;color:var(--text2);text-align:right;}
+  .premium-details-note{padding:12px;border-radius:13px;background:rgba(255,255,255,.035);border:1px solid var(--border);font-size:12px;line-height:1.6;color:var(--text3);}
+  .premium-manual-import{border:1px solid var(--border);border-radius:16px;background:rgba(255,255,255,.018);overflow:hidden;}
+  .premium-manual-import summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;cursor:pointer;color:var(--text2);font-size:13px;font-weight:900;}
+  .premium-manual-import summary::-webkit-details-marker{display:none;}
+  .premium-manual-import summary::after{content:'+';width:24px;height:24px;border-radius:9px;background:rgba(79,142,247,.12);border:1px solid rgba(79,142,247,.18);display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:900;}
+  .premium-manual-import[open] summary::after{content:'-';}
+  .premium-manual-body{padding:0 16px 16px;display:flex;flex-direction:column;gap:14px;}
   .premium-success-card{max-width:520px;}
   .premium-success-head{
     padding:30px 30px 18px;border-bottom:1px solid var(--border);
@@ -497,6 +550,10 @@
     .premium-import-contact-grid{grid-template-columns:1fr;}
     .premium-import-actions{flex-direction:column-reverse;}
     .premium-import-actions .btn-modal{width:100%;justify-content:center;}
+    .premium-library-card{width:96vw;max-height:92vh;}
+    .premium-store-shell{grid-template-columns:1fr;}
+    .premium-store-toolbar{grid-template-columns:1fr;}
+    .premium-details-panel{position:static;}
     .devtools-head{padding:24px 22px 16px;}
     .devtools-title{font-size:22px;}
     .devtools-body{padding:22px;}
@@ -572,84 +629,101 @@
   </div>
 
   <div id="modalImportPremium" class="modal-overlay">
-    <div class="modal-content report-modal premium-import-card">
+    <div class="modal-content report-modal premium-import-card premium-library-card">
       <div class="modal-close-btn" onclick="fecharModalImportPremium()">X</div>
       <div class="premium-import-head">
-        <div class="premium-import-eyebrow">Edital Premium</div>
-        <div class="premium-import-title">Solicitar ou importar Edital Premium</div>
-        <div class="premium-import-sub">Entenda como funciona o Edital Premium, fale comigo para solicitar o seu e, quando o arquivo estiver pronto, carregue-o aqui para criar um novo concurso no Track Concursos.</div>
+        <div class="premium-import-eyebrow">Biblioteca Premium</div>
+        <div class="premium-import-title">Instalar Edital Premium</div>
+        <div class="premium-import-sub">Escolha um edital pronto, veja a capa em destaque e instale direto no Track Concursos. A biblioteca sincroniza com o cat&aacute;logo online usado no site, ent&atilde;o novos editais aparecem aqui quando forem publicados.</div>
       </div>
       <div class="premium-import-body">
-        <div class="premium-import-panel">
-          <div class="premium-import-label">Como funciona</div>
-          <div class="premium-import-points">
-            <div class="premium-import-point">
-              <div class="premium-import-step">1</div>
-              <div>
-                <strong>Pré ou pós-edital pronto</strong>
-                <span>Eu monto e te envio um pré ou pós-edital já pronto, com tópicos, subtópicos, sugestão de ciclo de estudos, painel da prova com quantidade de questões e seus pesos, simulados linkados etc.</span>
+        <div class="premium-store-shell">
+          <div class="premium-store-main">
+            <div class="premium-import-panel">
+              <div class="premium-store-toolbar">
+                <label class="premium-filter-field">
+                  <span class="premium-filter-label">Buscar edital</span>
+                  <input id="premiumCatalogSearch" class="premium-filter-input" type="search" placeholder="Concurso, cargo, &oacute;rg&atilde;o..." oninput="atualizarFiltrosCatalogoPremium()">
+                </label>
+                <label class="premium-filter-field">
+                  <span class="premium-filter-label">N&iacute;vel</span>
+                  <select id="premiumCatalogNivel" class="premium-filter-select" onchange="atualizarFiltrosCatalogoPremium()">
+                    <option value="">Todos</option>
+                  </select>
+                </label>
+                <label class="premium-filter-field">
+                  <span class="premium-filter-label">Banca</span>
+                  <select id="premiumCatalogBanca" class="premium-filter-select" onchange="atualizarFiltrosCatalogoPremium()">
+                    <option value="">Todas</option>
+                  </select>
+                </label>
+                <button class="profile-btn-small" type="button" onclick="carregarCatalogoPremium(true)">Atualizar</button>
               </div>
             </div>
-            <div class="premium-import-point">
-              <div class="premium-import-step">2</div>
-              <div>
-                <strong>Simples ou Premium</strong>
-                <span>Você escolhe entre edital básico ou edital premium, com ciclo de estudos, cadernos de questões por matéria e 5 simulados prontos. Requer assinatura TEC CONCURSOS para acessá-los.</span>
-              </div>
-            </div>
-            <div class="premium-import-point">
-              <div class="premium-import-step">3</div>
-              <div>
-                <strong>Fale diretamente comigo</strong>
-                <span>Entre em contato comigo pelo WhatsApp ou e-mail para saber valores e solicitar seu edital premium.</span>
-              </div>
-            </div>
+
+            <div id="premiumCatalogStatus" class="premium-store-status"></div>
+            <div id="premiumCatalogGrid" class="premium-store-grid"></div>
           </div>
-          <div class="premium-import-contact-grid">
-            <a class="premium-import-contact-card whatsapp" href="https://api.whatsapp.com/send?phone=5589981383459&text=Ol%C3%A1,%20estou%20interessado%20em%20um%20Edital%20Premium%20para%20o%20Track%20Concursos" target="_blank" rel="noopener noreferrer">
-              <div class="premium-import-contact-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="WhatsApp">
-                  <path d="M20.52 3.48A11.86 11.86 0 0 0 12.07 0C5.5 0 .15 5.35.15 11.92c0 2.1.55 4.15 1.6 5.95L0 24l6.3-1.65a11.9 11.9 0 0 0 5.77 1.48h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.48-8.43Zm-8.45 18.33h-.01a9.9 9.9 0 0 1-5.05-1.39l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.52-5.25c0-5.48 4.45-9.93 9.93-9.93 2.65 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7c0 5.48-4.45 9.92-9.91 9.92Zm5.44-7.4c-.3-.15-1.77-.87-2.05-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.08-.3-.15-1.28-.47-2.43-1.5-.9-.8-1.5-1.8-1.67-2.1-.18-.3-.02-.46.13-.6.14-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.48-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.05 1.02-1.05 2.48s1.08 2.88 1.23 3.08c.15.2 2.12 3.25 5.13 4.55.72.31 1.28.5 1.72.64.72.23 1.38.2 1.9.12.58-.09 1.77-.72 2.02-1.42.25-.69.25-1.29.17-1.42-.08-.12-.28-.2-.58-.35Z"/>
-                </svg>
+
+          <aside id="premiumCatalogDetails" class="premium-details-panel">
+            <div class="premium-details-title">Detalhes do concurso</div>
+            <div class="premium-details-sub">Selecione um edital da biblioteca para ver banca, n&iacute;vel, cargo e observa&ccedil;&otilde;es. Esse espa&ccedil;o j&aacute; fica pronto para a &aacute;rea de detalhes mais completa que vamos evoluir depois.</div>
+            <div class="premium-details-list">
+              <div class="premium-details-row">
+                <span class="premium-details-label">Cat&aacute;logo</span>
+                <span class="premium-details-value">Sincronizado</span>
               </div>
-              <div class="premium-import-contact-text">
-                <div class="premium-import-contact-title">WhatsApp</div>
-                <div class="premium-import-contact-sub">+55 89 98138-3459</div>
-                <div class="premium-import-contact-action">Abrir conversa</div>
+              <div class="premium-details-row">
+                <span class="premium-details-label">Instala&ccedil;&atilde;o</span>
+                <span class="premium-details-value">Autom&aacute;tica</span>
               </div>
-            </a>
-            <button class="premium-import-contact-card" type="button" onclick="copiarEmailEditalPremium()">
-              <div class="premium-import-contact-icon">📧</div>
-              <div class="premium-import-contact-text">
-                <div class="premium-import-contact-title">E-mail</div>
-                <div class="premium-import-contact-sub">michel.araujo.py@gmail.com</div>
-                <div class="premium-import-contact-action">Clique para copiar</div>
-              </div>
-            </button>
-          </div>
+            </div>
+            <div class="premium-details-note">Ao instalar, o Track baixa o JSON premium por tr&aacute;s e cria o concurso no perfil ativo sem trazer estat&iacute;sticas de outro usu&aacute;rio.</div>
+            <div class="premium-import-contact-grid">
+              <a class="premium-import-contact-card whatsapp" href="https://api.whatsapp.com/send?phone=5589981383459&text=Ol%C3%A1,%20estou%20interessado%20em%20um%20Edital%20Premium%20para%20o%20Track%20Concursos" target="_blank" rel="noopener noreferrer">
+                <div class="premium-import-contact-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="WhatsApp"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.07 0C5.5 0 .15 5.35.15 11.92c0 2.1.55 4.15 1.6 5.95L0 24l6.3-1.65a11.9 11.9 0 0 0 5.77 1.48h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.48-8.43Zm-8.45 18.33h-.01a9.9 9.9 0 0 1-5.05-1.39l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.52-5.25c0-5.48 4.45-9.93 9.93-9.93 2.65 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7c0 5.48-4.45 9.92-9.91 9.92Zm5.44-7.4c-.3-.15-1.77-.87-2.05-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.08-.3-.15-1.28-.47-2.43-1.5-.9-.8-1.5-1.8-1.67-2.1-.18-.3-.02-.46.13-.6.14-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.48-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.05 1.02-1.05 2.48s1.08 2.88 1.23 3.08c.15.2 2.12 3.25 5.13 4.55.72.31 1.28.5 1.72.64.72.23 1.38.2 1.9.12.58-.09 1.77-.72 2.02-1.42.25-.69.25-1.29.17-1.42-.08-.12-.28-.2-.58-.35Z"/></svg>
+                </div>
+                <div class="premium-import-contact-text">
+                  <div class="premium-import-contact-title">Solicitar edital</div>
+                  <div class="premium-import-contact-sub">WhatsApp</div>
+                  <div class="premium-import-contact-action">Abrir conversa</div>
+                </div>
+              </a>
+              <button class="premium-import-contact-card" type="button" onclick="copiarEmailEditalPremium()">
+                <div class="premium-import-contact-icon">@</div>
+                <div class="premium-import-contact-text">
+                  <div class="premium-import-contact-title">E-mail</div>
+                  <div class="premium-import-contact-sub">michel.araujo.py@gmail.com</div>
+                  <div class="premium-import-contact-action">Copiar</div>
+                </div>
+              </button>
+            </div>
+          </aside>
         </div>
 
-        <div class="premium-import-panel">
-          <div class="premium-import-label">Carregar arquivo</div>
-          <div id="premiumDropzone" class="premium-dropzone" role="button" tabindex="0" onclick="abrirSeletorEditalPremium()">
-            <div class="premium-dropzone-icon">📦</div>
-            <div class="premium-dropzone-title">Arraste para aqui o Edital Premium</div>
-            <div class="premium-dropzone-sub">ou <strong>clique para carregá-lo</strong> e trazer a estrutura pronta para dentro do Track Concursos.</div>
-          </div>
-          <div id="premiumImportFile" class="premium-import-file empty">
-            <div class="premium-import-file-main">
-              <div id="premiumImportFileName" class="premium-import-file-name">Nenhum arquivo selecionado</div>
-              <div id="premiumImportFileMeta" class="premium-import-file-meta">Use um JSON exportado do Edital Premium.</div>
+        <details class="premium-manual-import">
+          <summary>Importa&ccedil;&atilde;o manual por arquivo JSON</summary>
+          <div class="premium-manual-body">
+            <div id="premiumDropzone" class="premium-dropzone" role="button" tabindex="0" onclick="abrirSeletorEditalPremium()">
+              <div class="premium-dropzone-icon">&#128230;</div>
+              <div class="premium-dropzone-title">Arraste para aqui o Edital Premium</div>
+              <div class="premium-dropzone-sub">ou <strong>clique para carreg&aacute;-lo</strong> quando voc&ecirc; j&aacute; tiver o arquivo JSON salvo no computador.</div>
             </div>
-            <button class="profile-btn-small" type="button" onclick="abrirSeletorEditalPremium()">Escolher arquivo</button>
+            <div id="premiumImportFile" class="premium-import-file empty">
+              <div class="premium-import-file-main">
+                <div id="premiumImportFileName" class="premium-import-file-name">Nenhum arquivo selecionado</div>
+                <div id="premiumImportFileMeta" class="premium-import-file-meta">Use um JSON exportado do Edital Premium.</div>
+              </div>
+              <button class="profile-btn-small" type="button" onclick="abrirSeletorEditalPremium()">Escolher arquivo</button>
+            </div>
+            <div id="premiumImportError" class="premium-import-error"></div>
+            <div class="premium-import-actions">
+              <button class="btn-modal secondary" type="button" onclick="fecharModalImportPremium()">Cancelar</button>
+              <button id="btnConfirmarImportPremium" class="btn-modal primary" type="button" onclick="confirmarImportacaoEditalPremium()" disabled>Importar arquivo</button>
+            </div>
           </div>
-          <div id="premiumImportError" class="premium-import-error"></div>
-        </div>
-
-        <div class="premium-import-actions">
-          <button class="btn-modal secondary" type="button" onclick="fecharModalImportPremium()">Cancelar</button>
-          <button id="btnConfirmarImportPremium" class="btn-modal primary" type="button" onclick="confirmarImportacaoEditalPremium()" disabled>Importar Edital</button>
-        </div>
+        </details>
       </div>
     </div>
   </div>
@@ -753,9 +827,9 @@
       </div>
       <button class="btn-outline" id="btnImport" title="Restaurar o perfil principal a partir de um backup de segurança">Restaurar Backup</button>
       <!-- <CT_DEV_TOOLS_BUTTONS> -->
-      <button class="btn-outline" type="button" onclick="abrirDevToolsHub()" title="Abrir central de ferramentas avançadas" style="display:none">DEV Tools</button>
+      <button class="btn-outline" type="button" onclick="abrirDevToolsHub()" title="Abrir central de ferramentas avançadas" data-dev-tools-toggle style="display:none">DEV Tools</button>
       <!-- </CT_DEV_TOOLS_BUTTONS> -->
-      <button class="btn-outline premium-import" onclick="importarEditalUnico()" title="Importar um template premium de concurso sem trazer estatísticas do usuário">📦 Importar Edital Premium</button>
+      <button class="btn-outline premium-import" onclick="importarEditalUnico()" title="Abrir biblioteca de editais premium prontos para instalar">📦 Editais Premium</button>
       <input type="file" id="fileBackup" accept=".json" style="display:none">
       <input type="file" id="filePremiumImport" accept=".json,application/json" style="display:none">
     </div>
@@ -830,6 +904,14 @@ let _novoPerfilGenero = 'masculino';
 let _premiumImportConteudo = '';
 let _premiumImportNome = '';
 let _premiumImportTamanho = 0;
+const PREMIUM_CATALOG_URL = 'https://raw.githubusercontent.com/michel-softwares/Editais-Premium/main/catalog.json';
+const PREMIUM_CATALOG_CACHE_KEY = 'ct_premium_catalog_cache_v1';
+let _premiumCatalogItems = [];
+let _premiumCatalogMeta = {};
+let _premiumCatalogLoaded = false;
+let _premiumCatalogLoading = false;
+let _premiumCatalogInstallingId = '';
+let _premiumCatalogSelectedId = '';
 
 function generoAtualPerfil(){
   const genero = (CT.getProfileGenero && CT.getProfileGenero()) || localStorage.getItem('ct_profile_genero') || 'masculino';
@@ -940,6 +1022,7 @@ function ordenarMeusConcursos(lista){
   });
 }
 function cardAtivo(c){
+  const materias=CT.getMaterias(c.id);
   const top=CT.getTopicos().filter(t=>t.concursoId===c.id);
   const est=top.filter(t=>t.estudado).length;
   const sub=CT.getSubtopicos().filter(s=>s.concursoId===c.id);
@@ -955,22 +1038,24 @@ function cardAtivo(c){
 
   // Faixa
   const FAIXAS = [
-    { nome:'Faixa Branca', imagem:'assets/faixas/faixabranca.png', semanas:0, questoes:0, sims80:0 },
-    { nome:'Faixa Amarela', imagem:'assets/faixas/faixaamarela.png', semanas:2, questoes:250, sims80:1 },
-    { nome:'Faixa Vermelha', imagem:'assets/faixas/faixavermelha.png', semanas:4, questoes:500, sims80:2 },
-    { nome:'Faixa Laranja', imagem:'assets/faixas/faixalaranja.png', semanas:8, questoes:1000, sims80:3 },
-    { nome:'Faixa Verde', imagem:'assets/faixas/faixaverde.png', semanas:12, questoes:2000, sims80:4 },
-    { nome:'Faixa Roxa', imagem:'assets/faixas/faixaroxa.png', semanas:16, questoes:3000, sims80:5 },
-    { nome:'Faixa Marrom', imagem:'assets/faixas/faixamarrom.png', semanas:20, questoes:5000, sims80:6 },
-    { nome:'Faixa Preta', imagem:'assets/faixas/faixapreta.png', semanas:24, questoes:8000, sims80:7 }
+    { nome:'Faixa Branca', imagem:'assets/faixas/faixabranca.png', dias:0, questoes:0, sims80:0 },
+    { nome:'Faixa Amarela', imagem:'assets/faixas/faixaamarela.png', dias:14, questoes:250, sims80:1 },
+    { nome:'Faixa Vermelha', imagem:'assets/faixas/faixavermelha.png', dias:28, questoes:500, sims80:2 },
+    { nome:'Faixa Laranja', imagem:'assets/faixas/faixalaranja.png', dias:56, questoes:1000, sims80:3 },
+    { nome:'Faixa Verde', imagem:'assets/faixas/faixaverde.png', dias:84, questoes:2000, sims80:4 },
+    { nome:'Faixa Roxa', imagem:'assets/faixas/faixaroxa.png', dias:112, questoes:3000, sims80:5 },
+    { nome:'Faixa Marrom', imagem:'assets/faixas/faixamarrom.png', dias:140, questoes:5000, sims80:6 },
+    { nome:'Faixa Preta', imagem:'assets/faixas/faixapreta.png', dias:168, questoes:8000, sims80:7 }
   ];
-  const semanas = parseInt(localStorage.getItem('ct_semanas_completas_'+c.id)||'0');
+  const diasSeguidos = CT.getDiasSeguidosEstudo ? CT.getDiasSeguidosEstudo(c.id) : 0;
   const sims80 = CT.getSimulados(c.id).filter(s=>s.pct>=80).length;
   let fIdx = 0;
   for(let i=FAIXAS.length-1; i>=0; i--){
-    if(semanas>=FAIXAS[i].semanas || q.resolvidas>=FAIXAS[i].questoes || sims80>=FAIXAS[i].sims80){ fIdx = i; break; }
+    if(diasSeguidos>=FAIXAS[i].dias || q.resolvidas>=FAIXAS[i].questoes || sims80>=FAIXAS[i].sims80){ fIdx = i; break; }
   }
+  fIdx = CT.aplicarBonusFaixaEdital ? CT.aplicarBonusFaixaEdital(fIdx, c, FAIXAS.length) : fIdx;
   const faixa = FAIXAS[fIdx];
+  const faixaPretaClass = faixa.nome === 'Faixa Preta' ? ' faixa-preta-icon' : '';
 
   const rocketSrc = CT.getPreEditalRocketAsset ? CT.getPreEditalRocketAsset(c) : ((c.coberto || 0) > 0 ? 'assets/mascots/pre-edital-rocket.gif' : 'assets/mascots/pre-edital-rocket-still.png');
   const rocketImg = `<img src="${rocketSrc}" class="cover-rocket-icon" alt="Foguete da cobertura">`;
@@ -996,7 +1081,7 @@ function cardAtivo(c){
           ${c.cargo?`<div class="card-cargo">${c.cargo}</div>`:''}
           ${salarioCard?`<div class="card-salario">${salarioCard}</div>`:''}
           <div class="card-faixa-row">
-            <img src="${faixa.imagem}" class="card-faixa-icon" alt="">
+            <img src="${faixa.imagem}" class="card-faixa-icon${faixaPretaClass}" alt="">
             <span class="card-faixa-name">${faixa.nome}</span>
           </div>
         </div>
@@ -1013,8 +1098,8 @@ function cardAtivo(c){
           <span class="card-prog-total">${concluidas} / ${totalUnidades} (${pProg}%)</span>
         </div>
         <div class="card-prog-breakdown">
-          <span>Tópicos <strong>${est}/${top.length}</strong></span>
-          ${sub.length?`<span>Subtópicos <strong>${subEst}/${sub.length}</strong></span>`:''}
+          <span>Matérias <strong>${materias.length}</strong></span>
+          <span>Tópicos <strong>${totalUnidades}</strong></span>
         </div>
       </div>
       <div class="card-prog-bar"><div class="card-prog-fill" style="width:${pProg}%;background:${stripe(c)}"></div></div>
@@ -1113,7 +1198,7 @@ function editarRealizado(id) {
   location.href = 'cadastro_edital.html?editar=' + encodeURIComponent(id);
 }
 function importarEditalUnico() {
-  abrirModalImportPremium();
+  location.href = 'editais_premium.html';
 }
 
 // <CT_DEV_TOOLS_PROMPT_FN>
@@ -1147,6 +1232,317 @@ async function exportarPromptTemplateIA() {
   }
 }
 // </CT_DEV_TOOLS_PROMPT_FN>
+function premiumEscapeHtml(value){
+  return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[ch]));
+}
+function premiumEscapeAttr(value){
+  return premiumEscapeHtml(value);
+}
+function normalizarTextoPremium(value){
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+function premiumSlug(value){
+  return normalizarTextoPremium(value).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'edital-premium';
+}
+function adicionarCacheBustPremium(url, version){
+  if (!url) return '';
+  try {
+    const u = new URL(url);
+    if (version) u.searchParams.set('v', version);
+    return u.href;
+  } catch (_) {
+    if (!version) return url;
+    return url + (url.includes('?') ? '&' : '?') + 'v=' + encodeURIComponent(version);
+  }
+}
+function resolverUrlCatalogoPremium(value, baseUrl, version){
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  let resolved = raw;
+  try {
+    if (/^https?:\/\//i.test(raw)) {
+      resolved = raw;
+    } else {
+      resolved = new URL(raw, baseUrl).href;
+    }
+  } catch (_) {
+    resolved = raw;
+  }
+  return version ? adicionarCacheBustPremium(resolved, version) : resolved;
+}
+function inferirNivelPremium(item){
+  const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
+  const texto = normalizarTextoPremium([tags, item.cargo, item.descricao, item.titulo, item.orgao].join(' '));
+  if (texto.includes('nivel fundamental') || texto.includes('ensino fundamental') || /\bfundamental\b/.test(texto)) return 'Fundamental';
+  if (texto.includes('nivel superior') || texto.includes('ensino superior') || /\bsuperior\b/.test(texto)) return 'Superior';
+  if (texto.includes('nivel medio') || texto.includes('ensino medio') || texto.includes('nivel tecnico') || /\bmedio\b/.test(texto)) return 'Medio';
+  return 'Nao informado';
+}
+function canonicalNivelPremium(value){
+  const raw = String(value || '').toLowerCase();
+  const normalized = normalizarTextoPremium(value);
+  const loose = normalized.replace(/[^a-z0-9]+/g, '');
+  if (normalized.includes('fundamental') || raw.includes('fundamental')) return 'Fundamental';
+  if (normalized.includes('superior') || raw.includes('superior')) return 'Superior';
+  if (loose.includes('medio') || loose.includes('madio') || raw.includes('m\u00e9dio') || raw.includes('m\u00e3\u00a9dio') || raw.includes('m\u00c3\u00a9dio')) return 'Medio';
+  return 'Nao informado';
+}
+function displayNivelPremium(value){
+  const level = canonicalNivelPremium(value);
+  if (level === 'Fundamental') return 'N\u00edvel Fundamental';
+  if (level === 'Superior') return 'N\u00edvel Superior';
+  if (level === 'Medio') return 'N\u00edvel M\u00e9dio';
+  return 'N\u00e3o informado';
+}
+function formatarDataCatalogoPremium(value){
+  if (!value) return '';
+  const data = new Date(value);
+  if (Number.isNaN(data.getTime())) return '';
+  return data.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+function normalizarItemCatalogoPremium(item, baseUrl, catalogUpdated){
+  const tags = Array.isArray(item.tags) ? item.tags.map(t => String(t || '').trim()).filter(Boolean) : [];
+  const version = item.atualizadoEm || catalogUpdated || '';
+  const titulo = String(item.titulo || item.nome || 'Edital Premium').trim();
+  const cargo = String(item.cargo || '').trim();
+  const banca = String(item.banca || 'A definir').trim();
+  const orgao = String(item.orgao || '').trim();
+  const ano = item.ano ? String(item.ano) : '';
+  const descricao = String(item.descricao || '').trim();
+  const id = String(item.id || premiumSlug([titulo, cargo, ano].join(' '))).trim();
+  const nivel = canonicalNivelPremium(inferirNivelPremium({ ...item, titulo, cargo, banca, orgao, tags, descricao }));
+  const normalized = {
+    id,
+    titulo,
+    orgao,
+    banca,
+    cargo,
+    ano,
+    tags,
+    descricao,
+    nivel,
+    arquivoNome: String(item.arquivoNome || '').trim(),
+    atualizadoEm: item.atualizadoEm || catalogUpdated || '',
+    imagemUrl: resolverUrlCatalogoPremium(item.imagem, baseUrl, version),
+    arquivoUrl: resolverUrlCatalogoPremium(item.arquivo, baseUrl, version)
+  };
+  normalized.busca = normalizarTextoPremium([normalized.titulo, normalized.orgao, normalized.banca, normalized.cargo, normalized.ano, normalized.nivel, normalized.tags.join(' ')].join(' '));
+  return normalized;
+}
+function lerCacheCatalogoPremium(){
+  try {
+    const raw = localStorage.getItem(PREMIUM_CATALOG_CACHE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) {
+    return null;
+  }
+}
+function salvarCacheCatalogoPremium(data){
+  try {
+    localStorage.setItem(PREMIUM_CATALOG_CACHE_KEY, JSON.stringify(data));
+  } catch (_) {}
+}
+function aplicarCatalogoPremium(data, origem = 'online'){
+  const editais = Array.isArray(data && data.editais) ? data.editais : [];
+  const updated = (data && data.atualizadoEm) || '';
+  _premiumCatalogItems = editais
+    .map(item => normalizarItemCatalogoPremium(item, PREMIUM_CATALOG_URL, updated))
+    .filter(item => item.arquivoUrl);
+  _premiumCatalogMeta = {
+    atualizadoEm: updated,
+    origem
+  };
+  if (!_premiumCatalogSelectedId || !_premiumCatalogItems.some(item => item.id === _premiumCatalogSelectedId)) {
+    _premiumCatalogSelectedId = _premiumCatalogItems[0] ? _premiumCatalogItems[0].id : '';
+  }
+  _premiumCatalogLoaded = true;
+  renderizarFiltrosCatalogoPremium();
+  renderizarCatalogoPremium();
+}
+function definirStatusCatalogoPremium(msg, tipo = ''){
+  const el = document.getElementById('premiumCatalogStatus');
+  if (!el) return;
+  el.classList.toggle('error', tipo === 'error');
+  el.innerHTML = msg || '';
+}
+function renderizarFiltrosCatalogoPremium(){
+  const nivelEl = document.getElementById('premiumCatalogNivel');
+  const bancaEl = document.getElementById('premiumCatalogBanca');
+  if (!nivelEl || !bancaEl) return;
+  const nivelAtual = nivelEl.value;
+  const bancaAtual = bancaEl.value;
+  const niveisBase = ['Fundamental', 'Medio', 'Superior', 'Nao informado'];
+  const niveis = niveisBase.filter(nivel => _premiumCatalogItems.some(item => canonicalNivelPremium(item.nivel) === nivel));
+  const bancas = Array.from(new Set(_premiumCatalogItems.map(item => item.banca || 'A definir'))).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  nivelEl.innerHTML = '<option value="">Todos</option>' + niveis.map(nivel => `<option value="${premiumEscapeAttr(nivel)}">${premiumEscapeHtml(displayNivelPremium(nivel))}</option>`).join('');
+  bancaEl.innerHTML = '<option value="">Todas</option>' + bancas.map(banca => `<option value="${premiumEscapeAttr(banca)}">${premiumEscapeHtml(banca)}</option>`).join('');
+  nivelEl.value = niveis.includes(canonicalNivelPremium(nivelAtual)) ? canonicalNivelPremium(nivelAtual) : '';
+  bancaEl.value = bancas.includes(bancaAtual) ? bancaAtual : '';
+}
+function obterCatalogoFiltradoPremium(){
+  const busca = normalizarTextoPremium(document.getElementById('premiumCatalogSearch')?.value || '');
+  const nivel = document.getElementById('premiumCatalogNivel')?.value || '';
+  const banca = document.getElementById('premiumCatalogBanca')?.value || '';
+  return _premiumCatalogItems.filter(item => {
+    if (busca && !item.busca.includes(busca)) return false;
+    if (nivel && canonicalNivelPremium(item.nivel) !== nivel) return false;
+    if (banca && item.banca !== banca) return false;
+    return true;
+  });
+}
+function cardCatalogoPremium(item){
+  const idParam = encodeURIComponent(item.id);
+  const instalando = _premiumCatalogInstallingId === item.id;
+  const tags = [
+    displayNivelPremium(item.nivel),
+    item.banca,
+    ...(item.tags || []).filter(tag => !normalizarTextoPremium(tag).includes('nivel') && canonicalNivelPremium(tag) === 'Nao informado')
+  ].filter(Boolean).slice(0, 4);
+  const imagemHtml = item.imagemUrl
+    ? `<div class="premium-store-media"><img src="${premiumEscapeAttr(item.imagemUrl)}" alt="Capa do edital ${premiumEscapeAttr(item.titulo)}" loading="lazy" decoding="async"></div>`
+    : `<div class="premium-store-media placeholder">Imagem do edital não informada</div>`;
+  return `
+    <article class="premium-store-card ${_premiumCatalogSelectedId === item.id ? 'selected' : ''}" onclick="selecionarDetalheEditalPremium(decodeURIComponent('${idParam}'))">
+      ${imagemHtml}
+      <div class="premium-store-content">
+        <div class="premium-store-kicker">
+          <span>${premiumEscapeHtml(item.banca || 'Banca a definir')}</span>
+          ${item.ano ? `<span class="premium-store-year">${premiumEscapeHtml(item.ano)}</span>` : ''}
+        </div>
+        <div class="premium-store-title">${premiumEscapeHtml(item.titulo)}</div>
+        ${item.cargo ? `<div class="premium-store-cargo">${premiumEscapeHtml(item.cargo)}</div>` : ''}
+        <div class="premium-store-tags">
+          ${tags.map(tag => `<span class="premium-store-tag">${premiumEscapeHtml(tag)}</span>`).join('')}
+        </div>
+        <div class="premium-store-actions">
+          <button class="profile-btn-small" type="button" onclick="event.stopPropagation();selecionarDetalheEditalPremium(decodeURIComponent('${idParam}'))">Detalhes</button>
+          <button class="profile-btn-small primary" type="button" onclick="event.stopPropagation();instalarEditalPremiumCatalogo(decodeURIComponent('${idParam}'))" ${instalando ? 'disabled' : ''}>${instalando ? 'Instalando...' : 'Instalar'}</button>
+        </div>
+      </div>
+    </article>`;
+}
+function renderizarCatalogoPremium(){
+  const grid = document.getElementById('premiumCatalogGrid');
+  if (!grid) return;
+  if (_premiumCatalogLoading && !_premiumCatalogItems.length) {
+    grid.innerHTML = '<div class="premium-store-empty">Carregando biblioteca premium...</div>';
+    return;
+  }
+  const filtrados = obterCatalogoFiltradoPremium();
+  const data = formatarDataCatalogoPremium(_premiumCatalogMeta.atualizadoEm);
+  const origem = _premiumCatalogMeta.origem === 'cache' ? 'cache local' : 'catálogo online';
+  definirStatusCatalogoPremium(`<strong>${filtrados.length}</strong> edital${filtrados.length === 1 ? '' : 's'} encontrado${filtrados.length === 1 ? '' : 's'}${data ? ` · atualizado em ${data}` : ''} · ${origem}`);
+  grid.innerHTML = filtrados.length
+    ? filtrados.map(cardCatalogoPremium).join('')
+    : '<div class="premium-store-empty">Nenhum edital encontrado com esses filtros. Tente limpar a busca ou escolher outra banca.</div>';
+  if (!_premiumCatalogSelectedId || !filtrados.some(item => item.id === _premiumCatalogSelectedId)) {
+    _premiumCatalogSelectedId = filtrados[0] ? filtrados[0].id : '';
+  }
+  renderizarDetalhesCatalogoPremium(_premiumCatalogSelectedId);
+}
+function atualizarFiltrosCatalogoPremium(){
+  renderizarCatalogoPremium();
+}
+function renderizarDetalhesCatalogoPremium(id){
+  const panel = document.getElementById('premiumCatalogDetails');
+  if (!panel) return;
+  const item = _premiumCatalogItems.find(edital => edital.id === id);
+  if (!item) {
+    panel.innerHTML = `
+      <div class="premium-details-title">Detalhes do concurso</div>
+      <div class="premium-details-sub">Selecione um edital da biblioteca para ver banca, nível, cargo e observações.</div>
+      <div class="premium-details-note">Ao instalar, o Track baixa o JSON premium por trás e cria o concurso no perfil ativo sem trazer estatísticas de outro usuário.</div>`;
+    return;
+  }
+  const idParam = encodeURIComponent(item.id);
+  const data = formatarDataCatalogoPremium(item.atualizadoEm);
+  panel.innerHTML = `
+    <div class="premium-details-title">${premiumEscapeHtml(item.titulo)}</div>
+    ${item.cargo ? `<div class="premium-details-sub">${premiumEscapeHtml(item.cargo)}</div>` : ''}
+    <div class="premium-details-list">
+      <div class="premium-details-row"><span class="premium-details-label">Banca</span><span class="premium-details-value">${premiumEscapeHtml(item.banca || 'A definir')}</span></div>
+      <div class="premium-details-row"><span class="premium-details-label">N\u00edvel</span><span class="premium-details-value">${premiumEscapeHtml(displayNivelPremium(item.nivel))}</span></div>
+      ${item.ano ? `<div class="premium-details-row"><span class="premium-details-label">Ano</span><span class="premium-details-value">${premiumEscapeHtml(item.ano)}</span></div>` : ''}
+      ${data ? `<div class="premium-details-row"><span class="premium-details-label">Atualizado</span><span class="premium-details-value">${premiumEscapeHtml(data)}</span></div>` : ''}
+    </div>
+    <div class="premium-details-note">${premiumEscapeHtml(item.descricao || 'Edital Premium pronto para instalar no Track Concursos.')}</div>
+    <button class="profile-btn-small primary" type="button" onclick="instalarEditalPremiumCatalogo(decodeURIComponent('${idParam}'))">Instalar Edital Premium</button>`;
+}
+function selecionarDetalheEditalPremium(id){
+  _premiumCatalogSelectedId = String(id || '');
+  renderizarCatalogoPremium();
+}
+async function carregarCatalogoPremium(force = false){
+  if (_premiumCatalogLoading) return;
+  const cache = lerCacheCatalogoPremium();
+  let erroSemCatalogo = false;
+  if (!force && !_premiumCatalogItems.length && cache && Array.isArray(cache.editais)) {
+    aplicarCatalogoPremium(cache, 'cache');
+  }
+  _premiumCatalogLoading = true;
+  definirStatusCatalogoPremium(_premiumCatalogItems.length ? 'Sincronizando biblioteca premium...' : 'Carregando biblioteca premium...');
+  renderizarCatalogoPremium();
+  try {
+    const url = adicionarCacheBustPremium(PREMIUM_CATALOG_URL, Date.now());
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    salvarCacheCatalogoPremium(data);
+    aplicarCatalogoPremium(data, 'online');
+  } catch (err) {
+    if (!_premiumCatalogItems.length && cache && Array.isArray(cache.editais)) {
+      aplicarCatalogoPremium(cache, 'cache');
+      definirStatusCatalogoPremium('Não foi possível sincronizar agora. Mostrando o cache local da biblioteca.');
+    } else {
+      definirStatusCatalogoPremium('Não foi possível carregar a biblioteca premium. Verifique sua conexão e tente atualizar novamente.', 'error');
+      erroSemCatalogo = true;
+      const grid = document.getElementById('premiumCatalogGrid');
+      if (grid) grid.innerHTML = '<div class="premium-store-empty">A biblioteca premium não carregou agora. Clique em Atualizar ou tente novamente em instantes.</div>';
+    }
+  } finally {
+    _premiumCatalogLoading = false;
+    if (!erroSemCatalogo) renderizarCatalogoPremium();
+  }
+}
+async function instalarEditalPremiumCatalogo(id){
+  const item = _premiumCatalogItems.find(edital => edital.id === String(id || ''));
+  if (!item || !item.arquivoUrl) {
+    definirStatusCatalogoPremium('Este edital ainda não possui arquivo JSON vinculado no catálogo.', 'error');
+    return;
+  }
+  _premiumCatalogInstallingId = item.id;
+  definirStatusCatalogoPremium(`Baixando e instalando <strong>${premiumEscapeHtml(item.titulo)}</strong>...`);
+  renderizarCatalogoPremium();
+  try {
+    const res = await fetch(adicionarCacheBustPremium(item.arquivoUrl, Date.now()), { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const conteudo = await res.text();
+    const r = CT.importarConcurso(conteudo);
+    if (r && r.ok) {
+      _premiumCatalogInstallingId = '';
+      fecharModalImportPremium();
+      render();
+      abrirModalPremiumSuccess(r);
+      return;
+    }
+    definirStatusCatalogoPremium('Não foi possível instalar esse edital: ' + ((r && r.erro) || 'erro desconhecido'), 'error');
+  } catch (err) {
+    definirStatusCatalogoPremium('Não foi possível baixar ou instalar esse edital premium. Tente atualizar a biblioteca e repetir.', 'error');
+  } finally {
+    _premiumCatalogInstallingId = '';
+    renderizarCatalogoPremium();
+  }
+}
 function formatarTamanhoArquivo(bytes){
   const num = Number(bytes || 0);
   if (!num || num < 1) return '';
@@ -1177,7 +1573,10 @@ function atualizarEstadoImportPremium(){
       ? `Arquivo carregado com sucesso${_premiumImportTamanho ? ` • ${formatarTamanhoArquivo(_premiumImportTamanho)}` : ''}`
       : 'Use um JSON exportado do Edital Premium.';
   }
-  if (confirmBtn) confirmBtn.disabled = !_premiumImportConteudo;
+  if (confirmBtn) {
+    confirmBtn.disabled = !_premiumImportConteudo;
+    if (confirmBtn.textContent === 'Importando...') confirmBtn.textContent = 'Importar arquivo';
+  }
 }
 function limparImportPremium(){
   _premiumImportConteudo = '';
@@ -1200,9 +1599,10 @@ function abrirModalImportPremium(){
   if (!overlay) return;
   limparImportPremium();
   overlay.classList.add('visible');
+  carregarCatalogoPremium(false);
   setTimeout(() => {
-    const dropzone = document.getElementById('premiumDropzone');
-    if (dropzone) dropzone.focus();
+    const search = document.getElementById('premiumCatalogSearch');
+    if (search) search.focus();
   }, 40);
 }
 function fecharModalImportPremium(){
@@ -1308,7 +1708,7 @@ async function confirmarImportacaoEditalPremium(){
   }
   try {
     const r = CT.importarConcurso(_premiumImportConteudo);
-    if (btn) btn.textContent = 'Importar Edital';
+    if (btn) btn.textContent = 'Importar arquivo';
     if (r && r.ok) {
       fecharModalImportPremium();
       render();
@@ -1320,7 +1720,7 @@ async function confirmarImportacaoEditalPremium(){
   } catch (err) {
     if (btn) {
       btn.disabled = false;
-      btn.textContent = 'Importar Edital';
+      btn.textContent = 'Importar arquivo';
     }
     definirErroImportPremium('O arquivo não pode ser importado. Verifique se ele é um JSON válido do Edital Premium.');
   }

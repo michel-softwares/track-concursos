@@ -1,5 +1,5 @@
 (function() {
-  const APP_VERSION = '1.0.4';
+  const APP_VERSION = '1.0.5';
   const GITHUB_REPO = 'michel-softwares/track-concursos';
   const RELEASES_URL = `https://github.com/${GITHUB_REPO}/releases/latest`;
   const RELEASE_CHECK_CACHE_KEY = 'ct_release_check_cache';
@@ -10,6 +10,7 @@
   const ROUTES = {
     'nav-concursos' : 'concursos.html',
     'nav-dashboard' : 'dashboard.html',
+    'nav-cronograma': 'cronograma_inteligente.html',
     'nav-materias'  : 'dashboard.html',
     'nav-revisoes'  : 'revisoes.html',
     'nav-historico' : 'historico.html',
@@ -303,7 +304,7 @@
     if (currentPage === 'dashboard.html' && typeof window.showDashTab === 'function') {
       window.showDashTab('flashcards');
     } else {
-      window.location.href = 'dashboard.html';
+      window.location.href = 'dashboard.html#flashcards';
     }
   }
 
@@ -362,6 +363,48 @@
       .sidebar-concurso .concurso-salario{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
     `;
     document.head.appendChild(style);
+  }
+
+  function openCronogramaInteligente(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+    }
+    window.location.href = 'cronograma_inteligente.html';
+  }
+
+  function findDashboardNavItem(nav) {
+    if (!nav) return null;
+    return nav.querySelector('#navDashboardOverview')
+      || nav.querySelector('.nav-item[onclick*="dashboard.html"]')
+      || Array.from(nav.querySelectorAll('.nav-item')).find(item => /\bDashboard\b/.test(item.textContent || ''));
+  }
+
+  function ensureCronogramaNavItem() {
+    document.querySelectorAll('nav.nav').forEach(nav => {
+      let item = nav.querySelector('#navCronogramaInteligente');
+      if (!item) {
+        const dashboardItem = findDashboardNavItem(nav);
+        if (!dashboardItem) return;
+        item = document.createElement('div');
+        item.className = 'nav-item';
+        item.id = 'navCronogramaInteligente';
+        item.style.cursor = 'pointer';
+        item.innerHTML = '<span class="icon">🧭</span> Cronograma Inteligente';
+        dashboardItem.insertAdjacentElement('afterend', item);
+      }
+
+      item.onclick = openCronogramaInteligente;
+      item.style.cursor = 'pointer';
+      if (currentPage === 'cronograma_inteligente.html') {
+        item.classList.add('active');
+        const dashboardItem = findDashboardNavItem(nav);
+        if (dashboardItem && dashboardItem !== item) dashboardItem.classList.remove('active');
+      } else {
+        item.classList.remove('active');
+      }
+    });
   }
 
   function normalizeMoney(value) {
@@ -515,6 +558,8 @@
     if (removeElementById('modalAddMatDash')) return true;
     if (removeElementById('modalSmartLink')) return true;
     if (removeElementById('modalOpcoes')) return true;
+    if (removeElementById('modalEditarMaterial')) return true;
+    if (removeElementById('modalMateriaisItem')) return true;
     if (removeElementById('modalSessaoQuestoes')) return true;
     if (removeElementById('modalGerenciarTop')) return true;
     if (removeElementById('modalCrono')) return true;
@@ -609,6 +654,7 @@
   injectVersionCheck();
   checkLatestRelease();
   window.addEventListener('pywebviewready', checkLatestReleaseWithApi);
+  ensureCronogramaNavItem();
   ensureFlashcardsNavItem();
   ensureSidebarConcursoClickable();
   refreshSidebarConcursoInfo();
@@ -664,7 +710,7 @@
       // 2. DOM elements that can be removed
       const idsToRemove = [
         'modalSmartLink', 'modalGerenciarTop', 'modalCrono', 
-        'modalSimulado', 'modalCaderno', 'timer-popup-overlay'
+        'modalSimulado', 'modalCaderno', 'modalMateriaisItem', 'modalEditarMaterial', 'timer-popup-overlay'
       ];
       idsToRemove.forEach(id => {
         const el = document.getElementById(id);

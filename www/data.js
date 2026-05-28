@@ -1,10 +1,12 @@
 /**
  * Track Concursos — data.js
  * ========================
- * Gerenciador central de dados via LocalStorage.
- * Todas as telas leem e escrevem dados por aqui.
+ * Gerenciador central de dados.
+ * As tabelas principais usam armazenamento virtual em memoria e backup em arquivo
+ * para evitar o limite pequeno do LocalStorage do WebView.
  *
- * Estrutura do LocalStorage:
+ * Estrutura de dados:
+ *   ct_concursos       → Array de concursos
  *   ct_concursos       → Array de concursos
  *   ct_materias        → Array de matérias (vinculadas a concurso)
  *   ct_topicos         → Array de tópicos
@@ -17,8 +19,8 @@
 
 const CT = {
   // <CT_DEV_TOOLS_DATA_JS>
-  DEV_TOOLS_BUTTON_ENABLED: false,
-  DEV_TOOLS_DEFAULT_ENABLED: false,
+  DEV_TOOLS_BUTTON_ENABLED: true,
+  DEV_TOOLS_DEFAULT_ENABLED: true,
   DEV_TOOLS_STORAGE_KEY: 'ct_dev_tools_enabled',
 
   isDevToolsButtonEnabled() {
@@ -112,6 +114,132 @@ _get(key) {
     return this._dateString();
   },
 
+  getDiasComAtividadeEstudo(concursoId) {
+    const dates = {};
+    const addDate = item => {
+      if (!item || !item.data) return;
+      const raw = String(item.data).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) dates[this._normalizeDateString(raw)] = true;
+    };
+    this.getSessoes({ concursoId }).forEach(addDate);
+    this.getQuestoes({ concursoId }).forEach(addDate);
+    this.getSimulados(concursoId).forEach(addDate);
+    return dates;
+  },
+
+  getDiasSeguidosEstudo(concursoId) {
+    const dates = this.getDiasComAtividadeEstudo(concursoId);
+    const today = new Date();
+    today.setHours(12, 0, 0, 0);
+    const cursor = new Date(today);
+    if (!dates[this._dateString(cursor)]) cursor.setDate(cursor.getDate() - 1);
+
+    let count = 0;
+    while (cursor.getFullYear() >= 2020) {
+      const key = this._dateString(cursor);
+      if (!dates[key]) break;
+      count++;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    return count;
+  },
+
+  getTotalCoberturasEdital(concursoOuId) {
+    const c = typeof concursoOuId === 'string'
+      ? this.getConcurso(concursoOuId)
+      : concursoOuId;
+    if (!c) return 0;
+    const atual = this._positiveInt(c.coberto);
+    const pre = this._positiveInt(c.cobertoPre);
+    return atual + pre;
+  },
+
+  aplicarBonusFaixaEdital(faixaIdx, concursoOuId, totalFaixas) {
+    const maxIdx = Math.max(0, (parseInt(totalFaixas, 10) || 1) - 1);
+    const idx = Math.max(0, parseInt(faixaIdx, 10) || 0);
+    return this.getTotalCoberturasEdital(concursoOuId) >= 1
+      ? Math.min(idx + 1, maxIdx)
+      : Math.min(idx, maxIdx);
+  },
+
+  _faixaHistoricoKey(concursoId) {
+    return concursoId ? `ct_faixa_hist_${concursoId}` : '';
+  },
+
+  getFaixaHistorico(concursoId) {
+    const key = this._faixaHistoricoKey(concursoId);
+    if (!key) return [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  },
+
+  setFaixaHistorico(concursoId, historico) {
+    const key = this._faixaHistoricoKey(concursoId);
+    if (!key) return;
+    localStorage.setItem(key, JSON.stringify(Array.isArray(historico) ? historico : []));
+  },
+
+  getInicioEstudosConcurso(concursoId) {
+    const dates = [];
+    const addDate = value => {
+      if (!value) return;
+      const raw = String(value).trim();
+      const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!match) return;
+      dates.push(`${match[1]}-${match[2]}-${match[3]}`);
+    };
+    const c = this.getConcurso(concursoId);
+    addDate(c && c.criadoEm);
+    this.getSessoes({ concursoId }).forEach(s => addDate(s.data || s.horaInicio || s.createdAt || s.criadoEm));
+    this.getQuestoes({ concursoId }).forEach(q => addDate(q.data || q.createdAt || q.criadoEm));
+    this.getSimulados(concursoId).forEach(s => addDate(s.data || s.createdAt || s.criadoEm));
+    this.getTopicos().filter(t => t.concursoId === concursoId).forEach(t => {
+      addDate(t.estudoIniciadoEm || t.estudadoEm || t.criadoEm);
+    });
+    this.getSubtopicos().filter(s => s.concursoId === concursoId).forEach(s => {
+      addDate(s.estudoIniciadoEm || s.estudadoEm || s.criadoEm);
+    });
+    return dates.length ? dates.sort()[0] : this._today();
+  },
+
+  registrarFaixaHistorico(concursoId, registro = {}) {
+    if (!concursoId || !registro.faixaNome) return null;
+    const list = this.getFaixaHistorico(concursoId);
+    const faixaIdx = parseInt(registro.faixaIdx, 10);
+    const normalizedIdx = Number.isFinite(faixaIdx) ? faixaIdx : 0;
+    const jaRegistrada = list.find(item =>
+      item && item.faixaIdx === normalizedIdx && item.faixaNome === registro.faixaNome
+    );
+    if (jaRegistrada) return jaRegistrada;
+
+    const metricas = registro.metricas || {};
+    const clean = {
+      id: registro.id || `faixa_${this._id()}`,
+      concursoId,
+      faixaIdx: normalizedIdx,
+      faixaNome: String(registro.faixaNome || ''),
+      data: this._normalizeDateString(registro.data || this._today()),
+      createdAt: registro.createdAt || new Date().toISOString(),
+      motivo: String(registro.motivo || ''),
+      metricas: {
+        inicioEstudos: metricas.inicioEstudos || this.getInicioEstudosConcurso(concursoId),
+        diasSeguidos: this._positiveInt(metricas.diasSeguidos),
+        questoesFeitas: this._positiveInt(metricas.questoesFeitas),
+        simulados80: this._positiveInt(metricas.simulados80),
+        coberturasEdital: this._positiveInt(metricas.coberturasEdital),
+        horasEstudadas: metricas.horasEstudadas || ''
+      }
+    };
+    list.push(clean);
+    list.sort((a, b) => (a.faixaIdx || 0) - (b.faixaIdx || 0) || String(a.data || '').localeCompare(String(b.data || '')));
+    this.setFaixaHistorico(concursoId, list);
+    return clean;
+  },
+
   _formatMateriaNome(nome) {
     return String(nome || '').trim().toLocaleUpperCase('pt-BR');
   },
@@ -161,6 +289,9 @@ _get(key) {
       if (key && key.startsWith('ct_')) keys.push(key);
     }
     keys.forEach(key => localStorage.removeItem(key));
+    if (typeof window !== 'undefined' && typeof window._ctClearVirtualStorage === 'function') {
+      window._ctClearVirtualStorage();
+    }
   },
 
   async _buildBackupPayload() {
@@ -572,7 +703,8 @@ _get(key) {
     if (!concursoId) return;
     [
       'ct_crono_', 'ct_crono_mats_', 'ct_crono_sugestoes_', 'ct_crono_modo_',
-      'ct_config_prova_', 'ct_matcor_nome_', 'ct_cest_', 'ct_ciclo_', 'ct_ciclo_stats_',
+      'ct_config_prova_', 'ct_matcor_nome_', 'ct_cest_', 'ct_ciclo_', 'ct_ciclo_stats_', 'ct_ciclo_snapshots_',
+      'ct_faixa_idx_', 'ct_faixa_frase_', 'ct_faixa_hist_', 'ct_faixa_preta_',
       'ct_matcor_'
     ].forEach(prefix => {
       localStorage.removeItem(`${prefix}${concursoId}`);
@@ -654,6 +786,13 @@ _get(key) {
     if (!concurso) return null;
     const cobertoAnterior = concurso.coberto || 0;
     concurso.coberto = cobertoAnterior + 1;
+    if (!Array.isArray(concurso.coberturaHistorico)) concurso.coberturaHistorico = [];
+    concurso.coberturaHistorico.push({
+      data: this._today(),
+      createdAt: new Date().toISOString(),
+      numero: concurso.coberto,
+      modo: concurso.preEdital ? 'pre_edital' : 'pos_edital'
+    });
     concurso.preResetPromptPending = true;
     concurso.preMascotCelebrateOnReset = false;
     concurso.preMascotLaunchPending = false;
@@ -771,13 +910,13 @@ _get(key) {
       return { rotulo: 'PDF', nome: 'PDF de Aulas', emoji: '📙' };
     }
     if (['VIDEO', 'VIDEOAULA', 'VIDEOAULAS'].includes(normalized)) {
-      return { rotulo: 'VIDEO', nome: 'Link de Videoaulas', emoji: '🎥' };
+      return { rotulo: 'VIDEO', nome: 'Videoaula', emoji: '🎥' };
     }
     if (['FLASH', 'FLASHCARD', 'FLASHCARDS'].includes(normalized)) {
       return { rotulo: 'FLASH', nome: 'Flashcards', emoji: '🎴' };
     }
     if (['QUEST', 'QUESTAO', 'QUESTOES', 'CADERNO', 'CADERNODEQUESTOES'].includes(normalized)) {
-      return { rotulo: 'QUEST', nome: 'Caderno de Questoes', emoji: '📓' };
+      return { rotulo: 'QUEST', nome: 'Caderno de Questões', emoji: '📓' };
     }
     return null;
   },
@@ -844,6 +983,8 @@ _get(key) {
       'www.tecconcursos.com.br',
       'qconcursos.com',
       'www.qconcursos.com',
+      'estrategiaconcursos.com.br',
+      'www.estrategiaconcursos.com.br',
       'youtube.com',
       'www.youtube.com',
       'youtu.be'
@@ -863,10 +1004,12 @@ _get(key) {
     const rotulo = String(rawItem.rotulo || rawItem.tipo || rawItem.type || '').trim().toUpperCase();
     const info = this._safeMaterialUrlInfo(rawItem.url || rawItem.link || rawItem.href, { allowInternalFlash: rotulo === 'FLASH' });
     if (!info.ok) return null;
+    const meta = this._linkIaTypeMeta(rotulo) || {};
     return {
       ...rawItem,
       rotulo,
-      nome: String(rawItem.nome || rawItem.titulo || rawItem.title || 'Material').trim().slice(0, 120) || 'Material',
+      nome: String(rawItem.nome || rawItem.titulo || rawItem.title || meta.nome || 'Material').trim().slice(0, 120) || (meta.nome || 'Material'),
+      emoji: rawItem.emoji || meta.emoji,
       url: info.url
     };
   },
@@ -1488,6 +1631,9 @@ _get(key) {
     if (!t) return;
     t.estudado = true;
     t.estudadoEm = this._today();
+    t.emEstudo = false;
+    t.estudoStatus = 'estudado';
+    t.estudoAtualizadoEm = this._today();
     t.revisaoData = revisaoData || null;
     // Log cumulativo: registra cada vez que o tópico foi marcado como estudado
     if (!t.logEstudo) t.logEstudo = [];
@@ -1504,8 +1650,113 @@ _get(key) {
     t.estudado = false;
     t.estudadoEm = null;
     t.revisaoData = null;
+    t.emEstudo = false;
+    t.estudoStatus = '';
+    t.estudoAtualizadoEm = null;
     this.saveTopico(t);
     this._checkEditalBatido(t.concursoId);
+  },
+
+  _unitStudyKey(dados) {
+    const subId = dados && (dados.subtopId || dados.subtopicoId);
+    if (subId) return `sub:${subId}`;
+    if (dados && dados.topicoId) return `top:${dados.topicoId}`;
+    return '';
+  },
+
+  _setCronogramaDiarioStatus(dados) {
+    const concursoId = dados && dados.concursoId;
+    const key = this._unitStudyKey(dados);
+    if (!concursoId || !key) return;
+    const data = this._normalizeDateString(dados.data);
+    const storageKey = `ct_crono_dia_status_${concursoId}`;
+    let all = {};
+    try { all = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catch (e) { all = {}; }
+    if (!all[data] || typeof all[data] !== 'object') all[data] = {};
+    all[data][key] = {
+      status: dados.status || 'em_estudo',
+      data,
+      updatedAt: new Date().toISOString()
+    };
+    localStorage.setItem(storageKey, JSON.stringify(all));
+  },
+
+  getCronogramaDiarioStatus(concursoId, data) {
+    if (!concursoId) return {};
+    const storageKey = `ct_crono_dia_status_${concursoId}`;
+    const dataKey = this._normalizeDateString(data);
+    try {
+      const all = JSON.parse(localStorage.getItem(storageKey) || '{}') || {};
+      return all[dataKey] && typeof all[dataKey] === 'object' ? all[dataKey] : {};
+    } catch (e) {
+      return {};
+    }
+  },
+
+  registrarProgressoUnidadeEstudo(dados) {
+    if (!dados) return false;
+    const status = dados.status === 'estudado' ? 'estudado' : dados.status === 'em_estudo' ? 'em_estudo' : '';
+    if (!status) return false;
+    const data = this._normalizeDateString(dados.data);
+    const subId = dados.subtopId || dados.subtopicoId || null;
+    const topicoId = dados.topicoId || null;
+    let changed = false;
+    let concursoId = dados.concursoId || null;
+
+    if (subId) {
+      const sub = this.getSubtopico(subId);
+      if (sub) {
+        concursoId = concursoId || sub.concursoId;
+        if (status === 'estudado') {
+          sub.estudado = true;
+          sub.estudadoEm = data;
+          sub.emEstudo = false;
+          sub.estudoStatus = 'estudado';
+        } else if (!sub.estudado) {
+          sub.emEstudo = true;
+          sub.estudoStatus = 'em_estudo';
+          sub.estudoIniciadoEm = sub.estudoIniciadoEm || data;
+          sub.estudoAtualizadoEm = data;
+        }
+        this.saveSubtopico(sub);
+        changed = true;
+      }
+    } else if (topicoId) {
+      const top = this.getTopico(topicoId);
+      if (top) {
+        concursoId = concursoId || top.concursoId;
+        if (status === 'estudado') {
+          top.estudado = true;
+          top.estudadoEm = data;
+          top.emEstudo = false;
+          top.estudoStatus = 'estudado';
+          if (!top.logEstudo) top.logEstudo = [];
+          top.logEstudo.push({ data, hora: new Date().toISOString() });
+        } else if (!top.estudado) {
+          top.emEstudo = true;
+          top.estudoStatus = 'em_estudo';
+          top.estudoIniciadoEm = top.estudoIniciadoEm || data;
+          top.estudoAtualizadoEm = data;
+        }
+        this.saveTopico(top);
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      this._setCronogramaDiarioStatus({
+        concursoId,
+        topicoId,
+        subtopId: subId,
+        data,
+        status
+      });
+      if (status === 'estudado' && concursoId) this._checkEditalBatido(concursoId);
+      if (typeof this.queueAutoSave === 'function') {
+        this.queueAutoSave('progresso-unidade-estudo', { delay: 1200, toast: false });
+      }
+    }
+    return changed;
   },
 
   _checkEditalBatido(concursoId) {
@@ -1682,6 +1933,359 @@ _get(key) {
     });
   },
 
+  _positiveInt(value) {
+    const n = parseInt(value, 10);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  },
+
+  getMetricasSessao(sessao) {
+    const raw = (sessao && (sessao.metricas || sessao.estatisticas || sessao.extrasEstudo)) || {};
+    const paginasPdf = this._positiveInt(raw.paginasPdf ?? raw.pdfPaginas ?? raw.paginasLidas ?? raw.paginasPdfLivro ?? sessao?.paginasPdf);
+    const paginasLivro = this._positiveInt(raw.paginasLivro ?? raw.paginasApostila ?? sessao?.paginasLivro);
+    return {
+      paginasPdf: paginasPdf + paginasLivro,
+      videoMinutos: this._positiveInt(raw.videoMinutos ?? raw.minutosVideo ?? raw.videoaulaMinutos ?? sessao?.videoMinutos)
+    };
+  },
+
+  limparMetricasSessao(metricas) {
+    const clean = {};
+    const normalized = this.getMetricasSessao({ metricas });
+    Object.entries(normalized).forEach(([key, value]) => {
+      if (value > 0) clean[key] = value;
+    });
+    return clean;
+  },
+
+  formatarMetricasSessao(sessao) {
+    const m = this.getMetricasSessao(sessao);
+    const itens = [];
+    if (m.paginasPdf > 0) itens.push({ key: 'paginasPdf', label: `${m.paginasPdf} páginas lidas PDF/Livro` });
+    if (m.videoMinutos > 0) itens.push({ key: 'videoMinutos', label: `${m.videoMinutos} min assistidos de videoaulas` });
+    return itens;
+  },
+
+  formatarResumoMetricasSessao(sessao) {
+    return this.formatarMetricasSessao(sessao).map(item => item.label).join(' | ');
+  },
+
+  somarMetricasSessoes(sessoes) {
+    return (Array.isArray(sessoes) ? sessoes : []).reduce((acc, sessao) => {
+      const m = this.getMetricasSessao(sessao);
+      acc.paginasPdf += m.paginasPdf;
+      acc.videoMinutos += m.videoMinutos;
+      return acc;
+    }, { paginasPdf: 0, videoMinutos: 0 });
+  },
+
+  _cicloSnapshotsKey(concursoId) {
+    return concursoId ? `ct_ciclo_snapshots_${concursoId}` : '';
+  },
+
+  getCicloSnapshots(concursoId) {
+    const key = this._cicloSnapshotsKey(concursoId);
+    if (!key) return [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  },
+
+  _setCicloSnapshots(concursoId, snapshots) {
+    const key = this._cicloSnapshotsKey(concursoId);
+    if (!key) return;
+    localStorage.setItem(key, JSON.stringify(Array.isArray(snapshots) ? snapshots : []));
+  },
+
+  _cycleEntries(raw) {
+    const list = Array.isArray(raw?.items) ? raw.items : (Array.isArray(raw?.entries) ? raw.entries : []);
+    return list.map((entry, idx) => ({
+      id: entry.id || `entry_${idx}`,
+      baseId: entry.baseId || '',
+      materiaId: entry.materiaId || '',
+      nome: entry.nome || this._cicloEntryNome(entry, null),
+      targetSeconds: Math.max(0, parseInt(entry.targetSeconds, 10) || 0),
+      remainingSeconds: Math.max(0, parseInt(entry.remainingSeconds, 10) || 0),
+      status: entry.status || 'pending'
+    }));
+  },
+
+  _cycleDateKey(value) {
+    if (!value) return '';
+    if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+    const d = typeof value === 'number' ? new Date(value) : new Date(value);
+    if (Number.isNaN(d.getTime())) return '';
+    return this._dateString(d);
+  },
+
+  _cycleTimestamp(hist, sessao) {
+    if (sessao && sessao.horaInicio) return sessao.horaInicio;
+    if (hist && hist.horaInicio) return hist.horaInicio;
+    if (hist && hist.createdAt) return hist.createdAt;
+    if (hist && hist.ts) {
+      const d = new Date(hist.ts);
+      if (!Number.isNaN(d.getTime())) return d.toISOString();
+    }
+    if (sessao && sessao.data) return `${sessao.data}T00:00:00`;
+    if (hist && hist.data) return `${hist.data}T00:00:00`;
+    return '';
+  },
+
+  _cycleDaysInclusive(startKey, endKey) {
+    if (!startKey || !endKey) return null;
+    const start = new Date(`${startKey}T00:00:00`);
+    const end = new Date(`${endKey}T00:00:00`);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return null;
+    return Math.max(1, Math.round((end - start) / 86400000) + 1);
+  },
+
+  _statsFromQuestions(questoes) {
+    return this.calcStats(Array.isArray(questoes) ? questoes : []);
+  },
+
+  _emptyCycleMetrics() {
+    return { paginasPdf: 0, videoMinutos: 0 };
+  },
+
+  buildCicloSnapshot(concursoId, rawCycle, options = {}) {
+    const raw = rawCycle || this._readCiclo(concursoId) || {};
+    const entries = this._cycleEntries(raw);
+    const history = Array.isArray(raw.sessionHistory) ? raw.sessionHistory : [];
+    const round = Math.max(1, parseInt(raw.round, 10) || 1);
+    const targetSeconds = entries.reduce((acc, entry) => acc + entry.targetSeconds, 0);
+    const studiedSeconds = history.reduce((acc, hist) => acc + (Math.max(0, parseInt(hist.duracao || hist.duracaoSegundos, 10) || 0)), 0);
+    const entryById = new Map(entries.map(entry => [entry.id, entry]));
+    const sessionIds = new Set(history.map(hist => hist.sessaoId || hist.id).filter(Boolean));
+    const allSessions = this.getSessoes({ concursoId });
+    const sessionsById = new Map(allSessions.map(s => [s.id, s]));
+    const cycleSessions = history
+      .map(hist => sessionsById.get(hist.sessaoId || hist.id))
+      .filter(Boolean);
+    const cycleSessionIds = new Set(cycleSessions.map(s => s.id));
+    const metricas = this.somarMetricasSessoes(cycleSessions);
+    const eventTimes = history.map(hist => this._cycleTimestamp(hist, sessionsById.get(hist.sessaoId || hist.id))).filter(Boolean).sort();
+    const startAt = eventTimes[0] || options.startAt || raw.startedAt || '';
+    const endAt = options.endAt || new Date().toISOString();
+    const startKey = this._cycleDateKey(startAt);
+    const endKey = this._cycleDateKey(endAt) || this._today();
+
+    let cumulative = 0;
+    let reachedAt = '';
+    history
+      .slice()
+      .sort((a, b) => String(this._cycleTimestamp(a, sessionsById.get(a.sessaoId || a.id))).localeCompare(String(this._cycleTimestamp(b, sessionsById.get(b.sessaoId || b.id)))))
+      .forEach(hist => {
+        if (reachedAt || targetSeconds <= 0) return;
+        cumulative += Math.max(0, parseInt(hist.duracao || hist.duracaoSegundos, 10) || 0);
+        if (cumulative >= targetSeconds) reachedAt = this._cycleTimestamp(hist, sessionsById.get(hist.sessaoId || hist.id)) || endAt;
+      });
+    const reachedKey = this._cycleDateKey(reachedAt);
+
+    const materiaIds = new Set(entries.map(entry => entry.materiaId).filter(id => id && !String(id).startsWith('v-')));
+    const inCyclePeriod = item => {
+      const key = this._cycleDateKey(item && item.data);
+      if (!key) return false;
+      if (startKey && key < startKey) return false;
+      if (endKey && key > endKey) return false;
+      return true;
+    };
+    const questionPool = this.getQuestoes({ concursoId }).filter(q =>
+      inCyclePeriod(q) && (!materiaIds.size || materiaIds.has(q.materiaId))
+    );
+    const qStats = this._statsFromQuestions(questionPool);
+
+    const sessionsByItem = new Map();
+    history.forEach(hist => {
+      const itemId = hist.itemId || '';
+      if (!itemId) return;
+      const arr = sessionsByItem.get(itemId) || [];
+      const sessao = sessionsById.get(hist.sessaoId || hist.id);
+      if (sessao) arr.push(sessao);
+      sessionsByItem.set(itemId, arr);
+    });
+
+    const materias = entries.map(entry => {
+      const itemSessions = sessionsByItem.get(entry.id) || [];
+      const qs = questionPool.filter(q => q.materiaId === entry.materiaId);
+      const stats = this._statsFromQuestions(qs);
+      const studied = history
+        .filter(hist => hist.itemId === entry.id)
+        .reduce((acc, hist) => acc + (Math.max(0, parseInt(hist.duracao || hist.duracaoSegundos, 10) || 0)), 0);
+      return {
+        itemId: entry.id,
+        materiaId: entry.materiaId || null,
+        nome: entry.nome,
+        status: entry.status || 'pending',
+        targetSeconds: entry.targetSeconds,
+        studiedSeconds: studied,
+        goalPct: entry.targetSeconds > 0 ? Math.round((studied / entry.targetSeconds) * 100) : 0,
+        questoes: stats,
+        metricas: this.somarMetricasSessoes(itemSessions)
+      };
+    });
+
+    const topicMap = new Map();
+    const ensureTopic = (key, seed = {}) => {
+      if (!topicMap.has(key)) {
+        topicMap.set(key, {
+          key,
+          materiaId: seed.materiaId || null,
+          materiaNome: seed.materiaNome || '',
+          topicoId: seed.topicoId || null,
+          subtopId: seed.subtopId || null,
+          nome: seed.nome || 'Sem tópico definido',
+          studiedSeconds: 0,
+          questoes: { resolvidas: 0, acertos: 0, erros: 0, pct: null },
+          metricas: this._emptyCycleMetrics()
+        });
+      }
+      return topicMap.get(key);
+    };
+    const materiaName = id => (id && this.getMateria(id)?.nome) || '';
+    const topicName = (topicoId, subtopId, materiaId) => {
+      const top = topicoId ? this.getTopico(topicoId) : null;
+      const sub = subtopId ? this.getSubtopico(subtopId) : null;
+      return [top?.nome, sub?.nome].filter(Boolean).join(' > ') || materiaName(materiaId) || 'Sem tópico definido';
+    };
+    cycleSessions.forEach(sessao => {
+      const subtopId = sessao.subtopId || sessao.subtopicoId || null;
+      const topicoId = sessao.topicoId || null;
+      const key = subtopId ? `sub:${subtopId}` : (topicoId ? `top:${topicoId}` : `mat:${sessao.materiaId || 'livre'}`);
+      const row = ensureTopic(key, {
+        materiaId: sessao.materiaId || null,
+        materiaNome: materiaName(sessao.materiaId),
+        topicoId,
+        subtopId,
+        nome: topicName(topicoId, subtopId, sessao.materiaId)
+      });
+      row.studiedSeconds += Math.max(0, parseInt(sessao.duracaoSegundos, 10) || 0);
+      const m = this.getMetricasSessao(sessao);
+      row.metricas.paginasPdf += m.paginasPdf;
+      row.metricas.videoMinutos += m.videoMinutos;
+    });
+    questionPool.forEach(q => {
+      const subtopId = q.subtopId || q.subtopicoId || null;
+      const topicoId = q.topicoId || null;
+      const key = subtopId ? `sub:${subtopId}` : (topicoId ? `top:${topicoId}` : `mat:${q.materiaId || 'livre'}`);
+      const row = ensureTopic(key, {
+        materiaId: q.materiaId || null,
+        materiaNome: materiaName(q.materiaId),
+        topicoId,
+        subtopId,
+        nome: topicName(topicoId, subtopId, q.materiaId)
+      });
+      row.questoes.resolvidas += q.resolvidas || 0;
+      row.questoes.acertos += q.acertos || 0;
+      row.questoes.erros += q.erros || 0;
+      row.questoes.pct = row.questoes.resolvidas > 0 ? Math.round((row.questoes.acertos / row.questoes.resolvidas) * 100) : null;
+    });
+    const topicos = Array.from(topicMap.values()).sort((a, b) =>
+      (b.questoes.erros || 0) - (a.questoes.erros || 0) ||
+      (b.questoes.resolvidas || 0) - (a.questoes.resolvidas || 0) ||
+      (b.studiedSeconds || 0) - (a.studiedSeconds || 0)
+    );
+
+    const uniqueKey = `${concursoId || 'sem'}:${round}:${startKey || 'sem-inicio'}:${targetSeconds}`;
+    const previous = this.getCicloSnapshots(concursoId)
+      .filter(s => s && s.uniqueKey !== uniqueKey)
+      .sort((a, b) => String(b.endAt || b.updatedAt || '').localeCompare(String(a.endAt || a.updatedAt || '')))[0] || null;
+    const previousTopics = new Map((previous?.topicos || []).map(t => [t.key, t]));
+    const previousMaterias = new Map((previous?.materias || []).map(m => [m.materiaId || m.itemId || m.nome, m]));
+    const focusTopics = topicos
+      .filter(t => {
+        const pct = t.questoes.pct;
+        const prevPct = previousTopics.get(t.key)?.questoes?.pct;
+        return t.questoes.resolvidas > 0 && (pct == null || pct < 75 || (prevPct != null && pct <= prevPct - 5));
+      })
+      .slice(0, 8)
+      .map(t => ({ ...t, motivo: previousTopics.get(t.key)?.questoes?.pct != null && t.questoes.pct <= previousTopics.get(t.key).questoes.pct - 5 ? 'piorou em relação ao ciclo anterior' : 'taxa de acerto baixa' }));
+    const polishTopics = topicos
+      .filter(t => t.questoes.resolvidas > 0 && t.questoes.pct != null && t.questoes.pct >= 90)
+      .slice(0, 8);
+    const focusMaterias = materias
+      .filter(m => {
+        const pct = m.questoes.pct;
+        const prevPct = previousMaterias.get(m.materiaId || m.itemId || m.nome)?.questoes?.pct;
+        return m.questoes.resolvidas > 0 && (pct == null || pct < 75 || (prevPct != null && pct <= prevPct - 5));
+      })
+      .slice(0, 6);
+    const polishMaterias = materias
+      .filter(m => m.questoes.resolvidas > 0 && m.questoes.pct != null && m.questoes.pct >= 90)
+      .slice(0, 6);
+
+    const daysToReach = reachedKey ? this._cycleDaysInclusive(startKey, reachedKey) : null;
+    const previousDays = previous?.daysToReach || null;
+    const comparison = previous ? {
+      previousId: previous.id,
+      previousRound: previous.round,
+      goalPctDelta: Math.round((targetSeconds > 0 ? studiedSeconds / targetSeconds * 100 : 0) - (previous.goalPct || 0)),
+      daysToReachDelta: daysToReach != null && previousDays != null ? daysToReach - previousDays : null,
+      questoesDelta: (qStats.resolvidas || 0) - (previous.questoes?.resolvidas || 0),
+      acertosDelta: (qStats.acertos || 0) - (previous.questoes?.acertos || 0),
+      pctDelta: qStats.pct != null && previous.questoes?.pct != null ? qStats.pct - previous.questoes.pct : null,
+      paginasDelta: (metricas.paginasPdf || 0) - (previous.metricas?.paginasPdf || 0),
+      videoDelta: (metricas.videoMinutos || 0) - (previous.metricas?.videoMinutos || 0)
+    } : null;
+
+    return {
+      type: 'track_cycle_snapshot',
+      version: 1,
+      id: options.id || `cycle_snapshot_${Date.now()}_${Math.random().toString(16).slice(2, 7)}`,
+      uniqueKey,
+      concursoId,
+      round,
+      status: options.status || (entries.length && entries.every(entry => entry.status === 'done' || entry.status === 'skipped') ? 'complete' : 'in_progress'),
+      createdAt: options.createdAt || new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      startAt,
+      startData: startKey,
+      endAt,
+      endData: endKey,
+      reachedAt,
+      reachedData: reachedKey,
+      daysToReach,
+      daysActive: this._cycleDaysInclusive(startKey, endKey),
+      targetSeconds,
+      studiedSeconds,
+      extraSeconds: studiedSeconds - targetSeconds,
+      goalPct: targetSeconds > 0 ? Math.round((studiedSeconds / targetSeconds) * 100) : 0,
+      questoes: qStats,
+      metricas,
+      materias,
+      topicos,
+      recommendations: {
+        focoMaterias: focusMaterias,
+        lapidarMaterias: polishMaterias,
+        focoTopicos: focusTopics,
+        lapidarTopicos: polishTopics
+      },
+      comparison,
+      refs: {
+        sessionIds: Array.from(new Set([...sessionIds, ...cycleSessionIds])).filter(Boolean),
+        questionIds: questionPool.map(q => q.id).filter(Boolean),
+        entryIds: entries.map(entry => entry.id)
+      }
+    };
+  },
+
+  salvarCicloSnapshot(concursoId, rawCycle, options = {}) {
+    const snapshot = this.buildCicloSnapshot(concursoId, rawCycle, options);
+    const list = this.getCicloSnapshots(concursoId);
+    const idx = list.findIndex(item => item.uniqueKey === snapshot.uniqueKey);
+    if (idx >= 0) {
+      snapshot.id = list[idx].id || snapshot.id;
+      snapshot.createdAt = list[idx].createdAt || snapshot.createdAt;
+      list[idx] = snapshot;
+    } else {
+      list.push(snapshot);
+    }
+    list.sort((a, b) => String(a.startAt || a.createdAt || '').localeCompare(String(b.startAt || b.createdAt || '')));
+    this._setCicloSnapshots(concursoId, list);
+    return snapshot;
+  },
+
   _cicloKey(concursoId) {
     return concursoId ? `ct_ciclo_${concursoId}` : '';
   },
@@ -1762,7 +2366,9 @@ _get(key) {
   _syncCicloSessao(sessao) {
     if (!sessao || sessao.skipCycleSync || !sessao.concursoId || !sessao.materiaId) return;
     const dur = Math.max(0, parseInt(sessao.duracaoSegundos, 10) || 0);
-    if (!dur) return;
+    const metricasSessao = this.limparMetricasSessao(sessao.metricas);
+    const temMetricas = Object.keys(metricasSessao).length > 0;
+    if (!dur && !temMetricas) return;
 
     const raw = this._readCiclo(sessao.concursoId);
     if (!raw || !raw.entries.length) return;
@@ -1782,7 +2388,7 @@ _get(key) {
       ? 0
       : Math.max(0, beforeRemaining - dur);
 
-    if (target > 0 && entry.status !== 'done') {
+    if (dur > 0 && target > 0 && entry.status !== 'done') {
       if (entry.status === 'skipped') {
         entry.skippedSeconds = afterRemaining;
         entry.lastPendingSeconds = afterRemaining;
@@ -1806,7 +2412,10 @@ _get(key) {
       nome: this._cicloEntryNome(entry, sessao),
       duracao: dur,
       ts: Date.now(),
-      origem: sessao.origem || 'sessao'
+      data: sessao.data || this._today(),
+      horaInicio: sessao.horaInicio || new Date().toISOString(),
+      origem: sessao.origem || 'sessao',
+      metricas: metricasSessao
     });
 
     if (!wasDone && entry.status === 'done' && target > 0) {
@@ -1828,7 +2437,8 @@ _get(key) {
   _refundCicloSessao(sessao) {
     if (!sessao || !sessao.concursoId || !sessao.materiaId) return;
     const dur = Math.max(0, parseInt(sessao.duracaoSegundos, 10) || 0);
-    if (!dur) return;
+    const metricasSessao = this.limparMetricasSessao(sessao.metricas);
+    if (!dur && Object.keys(metricasSessao).length === 0) return;
 
     const raw = this._readCiclo(sessao.concursoId);
     if (!raw || !raw.entries.length) return;
@@ -1839,15 +2449,17 @@ _get(key) {
     if (idx < 0) return;
 
     const entry = raw.entries[idx];
-    const target = Math.max(0, parseInt(entry.targetSeconds, 10) || 0);
-    const current = Math.max(0, entry.remainingSeconds == null ? 0 : parseInt(entry.remainingSeconds, 10) || 0);
-    entry.remainingSeconds = Math.min(target, current + dur);
-    if (entry.remainingSeconds > 0 && target > 0) {
-      entry.status = 'pending';
-      raw.currentIndex = idx;
-      raw.currentItemId = entry.id;
+    if (dur > 0) {
+      const target = Math.max(0, parseInt(entry.targetSeconds, 10) || 0);
+      const current = Math.max(0, entry.remainingSeconds == null ? 0 : parseInt(entry.remainingSeconds, 10) || 0);
+      entry.remainingSeconds = Math.min(target, current + dur);
+      if (entry.remainingSeconds > 0 && target > 0) {
+        entry.status = 'pending';
+        raw.currentIndex = idx;
+        raw.currentItemId = entry.id;
+      }
+      entry.updatedAt = new Date().toISOString();
     }
-    entry.updatedAt = new Date().toISOString();
     raw.sessionHistory.splice(histIdx, 1);
     this._writeCiclo(sessao.concursoId, raw);
   },
@@ -1855,7 +2467,10 @@ _get(key) {
     // dados: { concursoId, materiaId, duracaoSegundos, origem? }
     const list = this._get('ct_sessoes');
     const dataSessao = this._normalizeDateString(dados && dados.data);
+    const metricas = this.limparMetricasSessao(dados && dados.metricas);
     const novaSessao = { id: this._id(), data: dataSessao, horaInicio: new Date().toISOString(), origem: 'manual', ...dados, data: dataSessao };
+    if (Object.keys(metricas).length > 0) novaSessao.metricas = metricas;
+    else delete novaSessao.metricas;
     list.push(novaSessao);
     this._set('ct_sessoes', list);
     this._syncCicloSessao(novaSessao);
@@ -2093,41 +2708,52 @@ _get(key) {
     try {
       const data = typeof json === 'string' ? JSON.parse(json) : json;
       const materias = data.materias || [];
+      const materiasAtuais = this._get('ct_materias');
+      const topicosAtuais = this._get('ct_topicos');
+      const subtopicosAtuais = this._get('ct_subtopicos');
       let totalTopicos = 0;
 
       materias.forEach(mat => {
         // Se o ID for 'mat_XXX', ignoramos para forçar um novo ID único
         const materiaId = (mat.id && !mat.id.startsWith('mat_')) ? mat.id : this._id();
-        this.saveMateria({
+        materiasAtuais.push({
           id: materiaId,
           concursoId,
-          nome: mat.nome,
+          nome: this._formatMateriaNome(mat.nome),
           ordem: mat.ordem || 0,
         });
 
         (mat.topicos || []).forEach((top, ti) => {
           const topicoId = (top.id && !top.id.startsWith('top_')) ? top.id : this._id();
-          this.saveTopico({
+          topicosAtuais.push({
             id: topicoId,
             materiaId,
             concursoId,
             nome: top.nome,
             ordem: ti,
+            estudado: false,
+            revisaoData: null,
           });
           totalTopicos++;
 
           (top.subtopicos || []).forEach((sub, si) => {
-            this.saveSubtopico({
+            const nomeSub = typeof sub === 'string' ? sub : sub && sub.nome;
+            if (!nomeSub) return;
+            subtopicosAtuais.push({
               id: (sub.id && !sub.id.startsWith('sub_')) ? sub.id : this._id(),
               topicoId,
               materiaId,
               concursoId,
-              nome: sub.nome,
+              nome: nomeSub,
               ordem: si,
+              estudado: false,
             });
           });
         });
       });
+      this._set('ct_materias', materiasAtuais);
+      this._set('ct_topicos', topicosAtuais);
+      this._set('ct_subtopicos', subtopicosAtuais);
       return { ok: true, materias: materias.length, topicos: totalTopicos };
     } catch(e) {
       return { ok: false, erro: e.message };
@@ -2150,46 +2776,55 @@ _get(key) {
       if (!validas.length) throw new Error('Informe ao menos uma materia com nome.');
 
       const materiaIds = [];
+      const materiasAtuais = this._get('ct_materias');
+      const topicosAtuais = this._get('ct_topicos');
+      const subtopicosAtuais = this._get('ct_subtopicos');
       let totalTopicos = 0;
       let totalSubtopicos = 0;
       validas.forEach((materia, mi) => {
         const materiaId = this._id();
         materiaIds.push(materiaId);
-        this.saveMateria({
+        materiasAtuais.push({
           id: materiaId,
           concursoId,
-          nome: materia.nome,
+          nome: this._formatMateriaNome(materia.nome),
           ordem: materia.ordem != null ? materia.ordem : mi,
         });
 
         (materia.topicos || []).forEach((top, ti) => {
           if (!top || !top.nome) return;
           const topicoId = this._id();
-          this.saveTopico({
+          topicosAtuais.push({
             id: topicoId,
             materiaId,
             concursoId,
             nome: top.nome,
             ordem: top.ordem != null ? top.ordem : ti,
+            estudado: false,
+            revisaoData: null,
           });
           totalTopicos++;
 
           (top.subtopicos || []).forEach((sub, si) => {
             const nomeSub = typeof sub === 'string' ? sub : sub && sub.nome;
             if (!nomeSub) return;
-            this.saveSubtopico({
+            subtopicosAtuais.push({
               id: this._id(),
               topicoId,
               materiaId,
               concursoId,
               nome: nomeSub,
               ordem: sub && sub.ordem != null ? sub.ordem : si,
+              estudado: false,
             });
             totalSubtopicos++;
           });
         });
       });
 
+      this._set('ct_materias', materiasAtuais);
+      this._set('ct_topicos', topicosAtuais);
+      this._set('ct_subtopicos', subtopicosAtuais);
       return { ok: true, materiaId: materiaIds[0], materiaIds, materias: validas.length, topicos: totalTopicos, subtopicos: totalSubtopicos };
     } catch(e) {
       return { ok: false, erro: e.message };
@@ -2532,9 +3167,13 @@ _get(key) {
   },
 
   async autoBackup(options = {}) {
-    const backup = await this._buildBackupPayload();
-    const json = JSON.stringify(backup, null, 2);
-    if (window.pywebview && window.pywebview.api) {
+    if (_ctActiveSavePromise) return _ctActiveSavePromise;
+
+    _ctActiveSavePromise = (async () => {
+      const backup = await this._buildBackupPayload();
+      const json = JSON.stringify(backup, null, 2);
+      if (!window.pywebview || !window.pywebview.api) return { ok: false };
+
       return window.pywebview.api.salvar_backup(json, options.reason || 'salvo-manual').then(res => {
         if (res && res.ok) {
           this.setBackupNome(res.rotulo || 'Perfil Principal');
@@ -2542,8 +3181,11 @@ _get(key) {
         }
         return res;
       });
-    }
-    return Promise.resolve({ ok: false });
+    })().finally(() => {
+      _ctActiveSavePromise = null;
+    });
+
+    return _ctActiveSavePromise;
   },
 
   async exportarBackup() {
@@ -2629,28 +3271,30 @@ _get(key) {
   // <CT_DEV_TOOLS_EXPORT_CONCURSO>
   _cardExportFaixas() {
     return [
-      { nome:'Faixa Branca', imagem:'assets/faixas/faixabranca.png', semanas:0, questoes:0, sims80:0, cor:'#e8eaf2' },
-      { nome:'Faixa Amarela', imagem:'assets/faixas/faixaamarela.png', semanas:2, questoes:250, sims80:1, cor:'#f5c842' },
-      { nome:'Faixa Vermelha', imagem:'assets/faixas/faixavermelha.png', semanas:4, questoes:500, sims80:2, cor:'#f55a5a' },
-      { nome:'Faixa Laranja', imagem:'assets/faixas/faixalaranja.png', semanas:8, questoes:1000, sims80:3, cor:'#f5874a' },
-      { nome:'Faixa Verde', imagem:'assets/faixas/faixaverde.png', semanas:12, questoes:2000, sims80:4, cor:'#3ecf8e' },
-      { nome:'Faixa Roxa', imagem:'assets/faixas/faixaroxa.png', semanas:16, questoes:3000, sims80:5, cor:'#7c5cfc' },
-      { nome:'Faixa Marrom', imagem:'assets/faixas/faixamarrom.png', semanas:20, questoes:5000, sims80:6, cor:'#795548' },
-      { nome:'Faixa Preta', imagem:'assets/faixas/faixapreta.png', semanas:24, questoes:8000, sims80:7, cor:'#ffffff' }
+      { nome:'Faixa Branca', imagem:'assets/faixas/faixabranca.png', dias:0, questoes:0, sims80:0, cor:'#e8eaf2' },
+      { nome:'Faixa Amarela', imagem:'assets/faixas/faixaamarela.png', dias:14, questoes:250, sims80:1, cor:'#f5c842' },
+      { nome:'Faixa Vermelha', imagem:'assets/faixas/faixavermelha.png', dias:28, questoes:500, sims80:2, cor:'#f55a5a' },
+      { nome:'Faixa Laranja', imagem:'assets/faixas/faixalaranja.png', dias:56, questoes:1000, sims80:3, cor:'#f5874a' },
+      { nome:'Faixa Verde', imagem:'assets/faixas/faixaverde.png', dias:84, questoes:2000, sims80:4, cor:'#3ecf8e' },
+      { nome:'Faixa Roxa', imagem:'assets/faixas/faixaroxa.png', dias:112, questoes:3000, sims80:5, cor:'#7c5cfc' },
+      { nome:'Faixa Marrom', imagem:'assets/faixas/faixamarrom.png', dias:140, questoes:5000, sims80:6, cor:'#795548' },
+      { nome:'Faixa Preta', imagem:'assets/faixas/faixapreta.png', dias:168, questoes:8000, sims80:7, cor:'#ffffff' }
     ];
   },
 
   _cardExportFaixa(concursoId, questoesStats) {
     const faixas = this._cardExportFaixas();
-    const semanas = parseInt(localStorage.getItem('ct_semanas_completas_' + concursoId) || '0', 10) || 0;
+    const concurso = this.getConcurso(concursoId);
+    const dias = this.getDiasSeguidosEstudo(concursoId);
     const sims80 = this.getSimulados(concursoId).filter(s => (s.pct || this.getSimuladoPct(s) || 0) >= 80).length;
     let idx = 0;
     for (let i = faixas.length - 1; i >= 0; i--) {
-      if (semanas >= faixas[i].semanas || (questoesStats.resolvidas || 0) >= faixas[i].questoes || sims80 >= faixas[i].sims80) {
+      if (dias >= faixas[i].dias || (questoesStats.resolvidas || 0) >= faixas[i].questoes || sims80 >= faixas[i].sims80) {
         idx = i;
         break;
       }
     }
+    idx = this.aplicarBonusFaixaEdital(idx, concurso, faixas.length);
     return faixas[idx];
   },
 
@@ -2776,6 +3420,22 @@ _get(key) {
     ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
   },
 
+  _cardExportDrawFaixaIcon(ctx, img, x, y, w, h, faixa) {
+    if (!img) return;
+    if (faixa && faixa.nome === 'Faixa Preta') {
+      ctx.save();
+      ctx.shadowColor = 'rgba(255,255,255,0.75)';
+      ctx.shadowBlur = Math.max(6, Math.round(w / 4));
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
+      this._cardExportDrawImageContain(ctx, img, x, y, w, h);
+      ctx.restore();
+      this._cardExportStrokeRound(ctx, x - 2, y - 2, w + 4, h + 4, Math.min(8, w / 2), 'rgba(255,255,255,0.42)', 1);
+      return;
+    }
+    this._cardExportDrawImageContain(ctx, img, x, y, w, h);
+  },
+
   _cardExportDrawImageCover(ctx, img, x, y, w, h) {
     if (!img) return;
     const ratio = Math.max(w / img.width, h / img.height);
@@ -2820,6 +3480,7 @@ _get(key) {
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
 
+      const materias = this.getMaterias(c.id);
       const topicos = this.getTopicos().filter(t => t.concursoId === c.id);
       const subtopicos = this.getSubtopicos().filter(s => s.concursoId === c.id);
       const topDone = topicos.filter(t => t.estudado).length;
@@ -2857,7 +3518,7 @@ _get(key) {
       const logoX = pad;
       const logoY = 29;
       const logoSize = 105;
-      this._cardExportFillRound(ctx, logoX, logoY, logoSize, logoSize, 20, logoImg ? '#f8fafc' : '#1a1f2d');
+      this._cardExportFillRound(ctx, logoX, logoY, logoSize, logoSize, 20, '#1a1f2d');
       if (logoImg) {
         ctx.save();
         this._cardExportRoundRect(ctx, logoX, logoY, logoSize, logoSize, 20);
@@ -2905,7 +3566,7 @@ _get(key) {
 
       const faixaY = Math.max(125, Math.min(140, salario ? salarioY + 13 : cargoYStart + 18));
       ctx.textAlign = 'left';
-      if (faixaImg) this._cardExportDrawImageContain(ctx, faixaImg, infoX, faixaY, 16, 16);
+      if (faixaImg) this._cardExportDrawFaixaIcon(ctx, faixaImg, infoX, faixaY, 16, 16, faixa);
       ctx.font = '800 11px Inter, Arial, sans-serif';
       ctx.fillStyle = '#aeb6cf';
       ctx.fillText(String(faixa.nome || 'Faixa Branca').toUpperCase(), infoX + 22, faixaY + 13);
@@ -2940,21 +3601,6 @@ _get(key) {
       ctx.fillStyle = '#f1f4fb';
       ctx.fillText(doneUnits + ' / ' + totalUnits + ' (' + progPct + '%)', pad, progY + 15);
 
-      ctx.font = '700 11px Inter, Arial, sans-serif';
-      ctx.fillStyle = '#aeb6cf';
-      ctx.fillText('Tópicos', 180, progY + 1);
-      ctx.font = '800 11px Inter, Arial, sans-serif';
-      ctx.fillStyle = '#f1f4fb';
-      ctx.fillText(topDone + '/' + topicos.length, 226, progY + 1);
-      if (subtopicos.length) {
-        ctx.font = '700 11px Inter, Arial, sans-serif';
-        ctx.fillStyle = '#aeb6cf';
-        ctx.fillText('Subtópicos', 260, progY + 1);
-        ctx.font = '800 11px Inter, Arial, sans-serif';
-        ctx.fillStyle = '#f1f4fb';
-        ctx.fillText(subDone + '/' + subtopicos.length, 330, progY + 1);
-      }
-
       ctx.fillStyle = '#10141f';
       ctx.fillRect(154, progY - 12, W - 170, 18);
       const drawProgressMetric = (label, value, x, y) => {
@@ -2966,8 +3612,8 @@ _get(key) {
         ctx.fillStyle = '#f1f4fb';
         ctx.fillText(value, x + labelW + 4, y);
       };
-      drawProgressMetric('Tópicos', topDone + '/' + topicos.length, 164, progY + 1);
-      if (subtopicos.length) drawProgressMetric('Subtópicos', subDone + '/' + subtopicos.length, 254, progY + 1);
+      drawProgressMetric('Matérias', String(materias.length), 164, progY + 1);
+      drawProgressMetric('Tópicos', String(totalUnits), 254, progY + 1);
 
       this._cardExportFillRound(ctx, pad, 260, W - pad * 2, 5, 3, '#1d2332');
       if (progPct > 0) this._cardExportFillRound(ctx, pad, 260, (W - pad * 2) * progPct / 100, 5, 3, grad);
@@ -2984,6 +3630,7 @@ _get(key) {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
 
+    const materias = this.getMaterias(c.id);
     const topicos = this.getTopicos().filter(t => t.concursoId === c.id);
     const subtopicos = this.getSubtopicos().filter(s => s.concursoId === c.id);
     const topDone = topicos.filter(t => t.estudado).length;
@@ -3022,7 +3669,7 @@ _get(key) {
     const logoSize = 210;
     const logoX = pad;
     const logoY = 58;
-    this._cardExportFillRound(ctx, logoX, logoY, logoSize, logoSize, 40, logoImg ? '#f8fafc' : '#1a1f2d');
+    this._cardExportFillRound(ctx, logoX, logoY, logoSize, logoSize, 40, '#1a1f2d');
     if (logoImg) {
       ctx.save();
       this._cardExportRoundRect(ctx, logoX, logoY, logoSize, logoSize, 40);
@@ -3071,7 +3718,7 @@ _get(key) {
     ctx.textAlign = 'left';
 
     const faixaY = Math.max(250, Math.min(282, salario ? salarioY + 28 : cargoYStart + 36));
-    if (faixaImg) this._cardExportDrawImageContain(ctx, faixaImg, infoX, faixaY, 32, 32);
+    if (faixaImg) this._cardExportDrawFaixaIcon(ctx, faixaImg, infoX, faixaY, 32, 32, faixa);
     ctx.font = '800 22px Inter, Arial, sans-serif';
     ctx.fillStyle = '#aeb6cf';
     ctx.fillText(String(faixa.nome || 'Faixa Branca').toUpperCase(), infoX + 44, faixaY + 25);
@@ -3108,18 +3755,16 @@ _get(key) {
 
     ctx.font = '700 22px Inter, Arial, sans-serif';
     ctx.fillStyle = '#aeb6cf';
-    ctx.fillText('Tópicos', 356, progY + 3);
+    ctx.fillText('Matérias', 356, progY + 3);
     ctx.font = '800 22px Inter, Arial, sans-serif';
     ctx.fillStyle = '#f1f4fb';
-    ctx.fillText(topDone + '/' + topicos.length, 438, progY + 3);
-    if (subtopicos.length) {
-      ctx.font = '700 22px Inter, Arial, sans-serif';
-      ctx.fillStyle = '#aeb6cf';
-      ctx.fillText('Subtópicos', 504, progY + 3);
-      ctx.font = '800 22px Inter, Arial, sans-serif';
-      ctx.fillStyle = '#f1f4fb';
-      ctx.fillText(subDone + '/' + subtopicos.length, 626, progY + 3);
-    }
+    ctx.fillText(String(materias.length), 456, progY + 3);
+    ctx.font = '700 22px Inter, Arial, sans-serif';
+    ctx.fillStyle = '#aeb6cf';
+    ctx.fillText('Tópicos', 504, progY + 3);
+    ctx.font = '800 22px Inter, Arial, sans-serif';
+    ctx.fillStyle = '#f1f4fb';
+    ctx.fillText(String(totalUnits), 590, progY + 3);
 
     this._cardExportFillRound(ctx, pad, 520, W - pad * 2, 10, 5, '#1d2332');
     if (progPct > 0) this._cardExportFillRound(ctx, pad, 520, (W - pad * 2) * progPct / 100, 10, 5, grad);
@@ -3517,6 +4162,15 @@ _get(key) {
     if (cOrigem && cDestino) {
         cDestino.cobertoPre = (cDestino.cobertoPre || 0) + (cOrigem.coberto || 0);
         cDestino.origemPreNome = cOrigem.nome;
+        if (Array.isArray(cOrigem.coberturaHistorico) && cOrigem.coberturaHistorico.length) {
+          const existentes = Array.isArray(cDestino.coberturaHistorico) ? cDestino.coberturaHistorico : [];
+          cDestino.coberturaHistorico = existentes.concat(cOrigem.coberturaHistorico.map(item => ({
+            ...item,
+            origemConcursoId: origemId,
+            origemConcursoNome: cOrigem.nome || '',
+            modo: item.modo || 'pre_edital'
+          })));
+        }
         this.saveConcurso(cDestino);
     }
 
@@ -3556,6 +4210,21 @@ _get(key) {
       statsOrigem.forEach(s => s.concursoId = destinoId);
       const statsFundido = statsDestino.concat(statsOrigem);
       localStorage.setItem('ct_ciclo_stats_' + destinoId, JSON.stringify(statsFundido));
+    }
+
+    let faixaOrigem = [];
+    let faixaDestino = [];
+    try { faixaOrigem = JSON.parse(localStorage.getItem('ct_faixa_hist_' + origemId) || '[]'); } catch(e){}
+    try { faixaDestino = JSON.parse(localStorage.getItem('ct_faixa_hist_' + destinoId) || '[]'); } catch(e){}
+    if (faixaOrigem.length > 0) {
+      faixaOrigem.forEach(item => item.concursoId = destinoId);
+      const faixaMap = {};
+      faixaDestino.concat(faixaOrigem).forEach(item => {
+        if (!item) return;
+        const key = [item.faixaIdx, item.faixaNome, item.data].join('|');
+        if (!faixaMap[key]) faixaMap[key] = item;
+      });
+      localStorage.setItem('ct_faixa_hist_' + destinoId, JSON.stringify(Object.values(faixaMap)));
     }
 
     let matsOrigem = [];
@@ -3636,35 +4305,125 @@ let _ctAutoSaveTimer = null;
 let _ctAutoSaveBusy = false;
 let _ctQueuedAutoSaveTimer = null;
 let _ctQueuedAutoSavePending = false;
+let _ctActiveSavePromise = null;
+
+const _ctVirtualStorageKeys = new Set([
+  'ct_concursos',
+  'ct_materias',
+  'ct_topicos',
+  'ct_subtopicos',
+  'ct_sessoes',
+  'ct_questoes',
+  'ct_simulados',
+  'ct_revisoes',
+  'ct_flashcard_decks',
+  'ct_flashcards',
+  'ct_flashcard_log',
+]);
+const _ctVirtualStorage = Object.create(null);
+const _ctWindowNamePrefix = 'CT_VIRTUAL_STORAGE::';
+
+function _ctUsesVirtualStorage(key) {
+  return typeof key === 'string' && _ctVirtualStorageKeys.has(key);
+}
+
+function _ctReadWindowNameStorage() {
+  try {
+    if (typeof window === 'undefined' || typeof window.name !== 'string') return {};
+    if (!window.name.startsWith(_ctWindowNamePrefix)) return {};
+    const parsed = JSON.parse(window.name.slice(_ctWindowNamePrefix.length));
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function _ctPersistWindowNameStorage() {
+  try {
+    if (typeof window === 'undefined') return;
+    const payload = {};
+    _ctVirtualStorageKeys.forEach(key => {
+      if (Object.prototype.hasOwnProperty.call(_ctVirtualStorage, key)) {
+        payload[key] = _ctVirtualStorage[key];
+      }
+    });
+    window.name = _ctWindowNamePrefix + JSON.stringify(payload);
+  } catch {}
+}
 
 const _ctOriginalSetItem = localStorage.setItem.bind(localStorage);
+const _ctOriginalGetItem = localStorage.getItem.bind(localStorage);
 const _ctOriginalRemoveItem = localStorage.removeItem.bind(localStorage);
 
+const _ctWindowNameStorage = _ctReadWindowNameStorage();
+_ctVirtualStorageKeys.forEach(key => {
+  if (Object.prototype.hasOwnProperty.call(_ctWindowNameStorage, key)) {
+    _ctVirtualStorage[key] = String(_ctWindowNameStorage[key]);
+  }
+});
+
+_ctVirtualStorageKeys.forEach(key => {
+  const oldValue = _ctOriginalGetItem(key);
+  if (oldValue != null) {
+    _ctVirtualStorage[key] = String(oldValue);
+    _ctOriginalRemoveItem(key);
+  }
+});
+_ctPersistWindowNameStorage();
+
+window._ctClearVirtualStorage = function() {
+  _ctVirtualStorageKeys.forEach(key => {
+    delete _ctVirtualStorage[key];
+  });
+  _ctPersistWindowNameStorage();
+};
+
+localStorage.getItem = function(key) {
+  if (_ctUsesVirtualStorage(key)) {
+    return Object.prototype.hasOwnProperty.call(_ctVirtualStorage, key)
+      ? _ctVirtualStorage[key]
+      : null;
+  }
+  return _ctOriginalGetItem(key);
+};
+
 localStorage.setItem = function(key, value) {
-  _ctOriginalSetItem(key, value);
+  if (_ctUsesVirtualStorage(key)) {
+    _ctVirtualStorage[key] = String(value);
+    _ctPersistWindowNameStorage();
+  } else {
+    _ctOriginalSetItem(key, value);
+  }
   if (typeof key === 'string' && key.startsWith('ct_') && key !== 'ct_backup_nome' && key !== 'ct_profile_genero') {
     _ctDirty = true;
   }
 };
 
 localStorage.removeItem = function(key) {
-  _ctOriginalRemoveItem(key);
+  if (_ctUsesVirtualStorage(key)) {
+    delete _ctVirtualStorage[key];
+    _ctPersistWindowNameStorage();
+  } else {
+    _ctOriginalRemoveItem(key);
+  }
   if (typeof key === 'string' && key.startsWith('ct_') && key !== 'ct_backup_nome' && key !== 'ct_profile_genero') {
     _ctDirty = true;
   }
 };
 
 function _ctRelevantStorageKeys() {
-  const keys = [];
+  const keys = new Set();
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
     if (!key) continue;
     if (!key.startsWith('ct_')) continue;
     if (key === 'ct_backup_nome' || key === 'ct_profile_genero') continue;
-    keys.push(key);
+    keys.add(key);
   }
-  keys.sort();
-  return keys;
+  _ctVirtualStorageKeys.forEach(key => {
+    if (Object.prototype.hasOwnProperty.call(_ctVirtualStorage, key)) keys.add(key);
+  });
+  return Array.from(keys).sort();
 }
 
 CT._buildStateSignature = function() {
@@ -3683,6 +4442,14 @@ CT.markSavedState = function() {
 CT.hasUnsavedChanges = function() {
   if (_ctSavedStateSignature === null) return false;
   return _ctDirty || this._buildStateSignature() !== _ctSavedStateSignature;
+};
+
+CT.isSaveInProgress = function() {
+  return !!_ctActiveSavePromise;
+};
+
+CT.waitForActiveSave = function() {
+  return _ctActiveSavePromise || Promise.resolve({ ok: true });
 };
 
 CT.queueAutoSave = function(reason = 'autosave', options = {}) {
@@ -3757,6 +4524,18 @@ document.addEventListener('keydown', function(e) {
 // DIÁLOGO DE FECHAMENTO (chamado pelo Python ao fechar janela)
 // ─────────────────────────────────────────────────────────────
 window.mostrarDialogFechamento = function() {
+  if (window.CT && typeof CT.isSaveInProgress === 'function' && CT.isSaveInProgress()) {
+    CT.toast('Aguarde: salvamento em andamento...', 'Salvando');
+    if (typeof CT.waitForActiveSave === 'function') {
+      CT.waitForActiveSave().finally(() => {
+        setTimeout(() => {
+          if (typeof window.mostrarDialogFechamento === 'function') window.mostrarDialogFechamento();
+        }, 150);
+      });
+    }
+    return;
+  }
+
   if (window.CT && typeof CT.hasUnsavedChanges === 'function' && !CT.hasUnsavedChanges()) {
     window.pywebview.api.fecharApp();
     return;
@@ -3842,8 +4621,12 @@ window.mostrarDialogFechamento = function() {
   // Salvar e Fechar
   document.getElementById('ct-df-btn-salvar').addEventListener('click', () => {
     const btn = document.getElementById('ct-df-btn-salvar');
+    const sairBtn = document.getElementById('ct-df-btn-sair');
+    const cancelarBtn = document.getElementById('ct-df-btn-cancelar');
     btn.textContent = 'Salvando...';
     btn.disabled = true;
+    if (sairBtn) sairBtn.disabled = true;
+    if (cancelarBtn) cancelarBtn.disabled = true;
     CT.autoBackup({ reason: 'fechamento' }).then(res => {
       if (res && res.ok) {
         CT.toast('Salvo! Encerrando...', '✅');
@@ -3851,15 +4634,23 @@ window.mostrarDialogFechamento = function() {
       } else {
         btn.textContent = '❌ Falha ao salvar. Tentar novamente?';
         btn.disabled = false;
+        if (sairBtn) sairBtn.disabled = false;
+        if (cancelarBtn) cancelarBtn.disabled = false;
       }
     }).catch(() => {
       btn.textContent = '❌ Falha ao salvar. Tentar novamente?';
       btn.disabled = false;
+      if (sairBtn) sairBtn.disabled = false;
+      if (cancelarBtn) cancelarBtn.disabled = false;
     });
   });
 
   // Fechar sem salvar
   document.getElementById('ct-df-btn-sair').addEventListener('click', () => {
+    if (window.CT && typeof CT.isSaveInProgress === 'function' && CT.isSaveInProgress()) {
+      CT.toast('Aguarde o salvamento terminar antes de fechar.', 'Salvando');
+      return;
+    }
     window.pywebview.api.fecharApp();
   });
 

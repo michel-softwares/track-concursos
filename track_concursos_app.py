@@ -95,13 +95,14 @@ PROFILE_ARRAY_KEYS = (
 )
 PROFILE_OBJECT_KEYS = ('crono', 'logos')
 
-APP_VERSION = '1.0.4'
+APP_VERSION = '1.0.5'
 GITHUB_REPO = 'michel-softwares/track-concursos'
 GITHUB_RELEASES_URL = f'https://github.com/{GITHUB_REPO}/releases/latest'
 
 _window = None
 _perfil_carregado = False
 _pode_fechar = False
+_salvamento_em_andamento = False
 
 
 def _now_iso():
@@ -821,6 +822,7 @@ def _clear_track_local_storage():
         if (key && key.startsWith('ct_')) keys.push(key);
       }
       keys.forEach(key => localStorage.removeItem(key));
+      if (window._ctClearVirtualStorage) window._ctClearVirtualStorage();
       return true;
     })();
     """
@@ -889,6 +891,15 @@ def on_closing():
 
     import threading
 
+    if _salvamento_em_andamento:
+        threading.Thread(
+            target=lambda: _window.evaluate_js(
+                "if(window.CT&&typeof CT.toast==='function') CT.toast('Aguarde: salvamento em andamento...', 'Salvando');"
+            ),
+            daemon=True,
+        ).start()
+        return False
+
     threading.Thread(
         target=lambda: _window.evaluate_js(
             'if(typeof mostrarDialogFechamento==="function") mostrarDialogFechamento();'
@@ -944,11 +955,15 @@ class Api:
             return {'ok': False, 'motivo': str(exc)}
 
     def salvar_backup(self, json_str, reason='salvo-manual'):
+        global _salvamento_em_andamento
+        _salvamento_em_andamento = True
         try:
             data = json.loads(json_str)
             return _persist_profile_payload(data, reason)
         except Exception as exc:
             return {'ok': False, 'motivo': str(exc)}
+        finally:
+            _salvamento_em_andamento = False
 
     def salvar_backup_com_nome(self, json_str, nome_sugerido):
         try:
@@ -1110,8 +1125,11 @@ class Api:
 
     def fecharApp(self):
         global _pode_fechar
+        if _salvamento_em_andamento:
+            return {'ok': False, 'motivo': 'salvamento_em_andamento'}
         _pode_fechar = True
         _window.destroy()
+        return {'ok': True}
 
     def salvar_logo(self, contest_id, base64_data):
         try:

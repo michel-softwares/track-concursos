@@ -8,6 +8,15 @@
 <title>Track Concursos — Dashboard</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <script src="data.js"></script>
+  <script>
+    (function () {
+      try {
+        var wantsFlashcards = /^#flashcards(?::|$)/.test(String(location.hash || ''))
+          || sessionStorage.getItem('ct_dashboard_tab') === 'flashcards';
+        if (wantsFlashcards) document.documentElement.classList.add('ct-initial-flashcards');
+      } catch (e) {}
+    })();
+  </script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -970,6 +979,20 @@
       animation: fadeUp 0.4s ease forwards;
     }
 
+    html.ct-initial-flashcards #dashboardOverview {
+      display: none !important;
+    }
+
+    html.ct-initial-flashcards #dashboardFlashcards {
+      display: block !important;
+    }
+
+    body.ct-dashboard-mounted .fade-in {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
     @keyframes fadeUp {
       to {
         opacity: 1;
@@ -1128,6 +1151,20 @@
       color: var(--text3);
       text-transform: uppercase;
       margin-bottom: 8px;
+    }
+
+    .info-link-hint {
+      margin-top: 7px;
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--text3);
+    }
+
+    #infoLinkEdital.info-link-openable {
+      cursor: pointer;
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 3px rgba(79, 142, 247, 0.12);
+      color: var(--accent);
     }
 
     .report-footer {
@@ -1450,6 +1487,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       padding: 12px 14px 6px;
       background: rgba(255, 255, 255, 0.02);
     }
@@ -1467,6 +1505,29 @@
       font-weight: 700;
       color: var(--text3);
       font-family: var(--mono);
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      white-space: nowrap;
+    }
+
+    .prova-group-main {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .prova-group-detail {
+      font-size: 10px;
+      color: var(--text3);
+      font-weight: 700;
+    }
+
+    .prova-group-min {
+      font-size: 10px;
+      color: var(--red);
+      font-weight: 800;
     }
   </style>
   <link rel="stylesheet" href="theme.css">
@@ -1524,7 +1585,7 @@
             </div>
             <div class="report-card">
               <div class="report-card-label">Quantidade de vagas</div>
-              <input id="infoVagas" type="number" min="0" placeholder="Ex: 200" style="width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:11px 12px;font-family:var(--sans);font-size:14px;outline:none">
+              <input id="infoVagas" type="text" placeholder="Ex: 20 vagas imediatas + 50 CR" style="width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:11px 12px;font-family:var(--sans);font-size:14px;outline:none">
             </div>
             <div class="report-card">
               <div class="report-card-label">Data da prova</div>
@@ -1543,7 +1604,8 @@
           </div>
           <div class="report-card">
             <div class="report-card-label">Link do edital</div>
-            <input id="infoLinkEdital" placeholder="https://..." style="width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:11px 12px;font-family:var(--sans);font-size:14px;outline:none">
+            <input id="infoLinkEdital" placeholder="https://..." title="Segure Ctrl e clique para abrir o link" style="width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:11px 12px;font-family:var(--sans);font-size:14px;outline:none">
+            <div class="info-link-hint">Segure Ctrl e clique no campo para abrir o edital.</div>
           </div>
           <div class="report-card">
             <div class="report-card-label">Observações personalizadas</div>
@@ -1736,7 +1798,7 @@
         <!-- FAIXA DO CONCURSEIRO -->
         <div id="faixaSection" class="dash-user-tier" style="padding:0 10px 12px">
           <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px">
-            <!-- Linha principal: emoji + faixa + semanas -->
+            <!-- Linha principal: emoji + faixa + dias -->
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
               <div id="faixaEmoji" style="font-size:26px;line-height:1;flex-shrink:0">🤍</div>
               <div style="flex:1;min-width:0">
@@ -1753,12 +1815,12 @@
               title="Clique para editar sua frase"
               style="font-size:13px;color:var(--text2);line-height:1.75;font-style:italic;font-weight:500;letter-spacing:0.1px;padding:10px 12px;background:rgba(255,255,255,0.03);border-radius:8px;border-left:3px solid var(--accent2);text-shadow:0 1px 0 rgba(0,0,0,0.18);cursor:pointer;transition:border-color .16s ease,background .16s ease,transform .16s ease">
             </div>
-            <!-- Semana completa notification -->
+            <!-- Sequencia diaria notification -->
             <div id="semanaCompletaBox"
               style="display:none;background:rgba(62,207,142,0.1);border:1px solid rgba(62,207,142,0.3);border-radius:8px;padding:9px 12px;align-items:center;gap:8px">
               <div style="font-size:18px">🎉</div>
               <div>
-                <div style="font-size:12px;font-weight:700;color:var(--green)">Semana completa!</div>
+                <div style="font-size:12px;font-weight:700;color:var(--green)">Sequencia diaria!</div>
                 <div style="font-size:11px;color:var(--text3)" id="semanaMsg"></div>
               </div>
             </div>
@@ -2929,6 +2991,11 @@
       return String(rounded).replace(/\.0$/, '').replace('.', ',');
     }
 
+    function formatPainelQuestoes(value) {
+      const num = Math.max(0, Math.round(Number(value || 0)));
+      return num + ' ' + (num === 1 ? 'questão' : 'questões');
+    }
+
     function isPainelUnknownMarker(value) {
       const raw = String(value ?? '').trim().toLowerCase();
       return raw === 'x' || raw === 'y';
@@ -2946,6 +3013,33 @@
       return !!(group && Array.isArray(group.items) && group.items.length && group.items.some(item =>
         painelNumberOrNull(item.q) == null || (scoringMode !== 'cebraspe' && painelNumberOrNull(item.w) == null)
       ));
+    }
+
+    function buildPainelGroupScoreHtml(group, groupScore, opts = {}) {
+      const isRedacao = group && group.type === 'redacao';
+      const isAreaMean = !!opts.isAreaMean;
+      const isCespe = !!opts.isCespe;
+      const usePool = !!opts.usePool;
+      const hasItems = !!(group && Array.isArray(group.items) && group.items.length);
+      const blocoQuestoes = Math.max(0, painelNumberOrNull(group && group.q) ?? 0);
+      const blocoPeso = Math.max(0, painelNumberOrNull(group && group.w) ?? 0);
+      const scoreLabel = isAreaMean && !isRedacao ? '10,0000' : formatPainelNumero(groupScore) + ' pts';
+      const minHtml = Number(group && group.minPts || 0) > 0
+        ? '<div class="prova-group-min">min. ' + formatPainelNumero(group.minPts) + '</div>'
+        : '';
+
+      if (isRedacao || !blocoQuestoes || (hasItems && !usePool && group.useBlockData !== true)) {
+        return '<div class="prova-group-main">' + scoreLabel + '</div>' + minHtml;
+      }
+
+      const detail = isCespe
+        ? ''
+        : (isAreaMean
+          ? 'peso ' + formatPainelNumero(blocoPeso) + ' na média'
+          : 'peso ' + formatPainelNumero(blocoPeso));
+      return '<div class="prova-group-main">' + formatPainelQuestoes(blocoQuestoes) + '</div>'
+        + '<div class="prova-group-detail">' + (detail ? detail + ' • ' : '') + scoreLabel + '</div>'
+        + minHtml;
     }
 
     function normalizePainelConfig(rawConfig) {
@@ -2995,6 +3089,7 @@
       resEl.innerHTML = metaHtml + config.groups.map(g => {
         let groupScore = 0;
         let itemsHtml = '';
+        let groupUsesBlockData = false;
 
         if (g.type === 'redacao') {
           const score = parseFloat(g.pts || 0);
@@ -3012,6 +3107,7 @@
           `;
         } else if (Array.isArray(g.items) && g.items.length) {
           const usePool = groupUsesPoolScoring(g, config.scoringMode);
+          groupUsesBlockData = usePool;
           itemsHtml = g.items.map(it => {
             const materia = materias.find(x => x.id === it.id);
             if (!materia) return '';
@@ -3046,6 +3142,7 @@
           }
           totalGlobal += groupScore;
         } else if (Number(g.q || 0) > 0) {
+          groupUsesBlockData = true;
           const blocoQuestoes = Math.max(0, Number(g.q || 0));
           const blocoPeso = Math.max(0, Number(g.w || 0));
           groupScore = isAreaMean ? blocoPeso : (isCespe ? blocoQuestoes : (blocoQuestoes * blocoPeso));
@@ -3071,7 +3168,7 @@
           <div style="margin-bottom:1px">
             <div class="prova-group-header">
               <div class="prova-group-title" style="color:${g.type === 'redacao' ? 'var(--orange)' : 'var(--accent)'}">${g.name}</div>
-              <div class="prova-group-pts">${isAreaMean && g.type !== 'redacao' ? '10,0000' : `${formatPainelNumero(groupScore)} pts`}${Number(g.minPts || 0) > 0 ? `<div style="font-size:10px;color:var(--red);font-weight:700;margin-top:2px">min. ${formatPainelNumero(g.minPts)}</div>` : ''}</div>
+              <div class="prova-group-pts">${buildPainelGroupScoreHtml(g, groupScore, { isCespe, isAreaMean, errorPenalty, usePool: groupUsesBlockData })}</div>
             </div>
             ${itemsHtml || '<div style="padding:10px 14px; font-size:11px; color:var(--text3); font-style:italic">Nenhuma informação adicionada</div>'}
           </div>
@@ -4199,44 +4296,39 @@ Conteudo para organizar:
     // ══ SISTEMA DE FAIXAS ═══════════════════════════════
     var FAIXAS = [
       {
-        nome: 'Faixa Branca', imagem: 'assets/faixas/faixabranca.png', cor: '#e8eaf2', semanas: 0, questoes: 0, sims80: 0,
+        nome: 'Faixa Branca', imagem: 'assets/faixas/faixabranca.png', cor: '#e8eaf2', dias: 0, questoes: 0, sims80: 0,
         frase: '"A jornada de mil quilômetros começa com um único passo." — Lao Tsé'
       },
       {
-        nome: 'Faixa Amarela', imagem: 'assets/faixas/faixaamarela.png', cor: '#f5c842', semanas: 2, questoes: 250, sims80: 1,
+        nome: 'Faixa Amarela', imagem: 'assets/faixas/faixaamarela.png', cor: '#f5c842', dias: 14, questoes: 250, sims80: 1,
         frase: '"O sucesso é a soma de pequenos esforços repetidos dia após dia." — R. Collier'
       },
       {
-        nome: 'Faixa Vermelha', imagem: 'assets/faixas/faixavermelha.png', cor: '#f55a5a', semanas: 4, questoes: 500, sims80: 2,
+        nome: 'Faixa Vermelha', imagem: 'assets/faixas/faixavermelha.png', cor: '#f55a5a', dias: 28, questoes: 500, sims80: 2,
         frase: '"Disciplina é a ponte entre metas e realizações." — Jim Rohn'
       },
       {
-        nome: 'Faixa Laranja', imagem: 'assets/faixas/faixalaranja.png', cor: '#f5874a', semanas: 8, questoes: 1000, sims80: 3,
+        nome: 'Faixa Laranja', imagem: 'assets/faixas/faixalaranja.png', cor: '#f5874a', dias: 56, questoes: 1000, sims80: 3,
         frase: '"A persistência realiza o impossível." — Provérbio Chinês'
       },
       {
-        nome: 'Faixa Verde', imagem: 'assets/faixas/faixaverde.png', cor: '#3ecf8e', semanas: 12, questoes: 2000, sims80: 4,
+        nome: 'Faixa Verde', imagem: 'assets/faixas/faixaverde.png', cor: '#3ecf8e', dias: 84, questoes: 2000, sims80: 4,
         frase: '"Não é a força, mas a constância dos esforços que produz resultados." — Samuel Johnson'
       },
       {
-        nome: 'Faixa Roxa', imagem: 'assets/faixas/faixaroxa.png', cor: '#7c5cfc', semanas: 16, questoes: 3000, sims80: 5,
+        nome: 'Faixa Roxa', imagem: 'assets/faixas/faixaroxa.png', cor: '#7c5cfc', dias: 112, questoes: 3000, sims80: 5,
         frase: '"Seja forte e corajoso! Não se apavore nem desanime, pois o Senhor, o seu Deus, estará com você por onde você andar" — Josué 1:9'
       },
       {
-        nome: 'Faixa Marrom', imagem: 'assets/faixas/faixamarrom.png', cor: '#795548', semanas: 20, questoes: 5000, sims80: 6,
+        nome: 'Faixa Marrom', imagem: 'assets/faixas/faixamarrom.png', cor: '#795548', dias: 140, questoes: 5000, sims80: 6,
         frase: '"O único lugar onde o sucesso vem antes do trabalho é no dicionário." — Vidal Sassoon'
       },
       {
-        nome: 'Faixa Preta', imagem: 'assets/faixas/faixapreta.png', cor: '#1a1a1a', semanas: 24, questoes: 8000, sims80: 7,
+        nome: 'Faixa Preta', imagem: 'assets/faixas/faixapreta.png', cor: '#1a1a1a', dias: 168, questoes: 8000, sims80: 7,
         frase: '"Faixa Preta é uma Faixa Branca que nunca desistiu." — Mestre desconhecido'
       },
     ];
     var FAIXA_FRASE_PADRAO = '"Seja forte e corajoso! Não se apavore nem desanime, pois o Senhor, o seu Deus, estará com você por onde você andar" — Josué 1:9';
-
-    function _getSemanasCompletas(cId) {
-      try { return parseInt(localStorage.getItem('ct_semanas_completas_' + (cId || '')) || '0'); }
-      catch (e) { return 0; }
-    }
 
     function _faixaFraseKey(cId) {
       return 'ct_faixa_frase_' + (cId || '');
@@ -4306,49 +4398,6 @@ Conteudo para organizar:
       };
     }
 
-    function _getActivityDateSet(cId) {
-      var dates = {};
-      CT.getSessoes({ concursoId: cId }).forEach(function (s) { if (s && s.data) dates[s.data] = true; });
-      CT.getQuestoes({ concursoId: cId }).forEach(function (q) { if (q && q.data) dates[q.data] = true; });
-      CT.getSimulados(cId).forEach(function (s) { if (s && s.data) dates[s.data] = true; });
-      return dates;
-    }
-
-    function _countSemanasDiariasPorAtividade(cId) {
-      var dates = _getActivityDateSet(cId);
-      var cursor = new Date();
-      cursor.setHours(12, 0, 0, 0);
-      cursor.setDate(cursor.getDate() - cursor.getDay());
-      var todayKey = CT._today();
-      var currentWeekStartKey = CT._dateString(cursor);
-      var count = 0;
-      var skippedCurrentWeek = false;
-
-      while (true) {
-        var complete = true;
-        for (var i = 0; i < 7; i++) {
-          var d = new Date(cursor);
-          d.setDate(cursor.getDate() + i);
-          var key = CT._dateString(d);
-          if (key > todayKey || !dates[key]) {
-            complete = false;
-            break;
-          }
-        }
-        if (!complete) {
-          if (count > 0 || skippedCurrentWeek || CT._dateString(cursor) !== currentWeekStartKey) break;
-          skippedCurrentWeek = true;
-          cursor.setDate(cursor.getDate() - 7);
-          continue;
-        }
-        count++;
-        cursor.setDate(cursor.getDate() - 7);
-        if (cursor.getFullYear() < 2020) break;
-      }
-
-      return count;
-    }
-
     function _checkSemanaCompleta(cId) {
       var weekKey = (function () {
         var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - d.getDay()); return CT._dateString(d);
@@ -4389,32 +4438,105 @@ Conteudo para organizar:
       return false;
     }
 
+    function _getDiasSeguidosEstudo(cId) {
+      if (window.CT && typeof CT.getDiasSeguidosEstudo === 'function') {
+        return CT.getDiasSeguidosEstudo(cId);
+      }
+      return 0;
+    }
+
+    function formatarDataFaixa(data) {
+      var raw = String(data || '').trim();
+      var m = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return 'sem data';
+      return m[3] + '/' + m[2] + '/' + m[1];
+    }
+
+    function escapeFaixaHtml(value) {
+      return String(value || '').replace(/[&<>"']/g, function (ch) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+      });
+    }
+
+    function faixaIconStyle(faixa, size) {
+      var preta = faixa && faixa.nome === 'Faixa Preta';
+      return 'width:' + size + 'px;height:' + size + 'px;object-fit:contain;border-radius:4px;' +
+        (preta ? 'filter:drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 0 7px rgba(255,255,255,.75));' : '');
+    }
+
+    function buildFaixaJornada(cId, faixaIdx, faixa, metrics, motivo) {
+      metrics = metrics || {};
+      var segundos = CT.totalSegundos(CT.getSessoes({ concursoId: cId }));
+      return {
+        faixaIdx: faixaIdx,
+        faixaNome: faixa ? faixa.nome : '',
+        data: CT._today ? CT._today() : new Date().toISOString().slice(0, 10),
+        motivo: motivo || '',
+        metricas: {
+          inicioEstudos: CT.getInicioEstudosConcurso ? CT.getInicioEstudosConcurso(cId) : '',
+          diasSeguidos: metrics.diasSeguidos || 0,
+          questoesFeitas: metrics.questoes || 0,
+          simulados80: metrics.sims80 || 0,
+          coberturasEdital: metrics.coberturasEdital || 0,
+          horasEstudadas: CT.formatarTempo ? CT.formatarTempo(segundos) : ''
+        }
+      };
+    }
+
+    function registrarFaixaJornada(cId, faixaIdx, faixa, metrics, motivo) {
+      var registro = buildFaixaJornada(cId, faixaIdx, faixa, metrics, motivo);
+      if (CT.registrarFaixaHistorico) {
+        registro = CT.registrarFaixaHistorico(cId, registro) || registro;
+      }
+      if (faixa && faixa.nome === 'Faixa Preta') {
+        try { localStorage.setItem('ct_faixa_preta_' + cId, JSON.stringify(registro)); } catch (e) {}
+      }
+      return registro;
+    }
+    _checkSemanaCompleta = function () { return false; };
+
     function renderFaixa(cId) {
       var section = document.getElementById('faixaSection');
       if (!section) return;
 
       localStorage.removeItem('ct_semanas_completas'); // remove old global key
       localStorage.removeItem('ct_melhor_faixa'); // remove old global key
-      var semanas = Math.max(_getSemanasCompletas(cId), _countSemanasDiariasPorAtividade(cId));
-      if (semanas > _getSemanasCompletas(cId)) {
-        localStorage.setItem('ct_semanas_completas_' + cId, String(semanas));
-      }
+      localStorage.removeItem('ct_semanas_completas_' + cId);
+      var diasSeguidos = _getDiasSeguidosEstudo(cId);
       var questoes = CT.calcStats(CT.getQuestoes({ concursoId: cId })).resolvidas || 0;
       var sims80 = CT.getSimulados(cId).filter(function (s) { return s.pct >= 80; }).length;
+      var concursoFaixa = CT.getConcurso ? CT.getConcurso(cId) : null;
+      var coberturasEdital = CT.getTotalCoberturasEdital
+        ? CT.getTotalCoberturasEdital(concursoFaixa)
+        : ((concursoFaixa && ((concursoFaixa.coberto || 0) + (concursoFaixa.cobertoPre || 0))) || 0);
+      var faixaMetricas = {
+        diasSeguidos: diasSeguidos,
+        questoes: questoes,
+        sims80: sims80,
+        coberturasEdital: coberturasEdital
+      };
 
-      var faixaIdx = 0;
+      var baseFaixaIdx = 0;
       for (var i = FAIXAS.length - 1; i >= 0; i--) {
         var f = FAIXAS[i];
-        if (semanas >= f.semanas || questoes >= f.questoes || sims80 >= f.sims80) {
-          faixaIdx = i; break;
+        if (diasSeguidos >= f.dias || questoes >= f.questoes || sims80 >= f.sims80) {
+          baseFaixaIdx = i; break;
         }
       }
+      var earnedFaixaIdx = CT.aplicarBonusFaixaEdital
+        ? CT.aplicarBonusFaixaEdital(baseFaixaIdx, concursoFaixa, FAIXAS.length)
+        : (coberturasEdital >= 1 ? Math.min(baseFaixaIdx + 1, FAIXAS.length - 1) : baseFaixaIdx);
+      var currentRankIdxRaw = localStorage.getItem('ct_faixa_idx_' + cId);
+      var currentRankIdxNum = parseInt(currentRankIdxRaw, 10);
+      var currentRankValid = currentRankIdxRaw !== null && Number.isFinite(currentRankIdxNum);
+      if (currentRankValid) currentRankIdxNum = Math.max(0, Math.min(currentRankIdxNum, FAIXAS.length - 1));
+      var faixaIdx = currentRankValid ? Math.max(earnedFaixaIdx, currentRankIdxNum) : earnedFaixaIdx;
 
       var faixaAtual = FAIXAS[faixaIdx];
       var faixaProx = FAIXAS[Math.min(faixaIdx + 1, FAIXAS.length - 1)];
 
       section.style.display = '';
-      document.getElementById('faixaEmoji').innerHTML = '<img src="' + faixaAtual.imagem + '" width="32" height="32" style="object-fit:contain; border-radius:4px">';
+      document.getElementById('faixaEmoji').innerHTML = '<img src="' + faixaAtual.imagem + '" style="' + faixaIconStyle(faixaAtual, 32) + '">';
       document.getElementById('faixaNome').textContent = faixaAtual.nome;
       var isFaixaPreta = faixaAtual.nome === 'Faixa Preta';
       document.getElementById('faixaNome').style.color = isFaixaPreta ? '#ffffff' : faixaAtual.cor;
@@ -4432,14 +4554,16 @@ Conteudo para organizar:
       var isMax = (faixaIdx === FAIXAS.length - 1);
       var tooltipHtml = '';
       if (!isMax) {
+        var editalBonusDesbloqueia = coberturasEdital < 1 && Math.min(baseFaixaIdx + 1, FAIXAS.length - 1) > faixaIdx;
         tooltipHtml = '<div class="belt-tooltip">' +
           '<div class="belt-tooltip-title">Para desbloquear a <span style="color:' + FAIXAS[faixaIdx + 1].cor + '">' + FAIXAS[faixaIdx + 1].nome + '</span>, basta atingir <strong style="color:var(--accent)">1</strong> destas metas:</div>' +
-          '<div class="belt-tooltip-req"><strong>' + FAIXAS[faixaIdx + 1].semanas + '</strong> semana' + (FAIXAS[faixaIdx + 1].semanas === 1 ? '' : 's') + ' seguida' + (FAIXAS[faixaIdx + 1].semanas === 1 ? '' : 's') + ' de estudo</div>' +
+          '<div class="belt-tooltip-req"><strong>' + FAIXAS[faixaIdx + 1].dias + '</strong> dia' + (FAIXAS[faixaIdx + 1].dias === 1 ? '' : 's') + ' seguido' + (FAIXAS[faixaIdx + 1].dias === 1 ? '' : 's') + ' de estudo</div>' +
           '<div class="belt-tooltip-req"><strong>' + FAIXAS[faixaIdx + 1].questoes + '</strong> quest' + (FAIXAS[faixaIdx + 1].questoes === 1 ? 'ão feita' : 'ões feitas') + '</div>' +
           '<div class="belt-tooltip-req"><strong>' + FAIXAS[faixaIdx + 1].sims80 + '</strong> simulado' + (FAIXAS[faixaIdx + 1].sims80 === 1 ? '' : 's') + ' com 80%+</div>' +
+          (editalBonusDesbloqueia ? '<div class="belt-tooltip-req"><strong>1x</strong> edital coberto (+1 nível de faixa)</div>' : '') +
           '</div>';
       } else {
-        tooltipHtml = '<div class="belt-tooltip"><div class="belt-tooltip-title">Você atingiu a graduação máxima! 🥋</div></div>';
+        tooltipHtml = '<div class="belt-tooltip"><div class="belt-tooltip-title">Você atingiu a graduação máxima. Parabéns pela disciplina!</div></div>';
       }
 
       var existingTooltip = document.getElementById('beltTooltipEl');
@@ -4450,19 +4574,38 @@ Conteudo para organizar:
       }
 
       // Celebração de nova faixa
-      var currentRankIdx = localStorage.getItem('ct_faixa_idx_' + cId);
-      if (currentRankIdx === null) {
+      if (!currentRankValid) {
         localStorage.setItem('ct_faixa_idx_' + cId, faixaIdx);
-      } else if (faixaIdx > parseInt(currentRankIdx)) {
-        localStorage.setItem('ct_faixa_idx_' + cId, faixaIdx);
-        setTimeout(function () { showBeltCelebration(faixaAtual); }, 1000);
+        registrarFaixaJornada(cId, faixaIdx, faixaAtual, faixaMetricas, 'registro_inicial');
+      } else if (earnedFaixaIdx > currentRankIdxNum) {
+        for (var rank = currentRankIdxNum + 1; rank <= earnedFaixaIdx; rank++) {
+          registrarFaixaJornada(
+            cId,
+            rank,
+            FAIXAS[rank],
+            faixaMetricas,
+            (rank > baseFaixaIdx && coberturasEdital >= 1) ? 'edital_coberto' : 'meta_de_faixa'
+          );
+        }
+        localStorage.setItem('ct_faixa_idx_' + cId, earnedFaixaIdx);
+        var novaFaixa = FAIXAS[earnedFaixaIdx];
+        var jornadaNovaFaixa = buildFaixaJornada(
+          cId,
+          earnedFaixaIdx,
+          novaFaixa,
+          faixaMetricas,
+          (earnedFaixaIdx > baseFaixaIdx && coberturasEdital >= 1) ? 'edital_coberto' : 'meta_de_faixa'
+        );
+        setTimeout(function () { showBeltCelebration(novaFaixa, jornadaNovaFaixa); }, 1000);
+      } else {
+        registrarFaixaJornada(cId, faixaIdx, faixaAtual, faixaMetricas, 'registro_atual');
       }
 
-      // Semanas streak text
-      var semStr = semanas === 0
-        ? 'Nenhuma semana completa ainda'
-        : semanas + ' semana' + (semanas > 1 ? 's' : '') + ' seguida' + (semanas > 1 ? 's' : '') + ' de estudos diários 🔥';
-      document.getElementById('faixaSemanas').textContent = semStr;
+      document.getElementById('faixaSemanas').textContent = diasSeguidos === 0
+        ? 'Nenhum dia de estudo seguido'
+        : (diasSeguidos === 1
+          ? '1 dia de estudo 🔥'
+          : diasSeguidos + ' dias de estudos seguidos 🔥');
 
       var isMax = (faixaIdx === FAIXAS.length - 1);
 
@@ -4481,14 +4624,48 @@ Conteudo para organizar:
       section.style.display = '';
     }
 
-    function showBeltCelebration(faixa) {
+    function showBeltCelebration(faixa, jornada) {
+      var isPreta = faixa && faixa.nome === 'Faixa Preta';
+      var cor = isPreta ? '#f1f4fb' : faixa.cor;
+      var metricas = (jornada && jornada.metricas) || {};
+      var caminho = 'disciplina';
+      if ((metricas.questoesFeitas || 0) >= (faixa.questoes || 0) && (metricas.questoesFeitas || 0) > 0) caminho = 'questões';
+      if ((metricas.simulados80 || 0) >= (faixa.sims80 || 0) && (metricas.simulados80 || 0) > 0) caminho = 'simulados';
+      if ((metricas.coberturasEdital || 0) > 0 && jornada && jornada.motivo === 'edital_coberto') caminho = 'edital concluído';
+      var reviewHtml = '';
+      if (isPreta) {
+        var historico = CT.getFaixaHistorico ? CT.getFaixaHistorico(cId) : [];
+        var marcos = historico
+          .filter(function (item) { return item && item.faixaNome; })
+          .slice(-8)
+          .map(function (item) {
+            return '<div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid rgba(255,255,255,.08);padding-top:6px">' +
+              '<span style="color:var(--text2)">' + escapeFaixaHtml(item.faixaNome) + '</span>' +
+              '<strong style="color:#fff">' + formatarDataFaixa(item.data) + '</strong>' +
+            '</div>';
+          }).join('');
+        reviewHtml =
+          '<div style="margin-top:14px;font-size:12px;line-height:1.5;color:var(--text2);max-width:460px">' +
+            '<div style="font-weight:900;color:#fff;margin-bottom:6px;text-transform:uppercase;letter-spacing:.7px">Resumo da jornada</div>' +
+            '<div>Início dos estudos: <strong style="color:#fff">' + formatarDataFaixa(metricas.inicioEstudos) + '</strong></div>' +
+            '<div>Questões feitas até aqui: <strong style="color:#fff">' + (metricas.questoesFeitas || 0) + '</strong></div>' +
+            '<div>Simulados com 80%+: <strong style="color:#fff">' + (metricas.simulados80 || 0) + '</strong></div>' +
+            '<div>Dias seguidos no momento da conquista: <strong style="color:#fff">' + (metricas.diasSeguidos || 0) + '</strong></div>' +
+            '<div>Edital coberto: <strong style="color:#fff">' + (metricas.coberturasEdital || 0) + 'x</strong></div>' +
+            '<div>Horas registradas: <strong style="color:#fff">' + escapeFaixaHtml(metricas.horasEstudadas || '-') + '</strong></div>' +
+            '<div style="margin-top:8px;color:#f5c842;font-weight:900">Caminho em destaque: ' + caminho + '.</div>' +
+            (marcos ? '<div style="margin-top:10px">' + marcos + '</div>' : '') +
+          '</div>';
+      }
       var cel = document.createElement('div');
-      cel.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-150px);background:var(--bg2);border:2px solid ' + faixa.cor + ';border-radius:16px;padding:24px 32px;box-shadow:0 20px 50px rgba(0,0,0,0.8), 0 0 40px ' + faixa.cor + '40;z-index:10000;display:flex;align-items:center;gap:24px;transition:all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);opacity:0';
+      cel.style.cssText = 'position:fixed;top:20px;left:50%;width:' + (isPreta ? 'min(720px,calc(100vw - 32px))' : 'auto') + ';transform:translateX(-50%) translateY(-150px);background:var(--bg2);border:2px solid ' + cor + ';border-radius:16px;padding:24px 32px;box-shadow:0 20px 50px rgba(0,0,0,0.8), 0 0 40px ' + cor + '40;z-index:10000;display:flex;align-items:flex-start;gap:24px;transition:all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);opacity:0';
 
-      cel.innerHTML = '<div style="font-size:54px;animation:tada 1s ease infinite"><img src="' + faixa.imagem + '" style="width:72px;height:72px;object-fit:contain"></div>' +
+      cel.innerHTML = '<div style="font-size:54px;animation:tada 1s ease infinite;flex:0 0 auto"><img src="' + faixa.imagem + '" style="' + faixaIconStyle(faixa, 72) + '"></div>' +
         '<div>' +
-        '<div style="font-size:15px;color:var(--text3);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">🎉 Novo Rank Desbloqueado!</div>' +
-        '<div style="font-size:28px;font-weight:800;color:' + faixa.cor + ';text-shadow:0 0 10px ' + faixa.cor + '60">' + faixa.nome + '</div>' +
+        '<div style="font-size:15px;color:var(--text3);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">' + (isPreta ? 'Graduação máxima conquistada' : 'Novo Rank Desbloqueado!') + '</div>' +
+        '<div style="font-size:28px;font-weight:800;color:' + cor + ';text-shadow:0 0 10px ' + cor + '60">' + faixa.nome + '</div>' +
+        (isPreta ? '<div style="margin-top:8px;color:var(--text);font-size:14px;line-height:1.55;max-width:520px">Faixa Preta conquistada. Você demonstrou disciplina, constância e coragem para chegar até aqui. A jornada agora entra em outro nível: continue treinando por questões, revisões e simulados até a grande batalha.</div>' : '') +
+        reviewHtml +
         '</div>';
 
       document.body.appendChild(cel);
@@ -4509,9 +4686,9 @@ Conteudo para organizar:
         cel.style.transform = 'translateX(-50%) translateY(-150px)';
         cel.style.opacity = '0';
         setTimeout(function () { cel.remove(); }, 600);
-      }, 6000);
+      }, isPreta ? 14000 : 6000);
 
-      createConfetti(faixa.cor);
+      createConfetti(isPreta ? '#f1f4fb' : faixa.cor);
     }
 
     function createConfetti(cor) {
@@ -4576,6 +4753,7 @@ Conteudo para organizar:
       if (exportCard) exportCard.style.display = 'block';
       if (btnExport) btnExport.style.display = 'inline-flex';
       if (window.CT && CT.applyDevToolsVisibility) CT.applyDevToolsVisibility();
+      atualizarEstadoLinkEditalCtrl();
 
       document.getElementById('modalMerge').classList.add('visible');
     }
@@ -4584,7 +4762,7 @@ Conteudo para organizar:
       const c = CT.getConcurso(cId);
       if (!c) return;
       c.banca = document.getElementById('infoBanca')?.value.trim() || '';
-      c.vagas = parseInt(document.getElementById('infoVagas')?.value, 10) || null;
+      c.vagas = document.getElementById('infoVagas')?.value.trim() || null;
       c.dataProva = document.getElementById('infoDataProva')?.value || null;
       c.localProva = document.getElementById('infoLocalProva')?.value.trim() || '';
       c.cargo = document.getElementById('infoCargo')?.value.trim() || '';
@@ -4596,6 +4774,47 @@ Conteudo para organizar:
       if (window.CT_renderSidebarConcursoInfo) window.CT_renderSidebarConcursoInfo(c);
       CT.toast('Informações do concurso salvas.', '✅');
     }
+    function normalizarLinkEditalAbrir(value) {
+      const raw = String(value || '').trim();
+      if (!raw) return '';
+      if (/^(https?:\/\/|file:\/\/)/i.test(raw)) return raw;
+      if (/^[\w.-]+\.[a-z]{2,}/i.test(raw)) return 'https://' + raw;
+      return raw;
+    }
+
+    function abrirLinkEditalComCtrl(event) {
+      if (!event || !event.ctrlKey) return;
+      const input = event.currentTarget || document.getElementById('infoLinkEdital');
+      const url = normalizarLinkEditalAbrir(input && input.value);
+      event.preventDefault();
+      if (!url) {
+        CT.toast('Cole um link do edital antes de abrir.', 'Link vazio');
+        return;
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function atualizarEstadoLinkEditalCtrl(event) {
+      const input = document.getElementById('infoLinkEdital');
+      if (!input) return;
+      const ctrlAtivo = !!(event && event.ctrlKey);
+      input.classList.toggle('info-link-openable', ctrlAtivo && !!input.value.trim());
+    }
+
+    function configurarAtalhoLinkEdital() {
+      const input = document.getElementById('infoLinkEdital');
+      if (!input || input.dataset.ctrlOpenReady) return;
+      input.dataset.ctrlOpenReady = '1';
+      input.addEventListener('mousedown', abrirLinkEditalComCtrl);
+      input.addEventListener('mousemove', atualizarEstadoLinkEditalCtrl);
+      input.addEventListener('mouseleave', () => input.classList.remove('info-link-openable'));
+      input.addEventListener('input', atualizarEstadoLinkEditalCtrl);
+      document.addEventListener('keydown', atualizarEstadoLinkEditalCtrl);
+      document.addEventListener('keyup', atualizarEstadoLinkEditalCtrl);
+      window.addEventListener('blur', () => input.classList.remove('info-link-openable'));
+    }
+    configurarAtalhoLinkEdital();
+
     // <CT_DEV_TOOLS_DASHBOARD_FUNCTIONS>
     function exportarTemplateDoModal() {
       const includeLinks = !!document.getElementById('chkExportIncludeLinksInline')?.checked;

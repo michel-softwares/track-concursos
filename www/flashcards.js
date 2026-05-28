@@ -2225,6 +2225,8 @@
     var btnFlash = document.getElementById('navFlashcardsDashboard') || document.getElementById('dashTabFlashcards');
     if (!overview || !flash) return;
     var isFlash = tab === 'flashcards';
+    document.documentElement.classList.remove('ct-initial-flashcards');
+    if (document.body) document.body.classList.add('ct-dashboard-mounted');
     overview.style.display = isFlash ? 'none' : '';
     flash.style.display = isFlash ? '' : 'none';
     if (btnOverview) btnOverview.classList.toggle('active', !isFlash);

@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="theme.js"></script>
+<title>Track Concursos - Cronograma Inteligente</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0d0f14; --bg2:#13161e; --bg3:#1a1e2a; --bg4:#1f2330;
+    --border:#252836; --border2:#2e3347;
+    --accent:#4f8ef7; --accent2:#7c5cfc;
+    --text:#e8eaf2; --text2:#f1f2f6; --text3:#a1a6c2;
+    --green:#3ecf8e; --green2:#27a06b; --yellow:#FFD700; --orange:#f5874a; --red:#f55a5a;
+    --mono:'Inter',sans-serif; --sans:'Inter',sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-variant-numeric:tabular-nums}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh}
+  button,input,select{font-family:var(--sans)}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:24px 0;z-index:100}
+  .sidebar-logo{padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:center}
+  .brand-logo{height:36px;max-width:180px;width:auto;object-fit:contain;cursor:pointer;transition:transform .2s cubic-bezier(.4,0,.2,1)}
+  .brand-logo:hover{transform:scale(1.04)}
+  .nav{padding:16px 12px;flex:1}
+  .nav-label{font-size:12px;font-weight:600;letter-spacing:1.5px;color:var(--text3);padding:0 8px;margin-bottom:8px;text-transform:uppercase}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:13.5px;font-weight:500;color:var(--text2);transition:all .15s;margin-bottom:2px}
+  .nav-item:hover{background:var(--bg3);color:var(--text)}
+  .nav-item.active{background:rgba(79,142,247,.12);color:var(--accent)}
+  .nav-item .icon{font-size:16px;width:20px;text-align:center}
+  .nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:2px 6px;border-radius:20px;font-family:var(--mono)}
+  .sidebar-concurso{margin:0 12px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px}
+  .concurso-nome{font-size:12px;font-weight:700;color:var(--text);margin-bottom:2px}
+  .concurso-banca{font-size:12px;color:var(--text3);margin-bottom:10px}
+  .timer-box{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;text-align:center}
+  .timer-num{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--accent);line-height:1}
+  .timer-label{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:3px}
+  .main{margin-left:220px;min-height:100vh;padding:32px}
+  .page-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:24px}
+  .page-title{font-size:24px;font-weight:800;letter-spacing:-.5px;margin-bottom:4px}
+  .page-sub{font-size:12px;color:var(--text3);line-height:1.45}
+  .header-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .btn{border:1px solid var(--border2);background:var(--bg3);color:var(--text2);border-radius:8px;padding:9px 12px;font-size:12px;font-weight:800;cursor:pointer;transition:all .15s}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{border-color:transparent;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 8px 24px rgba(79,142,247,.22)}
+  .btn.primary:hover{transform:translateY(-1px);color:#fff}
+  .layout{display:grid;grid-template-columns:minmax(0,1.65fr) 360px;gap:18px;align-items:start}
+  .stack{display:flex;flex-direction:column;gap:18px}
+  .card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;min-width:0}
+  .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--border)}
+  .card-title{font-size:14px;font-weight:900;color:var(--text);letter-spacing:.1px}
+  .card-sub{font-size:12px;color:var(--text3);margin-top:3px;line-height:1.4}
+  .card-body{padding:16px 18px}
+  .summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+  .summary-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px;position:relative;overflow:hidden}
+  .summary-card::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:var(--accent)}
+  .summary-card.green::before{background:var(--green)}
+  .summary-card.yellow::before{background:var(--yellow)}
+  .summary-card.red::before{background:var(--red)}
+  .summary-label{font-size:10px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+  .summary-value{font-family:var(--mono);font-size:24px;font-weight:900;color:var(--text);line-height:1.05}
+  .summary-note{font-size:11px;color:var(--text3);margin-top:7px;line-height:1.35}
+  .choice-shell{min-height:calc(100vh - 132px);display:flex;align-items:center;justify-content:center}
+  .choice-panel{width:min(980px,100%);display:flex;flex-direction:column;gap:18px}
+  .choice-head{text-align:center}
+  .choice-kicker{font-size:11px;font-weight:900;color:var(--accent);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+  .choice-title{font-size:24px;font-weight:900;color:var(--text);letter-spacing:-.4px;margin-bottom:8px}
+  .choice-sub{font-size:13px;color:var(--text3);line-height:1.55;max-width:900px;margin:0 auto}
+  .choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .choice-card{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:22px;text-align:left;color:var(--text);cursor:pointer;transition:all .16s;min-height:260px;display:flex;flex-direction:column;gap:14px}
+  .choice-card:hover{border-color:var(--accent);background:var(--bg3);transform:translateY(-2px);box-shadow:0 18px 46px rgba(0,0,0,.28)}
+  .choice-icon{width:42px;height:42px;border-radius:10px;background:rgba(79,142,247,.12);border:1px solid rgba(79,142,247,.24);display:flex;align-items:center;justify-content:center;font-size:22px}
+  .choice-name{font-size:18px;font-weight:900;color:var(--text);letter-spacing:-.2px}
+  .choice-text{font-size:13px;color:var(--text3);line-height:1.65}
+  .choice-points{display:flex;flex-direction:column;gap:7px;margin-top:auto}
+  .choice-point{font-size:12px;color:var(--text2);line-height:1.4;display:flex;gap:8px}
+  .choice-point span{color:var(--green);font-weight:900}
+  .setup-shell{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+  .setup-hero{background:linear-gradient(135deg,rgba(79,142,247,.12),rgba(62,207,142,.06));border:1px solid rgba(79,142,247,.28);border-radius:12px;padding:18px}
+  .setup-title{font-size:20px;font-weight:900;color:var(--text);letter-spacing:-.3px;margin-bottom:6px}
+  .setup-copy{font-size:13px;color:var(--text3);line-height:1.55;max-width:840px}
+  .setup-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .setup-progress-step{border:1px solid var(--border);border-radius:10px;background:var(--bg2);padding:10px 12px;color:var(--text3)}
+  .setup-progress-step.active{border-color:rgba(79,142,247,.55);background:rgba(79,142,247,.10);color:var(--accent)}
+  .setup-progress-step.done{border-color:rgba(62,207,142,.28);background:rgba(62,207,142,.07);color:var(--green)}
+  .setup-progress-label{font-size:10px;font-weight:900;letter-spacing:.7px;text-transform:uppercase;margin-bottom:3px}
+  .setup-progress-title{font-size:12px;font-weight:900;color:var(--text)}
+  .setup-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+  .setup-step-card{max-width:820px;margin:0 auto;width:100%}
+  .setup-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;min-width:0;overflow:hidden}
+  .setup-card-head{padding:14px 16px;border-bottom:1px solid var(--border)}
+  .setup-card-title{font-size:13px;font-weight:900;color:var(--text)}
+  .setup-card-sub{font-size:12px;color:var(--text3);line-height:1.45;margin-top:3px}
+  .setup-card-body{padding:14px 16px}
+  .setup-explain{border:1px solid rgba(79,142,247,.22);background:rgba(79,142,247,.07);border-radius:10px;padding:12px;margin-bottom:12px;font-size:12px;color:var(--text3);line-height:1.55}
+  .setup-explain strong{color:var(--text)}
+  .focus-list{display:flex;flex-direction:column;gap:8px}
+  .focus-row{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:10px;align-items:center;background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:10px}
+  .focus-name{font-size:12px;font-weight:900;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .focus-meta{font-size:11px;color:var(--text3);margin-top:3px;line-height:1.35}
+  .focus-score{text-align:right;font-size:11px;font-weight:900;color:var(--accent);text-transform:uppercase;letter-spacing:.7px}
+  .affinity-list{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto;padding-right:2px}
+  .affinity-row{display:grid;grid-template-columns:minmax(0,1fr) 188px;gap:10px;align-items:center;background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:10px}
+  .affinity-name{font-size:12px;font-weight:900;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .affinity-meta{font-size:11px;color:var(--text3);margin-top:3px}
+  .affinity-select,.setup-select{width:100%;height:34px;border-radius:8px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);font-size:12px;font-weight:800;outline:none;padding:0 8px}
+  .setup-actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .calendar-card{margin-bottom:18px}
+  .calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .calendar-title{font-size:15px;font-weight:900;color:var(--text)}
+  .calendar-nav{display:flex;gap:8px;align-items:center}
+  .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+  .calendar-weekday{font-size:10px;font-weight:900;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;text-align:center;padding-bottom:2px}
+  .calendar-day{min-height:138px;border:1px solid var(--border);border-radius:10px;background:var(--bg3);padding:9px;display:flex;flex-direction:column;gap:7px;min-width:0}
+  .calendar-day:not(.muted){cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+  .calendar-day:not(.muted):hover{border-color:rgba(79,142,247,.55);background:rgba(79,142,247,.07);transform:translateY(-1px)}
+  .calendar-day.muted{opacity:.38}
+  .calendar-day.today{border-color:rgba(79,142,247,.75);box-shadow:0 0 0 1px rgba(79,142,247,.20)}
+  .calendar-day.off{background:rgba(255,255,255,.018)}
+  .calendar-date{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;color:var(--text3);font-weight:900}
+  .calendar-hours{font-size:10px;color:var(--accent);font-family:var(--mono)}
+  .calendar-items{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .calendar-item{border-left:3px solid var(--accent);background:rgba(255,255,255,.04);border-radius:7px;padding:6px 7px;min-width:0}
+  .calendar-item.important{border-left-color:var(--green)}
+  .calendar-item.warning{border-left-color:var(--orange)}
+  .calendar-item.support{border-left-color:var(--yellow)}
+  .calendar-mat{font-size:9px;font-weight:900;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .calendar-topic{font-size:11px;font-weight:800;color:var(--text);line-height:1.25;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .calendar-more{font-size:10px;font-weight:900;color:var(--accent);padding:2px 1px}
+  .day-modal{position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.74);display:none;align-items:center;justify-content:center;padding:24px}
+  .day-modal.visible{display:flex}
+  .day-panel{width:min(760px,100%);max-height:min(86vh,760px);background:var(--bg2);border:1px solid var(--border2);border-radius:14px;box-shadow:0 24px 80px rgba(0,0,0,.55);overflow:hidden;display:flex;flex-direction:column}
+  .day-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:16px 18px;border-bottom:1px solid var(--border)}
+  .day-panel-title{font-size:16px;font-weight:900;color:var(--text);letter-spacing:-.2px}
+  .day-panel-sub{font-size:12px;color:var(--text3);line-height:1.45;margin-top:4px}
+  .day-close{width:34px;height:34px;border-radius:8px;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);font-size:18px;font-weight:900;cursor:pointer}
+  .day-close:hover{border-color:var(--accent);color:var(--accent)}
+  .day-panel-body{padding:14px 18px;overflow:auto}
+  .day-detail-list{display:flex;flex-direction:column;gap:9px}
+  .day-detail-item{border:1px solid var(--border);border-left:4px solid var(--accent);background:var(--bg3);border-radius:10px;padding:11px 12px}
+  .day-detail-item.important{border-left-color:var(--green)}
+  .day-detail-item.warning{border-left-color:var(--orange)}
+  .day-detail-item.support{border-left-color:var(--yellow)}
+  .day-detail-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .day-detail-mat{font-size:10px;font-weight:900;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
+  .day-detail-topic{font-size:13px;font-weight:900;color:var(--text);line-height:1.32}
+  .day-detail-badge{font-size:10px;font-weight:900;text-transform:uppercase;color:var(--accent);white-space:nowrap;margin-top:2px}
+  .day-detail-meta{font-size:11px;color:var(--text3);line-height:1.45;margin-top:7px}
+  .plan-strip{display:flex;align-items:center;justify-content:space-between;gap:14px;background:linear-gradient(135deg,rgba(79,142,247,.10),rgba(62,207,142,.05));border:1px solid rgba(79,142,247,.24);border-radius:12px;padding:14px 16px;margin-bottom:18px}
+  .plan-label{font-size:10px;font-weight:900;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:3px}
+  .plan-title{font-size:15px;font-weight:900;color:var(--text)}
+  .plan-copy{font-size:12px;color:var(--text3);line-height:1.45;margin-top:3px}
+  .cycle-toggle{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .cycle-toggle button{border:1px solid var(--border2);background:var(--bg3);color:var(--text2);border-radius:8px;padding:8px 10px;font-size:12px;font-weight:800;cursor:pointer}
+  .cycle-toggle button.active{border-color:var(--accent);color:var(--accent);background:rgba(79,142,247,.10)}
+  .mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .mode-btn{background:var(--bg3);border:1px solid var(--border2);border-radius:9px;padding:11px 10px;color:var(--text2);cursor:pointer;text-align:left;transition:all .15s;min-height:72px}
+  .mode-btn:hover{border-color:var(--accent)}
+  .mode-btn.active{border-color:var(--accent);background:rgba(79,142,247,.10);box-shadow:0 0 0 1px rgba(79,142,247,.18)}
+  .mode-name{display:block;font-size:12px;font-weight:900;color:var(--text);margin-bottom:5px}
+  .mode-desc{display:block;font-size:11px;color:var(--text3);line-height:1.35}
+  .week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+  .day-box{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px;min-width:0}
+  .day-label{font-size:10px;font-weight:900;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:7px}
+  .hour-input{width:100%;height:34px;border-radius:8px;border:1px solid var(--border2);background:var(--bg2);color:var(--accent);font-family:var(--mono);font-size:14px;font-weight:900;text-align:center;outline:none}
+  .hour-input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(79,142,247,.14)}
+  .config-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+  .field{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:11px}
+  .field label{display:block;font-size:10px;font-weight:900;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:7px}
+  .field input{width:100%;height:34px;border-radius:8px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);font-size:13px;font-weight:800;text-align:center;outline:none}
+  .advanced-config{margin-top:12px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.02);overflow:hidden}
+  .advanced-config summary{list-style:none;cursor:pointer;padding:11px 12px;font-size:12px;font-weight:900;color:var(--text2);display:flex;align-items:center;justify-content:space-between}
+  .advanced-config summary::-webkit-details-marker{display:none}
+  .advanced-config summary::after{content:'+';font-family:var(--mono);color:var(--accent)}
+  .advanced-config[open] summary::after{content:'-'}
+  .advanced-body{padding:0 12px 12px}
+  .today-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .today-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:13px;min-height:122px}
+  .today-kind{font-size:10px;font-weight:900;color:var(--accent);text-transform:uppercase;letter-spacing:.8px;margin-bottom:7px}
+  .today-title{font-size:13px;font-weight:900;color:var(--text);line-height:1.3;margin-bottom:6px}
+  .today-meta{font-size:11px;color:var(--text3);line-height:1.45}
+  .pill-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+  .pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);padding:3px 7px;font-size:10px;font-weight:800;color:var(--text2)}
+  .pill.green{color:var(--green);background:rgba(62,207,142,.08);border-color:rgba(62,207,142,.18)}
+  .pill.yellow{color:var(--yellow);background:rgba(255,215,0,.08);border-color:rgba(255,215,0,.16)}
+  .pill.red{color:var(--red);background:rgba(245,90,90,.08);border-color:rgba(245,90,90,.16)}
+  .priority-list{display:flex;flex-direction:column;gap:9px}
+  .mat-card{border:1px solid var(--border);border-radius:10px;background:var(--bg3);overflow:hidden}
+  .mat-card[open]{border-color:rgba(79,142,247,.36);background:rgba(26,30,42,.92)}
+  .mat-summary{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:14px;align-items:center;padding:12px 38px 12px 12px;cursor:pointer;list-style:none;position:relative}
+  .mat-summary::-webkit-details-marker{display:none}
+  .mat-summary:hover{background:rgba(255,255,255,.025)}
+  .mat-summary::after{content:'+';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:18px;font-weight:900;color:var(--accent)}
+  .mat-card[open] .mat-summary::after{content:'-'}
+  .mat-card[open] .mat-summary{border-bottom:1px solid var(--border)}
+  .row-title{font-size:13px;font-weight:900;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
+  .row-meta{font-size:11px;color:var(--text3);line-height:1.45}
+  .bar{height:6px;border-radius:999px;background:var(--bg2);overflow:hidden;margin-top:8px}
+  .bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .priority-score{text-align:right}
+  .score-value{font-size:11px;font-weight:900;color:var(--accent);text-transform:uppercase;letter-spacing:.7px;line-height:1.25}
+  .score-label{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);margin-top:3px}
+  .topic-breakdown{padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px}
+  .topic-mini{border:1px solid var(--border);background:var(--bg2);border-radius:9px;padding:10px}
+  .topic-mini.done{border-color:rgba(62,207,142,.36);background:rgba(62,207,142,.08)}
+  .topic-mini-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+  .topic-mini-name{font-size:12px;font-weight:900;color:var(--text);line-height:1.35}
+  .topic-mini.done .topic-mini-name{color:var(--green)}
+  .topic-mini-stats{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .sub-mini-list{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding-left:12px;border-left:1px solid var(--border)}
+  .sub-mini{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-radius:8px;padding:7px 8px;background:rgba(255,255,255,.025);border:1px solid transparent}
+  .sub-mini.done{border-color:rgba(62,207,142,.24);background:rgba(62,207,142,.07)}
+  .sub-mini-name{font-size:11px;font-weight:800;color:var(--text2);line-height:1.35}
+  .sub-mini.done .sub-mini-name{color:var(--green)}
+  .topic-list{display:flex;flex-direction:column;gap:9px}
+  .topic-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px}
+  .topic-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}
+  .topic-name{font-size:13px;font-weight:900;color:var(--text);line-height:1.3}
+  .topic-mat{font-size:10px;font-weight:900;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;margin-bottom:4px}
+  .topic-score{font-size:10px;font-weight:900;color:var(--accent);white-space:nowrap;text-transform:uppercase;letter-spacing:.7px}
+  .empty{padding:26px 16px;text-align:center;color:var(--text3);font-size:12px;line-height:1.5}
+  .signal{font-size:11px;font-weight:900;border-radius:999px;padding:3px 8px}
+  .signal.recovery{color:var(--green);background:rgba(62,207,142,.10)}
+  .signal.dominate{color:var(--green);background:rgba(62,207,142,.10)}
+  .signal.warning{color:var(--red);background:rgba(245,90,90,.10)}
+  .signal.drop{color:var(--orange);background:rgba(245,135,74,.10)}
+  .signal.neutral{color:var(--text3);background:rgba(255,255,255,.04)}
+  .toast{position:fixed;right:20px;bottom:20px;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;box-shadow:0 16px 40px rgba(0,0,0,.42);font-size:12px;font-weight:800;color:var(--text);z-index:9999;opacity:0;transform:translateY(8px);transition:all .18s}
+  .toast.visible{opacity:1;transform:translateY(0)}
+  @media (max-width:1180px){.layout{grid-template-columns:1fr}.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.setup-grid{grid-template-columns:1fr}.calendar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  @media (max-width:820px){.main{margin-left:0;padding:20px}.sidebar{position:static;width:auto}.week-grid,.today-grid,.mode-grid,.choice-grid{grid-template-columns:1fr}.summary-grid{grid-template-columns:1fr}.config-grid{grid-template-columns:1fr}.mat-summary{grid-template-columns:1fr}.priority-score{text-align:left}.choice-shell{min-height:0}.plan-strip{align-items:flex-start;flex-direction:column}.affinity-row{grid-template-columns:1fr}.calendar-grid{grid-template-columns:1fr}.calendar-day{min-height:auto}.calendar-weekday{display:none}.day-modal{padding:12px}.day-detail-top{flex-direction:column}.day-detail-badge{white-space:normal}}
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <img src="assets/Track Concursos logo.png" alt="Track Concursos" class="brand-logo" onclick="location.href='concursos.html'">
+  </div>
+  <nav class="nav">
+    <div class="nav-label">Menu</div>
+    <div class="nav-item" onclick="location.href='concursos.html'" style="cursor:pointer"><span class="icon"><img src="assets/michel-m-icon.png" alt="" style="width:18px;height:18px;object-fit:contain;display:block"></span> Meus Concursos</div>
+    <div class="nav-item" onclick="location.href='dashboard.html'" style="cursor:pointer"><span class="icon">🏠</span> Dashboard</div>
+    <div class="nav-item active" id="navCronogramaInteligente" onclick="location.href='cronograma_inteligente.html'" style="cursor:pointer"><span class="icon">🧭</span> Cronograma Inteligente</div>
+    <div class="nav-item" onclick="location.href='revisoes.html'" style="cursor:pointer"><span class="icon">🔁</span> Revisões <span class="nav-badge" id="revBadge" style="display:none">0</span></div>
+    <div class="nav-item" onclick="location.href='historico.html'" style="cursor:pointer"><span class="icon">📈</span> Métricas</div>
+    <div class="nav-item" onclick="location.href='simulados.html'" style="cursor:pointer"><span class="icon">🏆</span> Simulados</div>
+    <div class="nav-item" onclick="location.href='ajuda.html'" style="cursor:pointer"><span class="icon">?</span> Ajuda</div>
+  </nav>
+  <div style="margin:0 12px 8px;text-align:center">
+    <a href="ajuda.html" style="text-decoration:none">
+      <div style="font-size:12px;color:var(--text3);line-height:1.6">
+        <span style="color:var(--accent2);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap">Desenvolvido por <img src="assets/logoMichelSoftwares.png?v=1" alt="Michel Softwares" style="height:36px;width:auto;max-width:240px;vertical-align:middle"></span><br>
+        <span style="opacity:.7">powered by Antigravity Gemini</span>
+      </div>
+    </a>
+  </div>
+  <div class="sidebar-concurso">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <div id="sideLogoImg" style="width:32px;height:32px;border-radius:6px;background:var(--bg2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;overflow:hidden">📋</div>
+      <div style="min-width:0">
+        <div class="concurso-nome" id="sideNome">-</div>
+        <div class="concurso-banca" id="sideBanca">-</div>
+      </div>
+    </div>
+    <div class="timer-box">
+      <div class="timer-num" id="sideTimer">-</div>
+      <div class="timer-label" id="sideTimerLabel">dias para a prova</div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Cronograma Inteligente</div>
+      <div class="page-sub" id="pageSub">Diagnóstico do edital, prioridade de estudo e estimativa de cobertura.</div>
+    </div>
+    <div class="header-actions" id="headerActions">
+      <button class="btn" type="button" onclick="resetarConfig()">Restaurar padrão</button>
+      <button class="btn primary" type="button" onclick="salvarConfigCronograma()">Salvar ajustes</button>
+    </div>
+  </div>
+
+  <div id="emptyState" class="card" style="display:none">
+    <div class="empty">
+      Abra um concurso antes de usar o Cronograma Inteligente.
+    </div>
+  </div>
+
+  <div id="onboardingContent" style="display:none">
+    <div class="choice-shell">
+      <div class="choice-panel">
+        <div class="choice-head">
+          <div class="choice-kicker">Primeiro passo</div>
+          <div class="choice-title">Como você quer organizar seus estudos?</div>
+          <div class="choice-sub">O Track Concursos vai usar os dados do seu concurso como matérias, tópicos, subtópicos, questões feitas, simulados realizados, sessões de estudo e informações do painel de prova para estimar a cobertura do edital, quais matérias são as mais importantes e onde você deve focar.</div>
+        </div>
+        <div class="choice-grid">
+          <button class="choice-card" type="button" onclick="escolherTipoCronograma('agendado')">
+            <div class="choice-icon">📅</div>
+            <div>
+              <div class="choice-name">Cronograma Agendado</div>
+              <div class="choice-text">Cria um cronograma de estudos diários, com visual de calendário, blocos organizados e sugestões automáticas de tópicos para estudar nos dias até a cobertura completa do edital.</div>
+            </div>
+            <div class="choice-points">
+              <div class="choice-point"><span>✓</span><div>Sugere tópicos de estudo em cada dia.</div></div>
+              <div class="choice-point"><span>✓</span><div>Recalcula a estimativa de cobertura do edital quando você adianta tópicos ou atrasa.</div></div>
+              <div class="choice-point"><span>✓</span><div>Bom para quem tem uma rotina de estudos diária com agenda fechada.</div></div>
+              <div class="choice-point"><span>✓</span><div>Caso não consiga estudar em um dia, o calendário é reorganizado e os tópicos atrasados são jogados para o dia seguinte. Ao estudar tópicos extras, o calendário também é atualizado.</div></div>
+              <div class="choice-point"><span>✓</span><div>Analisa os tópicos, com base na importância deles, em quais você está tendo mais dificuldade na resolução de questões e simulados e sugere um foco maior em revisões.</div></div>
+            </div>
+          </button>
+          <button class="choice-card" type="button" onclick="escolherTipoCronograma('ciclo')">
+            <div class="choice-icon">🔄</div>
+            <div>
+              <div class="choice-name">Ciclo de Estudos</div>
+              <div class="choice-text">Ciclo de Estudos baseado no método do mentor Alexandre Meirelles. Bom para quem tem uma rotina imprevisível. Aqui você cria um ciclo de matérias e estuda cada uma até atingir o tempo ou a quantidade de tópicos pré-definidos, independente do dia. Ao finalizar o ciclo, ele recomeça da primeira matéria até você finalizar o edital.</div>
+            </div>
+            <div class="choice-points">
+              <div class="choice-point"><span>✓</span><div>Ótimo para quando a rotina muda muito.</div></div>
+              <div class="choice-point"><span>✓</span><div>O Track Concursos sugere um ciclo com base na sua dificuldade e peso das matérias e você pode decidir organizar como quiser.</div></div>
+              <div class="choice-point"><span>✓</span><div>Também calcula quando o edital deve ser finalizado 100%.</div></div>
+              <div class="choice-point"><span>✓</span><div>Sugere tópicos para estudar.</div></div>
+              <div class="choice-point"><span>✓</span><div>Analisa os tópicos, com base na importância deles, em quais você está tendo mais dificuldade na resolução de questões e simulados e sugere um foco maior em revisões.</div></div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="setupContent" style="display:none"></div>
+
+  <div id="appContent" style="display:none">
+    <div class="plan-strip" id="planStrip"></div>
+
+    <div class="summary-grid">
+      <div class="summary-card green">
+        <div class="summary-label">Estimativa edital 1x</div>
+        <div class="summary-value" id="sumEstimate">-</div>
+        <div class="summary-note" id="sumEstimateNote">-</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">Ritmo do calendário</div>
+        <div class="summary-value" id="sumWeekly">-</div>
+        <div class="summary-note" id="sumWeeklyNote">-</div>
+      </div>
+      <div class="summary-card yellow">
+        <div class="summary-label">Edital restante</div>
+        <div class="summary-value" id="sumRemaining">-</div>
+        <div class="summary-note" id="sumRemainingNote">-</div>
+      </div>
+      <div class="summary-card red">
+        <div class="summary-label">Alertas de foco</div>
+        <div class="summary-value" id="sumAlerts">-</div>
+        <div class="summary-note" id="sumAlertsNote">-</div>
+      </div>
+    </div>
+
+    <section class="card calendar-card" id="calendarCard" style="display:none">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Calendário mensal</div>
+          <div class="card-sub" id="calendarSub">Tópicos distribuídos nos dias em que você disse que consegue estudar.</div>
+        </div>
+        <div class="calendar-nav">
+          <button class="btn" type="button" onclick="changeCalendarMonth(-1)">Mês anterior</button>
+          <button class="btn" type="button" onclick="changeCalendarMonth(1)">Próximo mês</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="calendar-toolbar" style="margin-bottom:12px">
+          <div class="calendar-title" id="calendarTitle">-</div>
+          <button class="btn" type="button" onclick="refazerSetupAgendado()">Refazer perguntas</button>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <div class="stack">
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Dias e capacidade</div>
+              <div class="card-sub">As horas dizem quanto cabe em cada dia; a estimativa principal vem dos tópicos ponderados.</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="week-grid" id="weekGrid"></div>
+            <details class="advanced-config">
+              <summary>Parâmetros avançados</summary>
+              <div class="advanced-body">
+                <div class="config-grid">
+                  <div class="field">
+                    <label for="cfgRevisao">Reserva para revisões (%)</label>
+                    <input id="cfgRevisao" type="number" min="0" max="80" step="5">
+                  </div>
+                  <div class="field">
+                    <label for="cfgQuestoes">Reserva para questões (%)</label>
+                    <input id="cfgQuestoes" type="number" min="0" max="80" step="5">
+                  </div>
+                  <div class="field">
+                    <label for="cfgTopico">Minutos por tópico</label>
+                    <input id="cfgTopico" type="number" min="10" max="240" step="5">
+                  </div>
+                  <div class="field">
+                    <label for="cfgSubtopico">Minutos por subtópico</label>
+                    <input id="cfgSubtopico" type="number" min="10" max="240" step="5">
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Pacote inteligente de hoje</div>
+              <div class="card-sub" id="todaySub">-</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="today-grid" id="todayGrid"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Matérias por prioridade</div>
+              <div class="card-sub">Abra uma matéria para ver tópicos, subtópicos e acertos. Itens já estudados aparecem em verde.</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="priority-list" id="materiaList"></div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="stack">
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Tópicos para foco</div>
+              <div class="card-sub">A fila inteligente que vai alimentar o cronograma.</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="topic-list" id="topicList"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Leitura do Track</div>
+              <div class="card-sub">Resumo automático do momento atual.</div>
+            </div>
+          </div>
+          <div class="card-body" id="insightBox"></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+<div class="day-modal" id="dayModal" aria-hidden="true" onclick="closeCalendarDay(event)">
+  <div class="day-panel" role="dialog" aria-modal="true" aria-labelledby="dayModalTitle" onclick="event.stopPropagation()">
+    <div class="day-panel-head">
+      <div>
+        <div class="day-panel-title" id="dayModalTitle">Detalhes do dia</div>
+        <div class="day-panel-sub" id="dayModalSub">-</div>
+      </div>
+      <button class="day-close" type="button" aria-label="Fechar" onclick="closeCalendarDay()">×</button>
+    </div>
+    <div class="day-panel-body" id="dayModalBody"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+const cId = sessionStorage.getItem('ct_concurso_ativo') || '';
+const DAY_LABELS = [
+  { key:'seg', label:'Seg' },
+  { key:'ter', label:'Ter' },
+  { key:'qua', label:'Qua' },
+  { key:'qui', label:'Qui' },
+  { key:'sex', label:'Sex' },
+  { key:'sab', label:'Sáb' },
+  { key:'dom', label:'Dom' }
+];
+const JS_DAY_TO_KEY = ['dom','seg','ter','qua','qui','sex','sab'];
+const DEFAULT_CONFIG = {
+  tipo: '',
+  cicloModo: 'sugerido',
+  agendadoSetupDone: false,
+  agendadoSetupStep: 1,
+  materiaAfinidade: {},
+  ritmo: 'equilibrado',
+  horas: { seg: 2, ter: 2, qua: 2, qui: 2, sex: 2, sab: 0, dom: 0 },
+  revisaoPct: 25,
+  questoesPct: 20,
+  minutosTopico: 60,
+  minutosSubtopico: 40
+};
+let config = null;
+let state = null;
+let calendarMonthOffset = 0;
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
+}
+
+function configKey() {
+  return 'ct_cronograma_inteligente_' + cId;
+}
+
+function persistCronogramaConfig(reason = 'cronograma-inteligente', options = {}) {
+  if (!cId) return;
+  localStorage.setItem(configKey(), JSON.stringify(config));
+  if (!window.CT) return;
+  const saveReason = reason || 'cronograma-inteligente';
+  if (options.immediate && typeof CT.autoBackup === 'function') {
+    if (typeof CT.isSaveInProgress === 'function' && CT.isSaveInProgress()) {
+      const wait = typeof CT.waitForActiveSave === 'function' ? CT.waitForActiveSave() : Promise.resolve();
+      wait.finally(() => {
+        if (typeof CT.queueAutoSave === 'function') {
+          CT.queueAutoSave(saveReason, { delay: 200, toast: options.toast === true });
+        }
+      });
+      return;
+    }
+    CT.autoBackup({ reason: saveReason }).catch(() => {});
+    return;
+  }
+  if (typeof CT.queueAutoSave === 'function') {
+    CT.queueAutoSave(saveReason, { delay: options.delay ?? 500, toast: options.toast === true });
+  }
+}
+
+function readJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function clampNumber(value, min, max, fallback) {
+  const n = Number(String(value ?? '').replace(',', '.'));
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function loadConfig() {
+  const saved = readJson(configKey(), {});
+  return {
+    ...DEFAULT_CONFIG,
+    ...saved,
+    tipo: saved.tipo || '',
+    cicloModo: saved.cicloModo || 'sugerido',
+    agendadoSetupDone: !!saved.agendadoSetupDone,
+    agendadoSetupStep: clampNumber(saved.agendadoSetupStep, 1, 3, 1),
+    materiaAfinidade: saved.materiaAfinidade && typeof saved.materiaAfinidade === 'object' ? saved.materiaAfinidade : {},
+    ritmo: saved.ritmo || 'equilibrado',
+    horas: { ...DEFAULT_CONFIG.horas, ...(saved.horas || {}) }
+  };
+}
+
+function collectConfigFromUi() {
+  const horas = {};
+  DAY_LABELS.forEach(day => {
+    horas[day.key] = clampNumber(document.getElementById('hour_' + day.key)?.value, 0, 18, 0);
+  });
+  return {
+    tipo: config?.tipo || '',
+    cicloModo: config?.cicloModo || 'sugerido',
+    agendadoSetupDone: !!config?.agendadoSetupDone,
+    agendadoSetupStep: clampNumber(config?.agendadoSetupStep, 1, 3, 1),
+    materiaAfinidade: config?.materiaAfinidade || {},
+    ritmo: config?.ritmo || 'equilibrado',
+    horas,
+    revisaoPct: clampNumber(document.getElementById('cfgRevisao')?.value, 0, 80, DEFAULT_CONFIG.revisaoPct),
+    questoesPct: clampNumber(document.getElementById('cfgQuestoes')?.value, 0, 80, DEFAULT_CONFIG.questoesPct),
+    minutosTopico: clampNumber(document.getElementById('cfgTopico')?.value, 10, 240, DEFAULT_CONFIG.minutosTopico),
+    minutosSubtopico: clampNumber(document.getElementById('cfgSubtopico')?.value, 10, 240, DEFAULT_CONFIG.minutosSubtopico)
+  };
+}
+
+function salvarConfigCronograma() {
+  config = collectConfigFromUi();
+  persistCronogramaConfig('cronograma-ajustes', { immediate: true });
+  showToast('Cronograma recalculado com seus ajustes.');
+  render();
+}
+
+function resetarConfig() {
+  const tipoAtual = config?.tipo || '';
+  const cicloAtual = config?.cicloModo || 'sugerido';
+  const setupAtual = !!config?.agendadoSetupDone;
+  const stepAtual = clampNumber(config?.agendadoSetupStep, 1, 3, 1);
+  const afinidadeAtual = config?.materiaAfinidade || {};
+  const ritmoAtual = config?.ritmo || 'equilibrado';
+  config = {
+    ...JSON.parse(JSON.stringify(DEFAULT_CONFIG)),
+    tipo: tipoAtual,
+    cicloModo: cicloAtual,
+    agendadoSetupDone: setupAtual,
+    agendadoSetupStep: stepAtual,
+    materiaAfinidade: afinidadeAtual,
+    ritmo: ritmoAtual
+  };
+  persistCronogramaConfig('cronograma-restaurar-padrao', { immediate: true });
+  showToast('Configuração padrão restaurada.');
+  render();
+}
+
+function escolherTipoCronograma(tipo) {
+  const proximoTipo = tipo === 'ciclo' ? 'ciclo' : 'agendado';
+  config = {
+    ...loadConfig(),
+    tipo: proximoTipo,
+    cicloModo: proximoTipo === 'ciclo' ? (config?.cicloModo || 'sugerido') : 'agendado',
+    agendadoSetupDone: proximoTipo === 'agendado' ? false : !!config?.agendadoSetupDone,
+    agendadoSetupStep: proximoTipo === 'agendado' ? 1 : clampNumber(config?.agendadoSetupStep, 1, 3, 1)
+  };
+  persistCronogramaConfig('cronograma-escolha-formato', { delay: 300 });
+  showToast(proximoTipo === 'ciclo' ? 'Ciclo de Estudos ativado.' : 'Cronograma Agendado ativado.');
+  render();
+}
+
+function alterarTipoCronograma() {
+  config = { ...collectConfigFromUi(), tipo: '' };
+  persistCronogramaConfig('cronograma-alterar-formato', { delay: 300 });
+  render();
+}
+
+function setCicloModo(cicloModo) {
+  config = { ...collectConfigFromUi(), tipo: 'ciclo', cicloModo: cicloModo === 'livre' ? 'livre' : 'sugerido' };
+  persistCronogramaConfig('cronograma-ciclo-modo', { delay: 300 });
+  showToast(config.cicloModo === 'livre' ? 'Ciclo livre selecionado.' : 'Ciclo sugerido selecionado.');
+  render();
+}
+
+function refazerSetupAgendado() {
+  config = { ...collectConfigFromUi(), tipo: 'agendado', agendadoSetupDone: false, agendadoSetupStep: 1 };
+  persistCronogramaConfig('cronograma-refazer-perguntas', { delay: 300 });
+  render();
+}
+
+function showToast(text) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = text;
+  el.classList.add('visible');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => el.classList.remove('visible'), 2200);
+}
+
+function formatHours(value) {
+  const n = Number(value) || 0;
+  if (n === 0) return '0h';
+  const h = Math.floor(n);
+  const m = Math.round((n - h) * 60);
+  if (!m) return h + 'h';
+  if (!h) return m + 'min';
+  return h + 'h' + String(m).padStart(2, '0');
+}
+
+function formatMinutes(min) {
+  const n = Math.max(0, Math.round(Number(min) || 0));
+  const h = Math.floor(n / 60);
+  const m = n % 60;
+  if (h && m) return h + 'h' + String(m).padStart(2, '0');
+  if (h) return h + 'h';
+  return m + 'min';
+}
+
+function formatDecimal(value, digits = 1) {
+  const n = Number(value) || 0;
+  return n.toFixed(digits).replace('.', ',');
+}
+
+function roundedCount(value) {
+  return Math.max(0, Math.round(Number(value) || 0));
+}
+
+function formatTopicCount(value) {
+  const n = roundedCount(value);
+  return n + ' ' + (n === 1 ? 'tópico' : 'tópicos');
+}
+
+function formatTopicRate(value) {
+  const n = roundedCount(value);
+  return n + ' ' + (n === 1 ? 'tópico/dia' : 'tópicos/dia');
+}
+
+function priorityTierLabel(value) {
+  const n = Number(value) || 0;
+  if (n >= 70) return 'Prioridade Máxima';
+  if (n >= 55) return 'Prioridade Alta';
+  if (n >= 40) return 'Prioridade Média';
+  return 'Prioridade Baixa';
+}
+
+function formatDateBR(date) {
+  if (!date) return '-';
+  return date.toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit' });
+}
+
+function totalWeeklyHours(cfg) {
+  return DAY_LABELS.reduce((acc, day) => acc + (Number(cfg.horas[day.key]) || 0), 0);
+}
+
+function numOrNull(value) {
+  if (value === null || value === undefined || value === '') return null;
+  const n = Number(String(value).replace(',', '.'));
+  return Number.isFinite(n) ? n : null;
+}
+
+function normalizePainelConfig() {
+  const raw = readJson('ct_config_prova_' + cId, { groups: [] }) || {};
+  const configProva = { ...raw };
+  if (Array.isArray(configProva.geral) || Array.isArray(configProva.especifico)) {
+    configProva.groups = [];
+    if (Array.isArray(configProva.geral)) configProva.groups.push({ id:'geral', name:'Conhecimentos Gerais', items: configProva.geral });
+    if (Array.isArray(configProva.especifico)) configProva.groups.push({ id:'especifico', name:'Conhecimentos Específicos', items: configProva.especifico });
+  }
+  configProva.groups = Array.isArray(configProva.groups) ? configProva.groups : [];
+  configProva.scoringMode = ['cebraspe', 'media_areas'].includes(configProva.scoringMode) ? configProva.scoringMode : 'tradicional';
+  return configProva;
+}
+
+function groupUsesPoolScoring(group, scoringMode) {
+  return Array.isArray(group.items) && group.items.length && group.items.some(item =>
+    numOrNull(item.q) == null || (scoringMode !== 'cebraspe' && numOrNull(item.w) == null)
+  );
+}
+
+function getPainelMeta(materias) {
+  const prova = normalizePainelConfig();
+  const map = new Map();
+  const materiaById = new Map(materias.map(m => [String(m.id), m]));
+  let totalPontos = 0;
+  let totalQuestoes = 0;
+  const isCespe = prova.scoringMode === 'cebraspe';
+  const isAreaMean = prova.scoringMode === 'media_areas';
+
+  prova.groups.forEach((group, groupIndex) => {
+    const items = Array.isArray(group.items) ? group.items : [];
+    if (!items.length) return;
+    if (groupUsesPoolScoring(group, prova.scoringMode)) {
+      const blocoQuestoes = Math.max(0, numOrNull(group.q) || 0);
+      const blocoPeso = Math.max(0, numOrNull(group.w) || 1);
+      const validItems = items.map(item => materiaById.get(String(item.id))).filter(Boolean);
+      if (!validItems.length) return;
+      const pontos = isAreaMean ? blocoPeso * 10 : (isCespe ? blocoQuestoes : blocoQuestoes * blocoPeso);
+      const qEach = blocoQuestoes / validItems.length;
+      const pEach = pontos / validItems.length;
+      validItems.forEach(materia => {
+        const row = map.get(String(materia.id)) || { questoes:0, pontos:0 };
+        row.questoes += qEach;
+        row.pontos += pEach;
+        map.set(String(materia.id), row);
+      });
+      totalQuestoes += blocoQuestoes;
+      totalPontos += pontos;
+      return;
+    }
+
+    items.forEach(item => {
+      const materia = materiaById.get(String(item.id));
+      if (!materia) return;
+      const q = Math.max(0, numOrNull(item.q) || 0);
+      const w = Math.max(0, numOrNull(item.w) || 1);
+      if (!q) return;
+      const pontos = isAreaMean ? w * 10 : (isCespe ? q : q * w);
+      const row = map.get(String(materia.id)) || { questoes:0, pontos:0 };
+      row.questoes += q;
+      row.pontos += pontos;
+      map.set(String(materia.id), row);
+      totalQuestoes += q;
+      totalPontos += pontos;
+    });
+  });
+
+  if (!map.size && materias.length) {
+    materias.forEach(m => map.set(String(m.id), { questoes:1, pontos:1 }));
+    totalQuestoes = materias.length;
+    totalPontos = materias.length;
+  }
+
+  map.forEach(row => {
+    row.share = totalPontos > 0 ? row.pontos / totalPontos : 0;
+  });
+
+  return { map, totalPontos, totalQuestoes, hasPanel: prova.groups.length > 0 };
+}
+
+function sortByTimeDesc(a, b) {
+  const ad = String(a.horaInicio || a.createdAt || a.data || '');
+  const bd = String(b.horaInicio || b.createdAt || b.data || '');
+  return bd.localeCompare(ad);
+}
+
+function calcRecentStats(entries, limit) {
+  let remaining = limit || 30;
+  let resolvidas = 0;
+  let acertos = 0;
+  let erros = 0;
+  (entries || []).slice().sort(sortByTimeDesc).forEach(q => {
+    if (remaining <= 0) return;
+    const total = Math.max(0, Number(q.resolvidas) || 0);
+    if (!total) return;
+    const take = Math.min(remaining, total);
+    const ratio = take / total;
+    resolvidas += take;
+    acertos += (Number(q.acertos) || 0) * ratio;
+    erros += (Number(q.erros) || 0) * ratio;
+    remaining -= take;
+  });
+  const pct = resolvidas > 0 ? Math.round((acertos / resolvidas) * 100) : null;
+  return { resolvidas: Math.round(resolvidas), acertos: Math.round(acertos), erros: Math.round(erros), pct };
+}
+
+function classifyPerformance(general, recent) {
+  if (!general || !general.resolvidas) return { key:'sem_amostra', label:'sem amostra', className:'neutral' };
+  if (!recent || recent.resolvidas < Math.min(10, general.resolvidas)) return { key:'amostra_baixa', label:'amostra baixa', className:'neutral' };
+  if (general.pct < 75 && recent.pct >= 80) return { key:'recuperacao', label:'em recuperação', className:'recovery' };
+  if (general.pct >= 80 && recent.pct < 70) return { key:'queda', label:'queda recente', className:'drop' };
+  if (recent.pct >= 90) return { key:'dominando', label:'dominando', className:'dominate' };
+  if (recent.pct < 70) return { key:'dificuldade', label:'atenção', className:'warning' };
+  return { key:'estavel', label:'estável', className:'neutral' };
+}
+
+function getSimMateriaStats(materiaId) {
+  const sims = (CT.getSimulados(cId) || [])
+    .filter(sim => sim && sim.tipo !== 'pendente')
+    .sort((a, b) => String(a.criadoEm || '').localeCompare(String(b.criadoEm || '')));
+  const values = [];
+  sims.forEach(sim => {
+    let pct = null;
+    if (sim.desempenhoPainel && Array.isArray(sim.desempenhoPainel.materias)) {
+      const row = sim.desempenhoPainel.materias.find(item => String(item.materiaId) === String(materiaId));
+      if (row && Number.isFinite(Number(row.pct))) pct = Number(row.pct);
+    } else if (sim.notasMaterias && sim.notasMaterias[materiaId] != null) {
+      pct = Number(sim.notasMaterias[materiaId]);
+    }
+    if (Number.isFinite(pct)) values.push({ pct, sim });
+  });
+  if (!values.length) return { ultimo:null, media:null, count:0 };
+  const media = Math.round(values.reduce((acc, item) => acc + item.pct, 0) / values.length);
+  return { ultimo: Math.round(values[values.length - 1].pct), media, count: values.length };
+}
+
+function getUnitQuestions(allQuestions, unit) {
+  return allQuestions.filter(q => {
+    if (unit.subtopId) return (q.subtopId || q.subtopicoId) === unit.subtopId;
+    if (unit.topicoId) return q.topicoId === unit.topicoId && !(q.subtopId || q.subtopicoId);
+    return q.materiaId === unit.materiaId;
+  });
+}
+
+function getUnitSessions(allSessions, unit) {
+  return allSessions.filter(s => {
+    if (unit.subtopId) return (s.subtopId || s.subtopicoId) === unit.subtopId;
+    if (unit.topicoId) return s.topicoId === unit.topicoId && !(s.subtopId || s.subtopicoId);
+    return s.materiaId === unit.materiaId;
+  });
+}
+
+function getMateriaAffinity(materiaId) {
+  const n = Number(config?.materiaAfinidade?.[materiaId]);
+  return Number.isFinite(n) ? Math.min(5, Math.max(1, n)) : 3;
+}
+
+function estimateUnitMinutes(unit, meta, maxShare) {
+  const affinity = getMateriaAffinity(unit.materiaId);
+  const relevance = Math.max(0.12, Math.min(1, ((meta.share || 0) / maxShare) || 0.35));
+  const affinityMultiplier = { 1:1.35, 2:1.18, 3:1, 4:.86, 5:.72 }[affinity] || 1;
+  const rhythmMultiplier = config.ritmo === 'conservador' ? 1.12 : (config.ritmo === 'intensivo' ? .9 : 1);
+  const trendBonus = ['dificuldade', 'queda'].includes(unit.signal?.key) ? 10 : 0;
+  const typeBonus = unit.tipo === 'materia' ? 8 : (unit.tipo === 'topico' ? 4 : 0);
+  const raw = (24 + (relevance * 42) + trendBonus + typeBonus) * affinityMultiplier * rhythmMultiplier;
+  return Math.round(Math.max(20, Math.min(95, raw)));
+}
+
+function dateKey(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + d;
+}
+
+function addDays(date, amount) {
+  const next = new Date(date);
+  next.setDate(next.getDate() + amount);
+  next.setHours(0, 0, 0, 0);
+  return next;
+}
+
+function daysBetween(start, end) {
+  if (!start || !end) return null;
+  const a = new Date(start); a.setHours(0, 0, 0, 0);
+  const b = new Date(end); b.setHours(0, 0, 0, 0);
+  return Math.max(1, Math.ceil((b - a) / 86400000) + 1);
+}
+
+function buildAgendadoSchedule(remainingUnits) {
+  const remaining = (remainingUnits || []).slice().sort((a, b) => b.priority - a.priority);
+  const normalizeMatterName = (name) => String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const isConstancyMatter = (name) => /\b(matematica|raciocinio|logica|estatistica|financeira|contabilidade|quantitativa)\b/.test(normalizeMatterName(name));
+  const materiaRows = Array.from(remaining.reduce((map, unit) => {
+    const key = unit.materiaId || 'sem-materia';
+    const row = map.get(key) || { materiaId:key, nome:unit.materiaNome || '', totalPriority:0, maxPriority:0, count:0, totalEstimate:0 };
+    row.count += 1;
+    row.totalPriority += Number(unit.priority) || 0;
+    row.totalEstimate += Number(unit.estimateMinutes || unit.minutes) || 0;
+    row.maxPriority = Math.max(row.maxPriority, Number(unit.priority) || 0);
+    if (!row.nome && unit.materiaNome) row.nome = unit.materiaNome;
+    map.set(key, row);
+    return map;
+  }, new Map()).values()).map(row => ({
+    ...row,
+    avgPriority: row.count ? row.totalPriority / row.count : 0,
+    avgEstimate: row.count ? row.totalEstimate / row.count : 0,
+    constancy: isConstancyMatter(row.nome),
+    affinity: getMateriaAffinity(row.materiaId)
+  })).sort((a, b) => (b.avgPriority - a.avgPriority) || (b.maxPriority - a.maxPriority));
+  materiaRows.forEach(row => {
+    const difficultyBoost = Math.max(0, 4 - row.affinity) * 14;
+    const volumeBoost = Math.min(24, Math.log2(row.count + 1) * 7);
+    const constancyBoost = row.constancy ? 58 : 0;
+    row.supportWeight = row.avgPriority + (row.maxPriority * 0.35) + volumeBoost + difficultyBoost + constancyBoost;
+  });
+  const materiaIndex = new Map(materiaRows.map(row => [String(row.materiaId), row]));
+  const coreMatterLimit = Math.min(
+    materiaRows.length,
+    Math.max(1, Math.ceil(materiaRows.length * 0.35), materiaRows.length >= 4 ? 3 : 1)
+  );
+  const coreMatterIds = new Set(materiaRows.slice(0, coreMatterLimit).map(row => row.materiaId));
+  const scheduledByMateria = new Map();
+  const lastDayByMateria = new Map();
+
+  function unitFits(unit, capacity, hasItems) {
+    if (!unit) return false;
+    return unit.estimateMinutes <= capacity + (hasItems ? 10 : 20);
+  }
+
+  function pickScheduleUnit({ support, capacity, usedMateria, dayIndex, hasItems }) {
+    let candidates = remaining
+      .map((unit, index) => ({ unit, index }))
+      .filter(item => unitFits(item.unit, capacity, hasItems));
+    if (!candidates.length) return null;
+
+    const unusedCandidates = candidates.filter(item => !usedMateria.has(item.unit.materiaId));
+    if (unusedCandidates.length) candidates = unusedCandidates;
+
+    if (support) {
+      const supportCandidates = candidates.filter(item => !coreMatterIds.has(item.unit.materiaId));
+      if (supportCandidates.length) candidates = supportCandidates;
+      candidates.sort((a, b) => {
+        const supportScore = item => {
+          const id = String(item.unit.materiaId);
+          const row = materiaIndex.get(id);
+          const count = scheduledByMateria.get(item.unit.materiaId) || 0;
+          const last = lastDayByMateria.has(item.unit.materiaId) ? lastDayByMateria.get(item.unit.materiaId) : null;
+          const gap = last == null ? 7 : Math.max(0, dayIndex - last);
+          const dueBonus = Math.min(28, gap * 4);
+          const base = row?.supportWeight || item.unit.priority || 1;
+          return (base / (1 + (count * .72))) + dueBonus + ((item.unit.priority || 0) * .12);
+        };
+        const scoreDelta = supportScore(b) - supportScore(a);
+        if (Math.abs(scoreDelta) > .01) return scoreDelta;
+        return b.unit.priority - a.unit.priority;
+      });
+    } else {
+      candidates.sort((a, b) => {
+        const aCore = coreMatterIds.has(a.unit.materiaId) ? 0 : 1;
+        const bCore = coreMatterIds.has(b.unit.materiaId) ? 0 : 1;
+        if (aCore !== bCore) return aCore - bCore;
+        return b.unit.priority - a.unit.priority;
+      });
+    }
+
+    const selected = candidates[0];
+    const [unit] = remaining.splice(selected.index, 1);
+    unit.scheduleLane = support && !coreMatterIds.has(unit.materiaId) ? 'support' : 'core';
+    scheduledByMateria.set(unit.materiaId, (scheduledByMateria.get(unit.materiaId) || 0) + 1);
+    lastDayByMateria.set(unit.materiaId, dayIndex);
+    return unit;
+  }
+
+  const days = [];
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  for (let i = 0; i < 420 && remaining.length; i++) {
+    const date = addDays(today, i);
+    const dayKey = JS_DAY_TO_KEY[date.getDay()];
+    const hours = Number(config.horas[dayKey]) || 0;
+    if (hours <= 0) continue;
+    const reserved = Math.min(.85, Math.max(0, (config.revisaoPct + config.questoesPct) / 100));
+    let capacity = Math.max(20, hours * 60 * (1 - reserved));
+    const items = [];
+    const usedMateria = new Set();
+    const projectedSlots = Math.max(1, Math.round(capacity / 45));
+    const supportTarget = projectedSlots >= 3 ? Math.max(1, Math.ceil(projectedSlots * 0.25)) : 0;
+    let supportPicked = 0;
+    let safety = 0;
+    while (remaining.length && capacity >= 18 && safety < 30) {
+      safety += 1;
+      const shouldSupport = supportPicked < supportTarget && items.length >= 1;
+      let unit = pickScheduleUnit({
+        support: shouldSupport,
+        capacity,
+        usedMateria,
+        dayIndex: i,
+        hasItems: items.length > 0
+      });
+      if (!unit && shouldSupport) {
+        unit = pickScheduleUnit({
+          support: false,
+          capacity,
+          usedMateria,
+          dayIndex: i,
+          hasItems: items.length > 0
+        });
+      } else if (!unit && !shouldSupport) {
+        unit = pickScheduleUnit({
+          support: true,
+          capacity,
+          usedMateria,
+          dayIndex: i,
+          hasItems: items.length > 0
+        });
+      }
+      if (!unit) break;
+      items.push(unit);
+      usedMateria.add(unit.materiaId);
+      if (unit.scheduleLane === 'support') supportPicked += 1;
+      capacity -= unit.estimateMinutes;
+    }
+    if (items.length) {
+      days.push({ date, key: dateKey(date), dayKey, hours, items });
+    }
+  }
+  const scheduledUnits = days.reduce((acc, day) => acc + day.items.length, 0);
+  const studyDaysUsed = days.length;
+  const finishDate = days.length ? days[days.length - 1].date : null;
+  return {
+    days,
+    finishDate,
+    scheduledUnits,
+    studyDaysUsed,
+    avgUnitsPerStudyDay: studyDaysUsed ? scheduledUnits / studyDaysUsed : 0
+  };
+}
+
+function buildDiagnostic() {
+  const concurso = CT.getConcurso(cId);
+  const materias = CT.getMaterias(cId) || [];
+  const allQuestions = CT.getQuestoes({ concursoId: cId }) || [];
+  const allSessions = CT.getSessoes({ concursoId: cId }) || [];
+  const painel = getPainelMeta(materias);
+  const maxShare = Math.max(...materias.map(m => (painel.map.get(String(m.id)) || {}).share || 0), 0.01);
+  const units = [];
+
+  materias.forEach(materia => {
+    const topicos = CT.getTopicos(materia.id) || [];
+    if (!topicos.length) {
+      units.push({
+        id:'mat:' + materia.id,
+        tipo:'materia',
+        materiaId:materia.id,
+        materiaNome:materia.nome,
+        topicoId:null,
+        subtopId:null,
+        topicoNome:materia.nome,
+        subtopicoNome:'',
+        nome:materia.nome,
+        done:false,
+        doneAt:'',
+        minutes:config.minutosTopico
+      });
+      return;
+    }
+    topicos.forEach(topico => {
+      const subs = CT.getSubtopicos(topico.id) || [];
+      if (subs.length) {
+        subs.forEach(sub => {
+          units.push({
+            id:'sub:' + sub.id,
+            tipo:'subtopico',
+            materiaId:materia.id,
+            materiaNome:materia.nome,
+            topicoId:topico.id,
+            subtopId:sub.id,
+            topicoNome:topico.nome || 'Tópico',
+            subtopicoNome:sub.nome || 'Subtópico',
+            nome:sub.nome || 'Subtópico',
+            done:!!sub.estudado,
+            doneAt:sub.estudadoEm || '',
+            minutes:config.minutosSubtopico
+          });
+        });
+      } else {
+        units.push({
+          id:'top:' + topico.id,
+          tipo:'topico',
+          materiaId:materia.id,
+          materiaNome:materia.nome,
+          topicoId:topico.id,
+          subtopId:null,
+          topicoNome:topico.nome || 'Tópico',
+          subtopicoNome:'',
+          nome:topico.nome || 'Tópico',
+          done:!!topico.estudado,
+          doneAt:topico.estudadoEm || '',
+          minutes:config.minutosTopico
+        });
+      }
+    });
+  });
+
+  units.forEach(unit => {
+    const qs = getUnitQuestions(allQuestions, unit);
+    const sessoes = getUnitSessions(allSessions, unit);
+    unit.questions = qs;
+    unit.general = CT.calcStats(qs);
+    unit.recent = calcRecentStats(qs, 30);
+    unit.signal = classifyPerformance(unit.general, unit.recent);
+    unit.seconds = CT.totalSegundos(sessoes);
+    unit.metricas = CT.somarMetricasSessoes ? CT.somarMetricasSessoes(sessoes) : { paginasPdf:0, videoMinutos:0 };
+    const meta = painel.map.get(String(unit.materiaId)) || { share: 0 };
+    unit.estimateMinutes = estimateUnitMinutes(unit, meta, maxShare);
+    unit.loadPoints = unit.estimateMinutes / 45;
+    unit.minutes = unit.estimateMinutes;
+    const weightScore = ((meta.share || 0) / maxShare) * 34;
+    const difficultyBase = unit.recent.resolvidas >= 8 ? (100 - (unit.recent.pct || 0)) : (unit.general.pct != null ? 100 - unit.general.pct : 45);
+    const difficultyScore = Math.max(0, Math.min(28, difficultyBase * 0.28));
+    const coverageScore = unit.done ? 0 : 24;
+    const trendScore = ['dificuldade', 'queda'].includes(unit.signal.key) ? 12 : (unit.signal.key === 'recuperacao' ? 5 : 0);
+    unit.priority = Math.round(weightScore + difficultyScore + coverageScore + trendScore);
+  });
+
+  const materiasRows = materias.map(materia => {
+    const qs = allQuestions.filter(q => q.materiaId === materia.id);
+    const sessoes = allSessions.filter(s => s.materiaId === materia.id);
+    const materiaUnits = units.filter(u => u.materiaId === materia.id);
+    const meta = painel.map.get(String(materia.id)) || { share: 0, questoes: 0, pontos: 0 };
+    const general = CT.calcStats(qs);
+    const recent = calcRecentStats(qs, 30);
+    const signal = classifyPerformance(general, recent);
+    const doneUnits = materiaUnits.filter(u => u.done).length;
+    const totalUnits = materiaUnits.length;
+    const remainingUnits = Math.max(0, totalUnits - doneUnits);
+    const sim = getSimMateriaStats(materia.id);
+    const coveragePct = totalUnits ? Math.round((doneUnits / totalUnits) * 100) : 0;
+    const weightScore = ((meta.share || 0) / maxShare) * 35;
+    const coverageScore = totalUnits ? (remainingUnits / totalUnits) * 25 : 12;
+    const difficultyBase = recent.resolvidas >= 8 ? (100 - (recent.pct || 0)) : (general.pct != null ? 100 - general.pct : 45);
+    const simRisk = sim.ultimo != null && sim.ultimo < 70 ? 8 : 0;
+    const priority = Math.round(weightScore + coverageScore + Math.max(0, Math.min(25, difficultyBase * 0.25)) + simRisk);
+    return {
+      materia,
+      meta,
+      general,
+      recent,
+      signal,
+      sim,
+      seconds: CT.totalSegundos(sessoes),
+      totalUnits,
+      doneUnits,
+      remainingUnits,
+      coveragePct,
+      priority
+    };
+  }).sort((a, b) => b.priority - a.priority);
+
+  const remainingUnits = units.filter(u => !u.done);
+  const remainingMinutes = remainingUnits.reduce((acc, unit) => acc + (unit.estimateMinutes || unit.minutes || 0), 0);
+  const remainingLoadPoints = remainingUnits.reduce((acc, unit) => acc + (unit.loadPoints || 0), 0);
+  const weeklyHours = totalWeeklyHours(config);
+  const weeklyMinutes = weeklyHours * 60;
+  const advanceMinutes = Math.max(0, weeklyMinutes * (1 - (config.revisaoPct / 100) - (config.questoesPct / 100)));
+  const schedule = config.tipo === 'agendado' ? buildAgendadoSchedule(remainingUnits) : null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const daysToFinish = schedule ? daysBetween(today, schedule.finishDate) : (advanceMinutes > 0 ? Math.ceil(remainingMinutes / (advanceMinutes / 7)) : null);
+  const todayKeyName = JS_DAY_TO_KEY[new Date().getDay()];
+  const todayMinutes = (Number(config.horas[todayKeyName]) || 0) * 60;
+  const alerts = units.filter(u => ['dificuldade', 'queda'].includes(u.signal.key)).length;
+
+  return {
+    concurso,
+    materias: materiasRows,
+    units: units.sort((a, b) => b.priority - a.priority),
+    painel,
+    totalUnits: units.length,
+    doneUnits: units.filter(u => u.done).length,
+    remainingUnits: remainingUnits.length,
+    remainingMinutes,
+    remainingLoadPoints,
+    weeklyHours,
+    weeklyMinutes,
+    advanceMinutes,
+    schedule,
+    avgUnitsPerStudyDay: schedule ? schedule.avgUnitsPerStudyDay : 0,
+    weeklyStudyDays: DAY_LABELS.filter(day => (Number(config.horas[day.key]) || 0) > 0).length,
+    daysToFinish,
+    todayKeyName,
+    todayMinutes,
+    alerts
+  };
+}
+
+function applySidebar(concurso) {
+  if (!concurso) return;
+  document.getElementById('sideNome').textContent = concurso.nome || '-';
+  document.getElementById('sideBanca').textContent = concurso.banca || '-';
+  const logoEl = document.getElementById('sideLogoImg');
+  if (logoEl) {
+    if (concurso.logoPath) logoEl.innerHTML = '<img src="' + concurso.logoPath + '?t=' + Date.now() + '" style="width:100%;height:100%;object-fit:cover;border-radius:5px">';
+    else if (concurso.logoBase64) logoEl.innerHTML = '<img src="' + concurso.logoBase64 + '" style="width:100%;height:100%;object-fit:cover;border-radius:5px">';
+    else if (concurso.logoEmoji) logoEl.textContent = concurso.logoEmoji;
+  }
+  const box = document.querySelector('.timer-box');
+  if (!box) return;
+  if (concurso.preEdital) {
+    const coberto = Number(concurso.coberto || 0);
+    const rocket = CT.renderCoverageRocket
+      ? CT.renderCoverageRocket(concurso, 30, 'vertical-align:0;')
+      : '<span aria-hidden="true" style="font-size:24px;line-height:1">&#128640;</span>';
+    box.style.padding = '12px 12px 10px';
+    box.innerHTML = ''
+      + '<div style="display:flex;flex-direction:column;align-items:center;gap:6px">'
+      +   '<div style="font-size:12px;font-weight:700;color:var(--accent2);text-transform:uppercase;letter-spacing:1.5px">&#10022; PRE-EDITAL</div>'
+      +   '<div style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;color:var(--text3)">'
+      +     rocket
+      +     '<span style="color:var(--text)">coberto</span>'
+      +     '<span style="color:var(--accent2);font-weight:800">&times;' + coberto + '</span>'
+      +   '</div>'
+      + '</div>';
+    return;
+  }
+
+  const dias = CT.diasRestantes(concurso);
+  const cor = dias == null ? 'var(--accent)' : dias <= 7 ? 'var(--red)' : dias <= 30 ? 'var(--orange)' : 'var(--accent)';
+  const cobHtml = Number(concurso.coberto || 0) > 0
+    ? '<div style="margin-top:5px;border-top:1px solid var(--border);padding-top:5px;display:flex;flex-direction:column;align-items:center;">'
+      + '<div style="font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.5px">&#10022; Pós-Edital</div>'
+      + '<div style="font-size:11px;font-weight:600;color:var(--text3);display:inline-flex;align-items:center;gap:4px">'
+      + (CT.renderCoverageRocket ? CT.renderCoverageRocket(concurso, 18) : '<span aria-hidden="true">&#128640;</span>')
+      + ' Coberto <span style="color:var(--accent2)">&times;' + Number(concurso.coberto || 0) + '</span></div>'
+      + '</div>'
+    : '';
+  box.style.padding = '8px 10px';
+  box.innerHTML = '<div class="timer-num" id="sideTimer">' + (dias != null ? dias : '-') + '</div><div class="timer-label" id="sideTimerLabel">dias para a prova</div>' + cobHtml;
+  const timer = document.getElementById('sideTimer');
+  if (timer) timer.style.color = cor;
+}
+
+function renderConfigUi() {
+  const weekGrid = document.getElementById('weekGrid');
+  weekGrid.innerHTML = DAY_LABELS.map(day => `
+    <div class="day-box">
+      <div class="day-label">${day.label}</div>
+      <input class="hour-input" id="hour_${day.key}" type="number" min="0" max="18" step="0.25" value="${config.horas[day.key] ?? 0}">
+    </div>
+  `).join('');
+  document.getElementById('cfgRevisao').value = config.revisaoPct;
+  document.getElementById('cfgQuestoes').value = config.questoesPct;
+  document.getElementById('cfgTopico').value = config.minutosTopico;
+  document.getElementById('cfgSubtopico').value = config.minutosSubtopico;
+  const topicoField = document.getElementById('cfgTopico')?.closest('.field');
+  const subtopicoField = document.getElementById('cfgSubtopico')?.closest('.field');
+  if (topicoField) topicoField.style.display = config.tipo === 'agendado' ? 'none' : '';
+  if (subtopicoField) subtopicoField.style.display = config.tipo === 'agendado' ? 'none' : '';
+}
+
+function renderSetupWeekGrid() {
+  return `
+    <div class="week-grid">
+      ${DAY_LABELS.map(day => `
+        <div class="day-box">
+          <div class="day-label">${day.label}</div>
+          <input class="hour-input" id="setup_hour_${day.key}" type="number" min="0" max="18" step="0.25" value="${config.horas[day.key] ?? 0}">
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function affinityOptions(value) {
+  const options = [
+    { value:1, label:'Tenho muita dificuldade' },
+    { value:2, label:'Tenho dificuldade' },
+    { value:3, label:'Neutro' },
+    { value:4, label:'Tenho facilidade' },
+    { value:5, label:'Domino bem' }
+  ];
+  return options.map(opt => `<option value="${opt.value}" ${Number(value) === opt.value ? 'selected' : ''}>${opt.label}</option>`).join('');
+}
+
+function renderSetupProgress(step) {
+  const items = [
+    { n:1, label:'Passo 1', title:'Prioridades' },
+    { n:2, label:'Passo 2', title:'Disponibilidade' },
+    { n:3, label:'Passo 3', title:'Afinidade' }
+  ];
+  return `
+    <div class="setup-progress">
+      ${items.map(item => `
+        <div class="setup-progress-step ${item.n === step ? 'active' : (item.n < step ? 'done' : '')}">
+          <div class="setup-progress-label">${item.label}</div>
+          <div class="setup-progress-title">${item.title}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderAgendadoSetup() {
+  const el = document.getElementById('setupContent');
+  if (!el) return;
+  const step = clampNumber(config.agendadoSetupStep, 1, 3, 1);
+  const focusRows = state.materias.slice()
+    .sort((a, b) => ((b.meta.share || 0) - (a.meta.share || 0)) || (b.priority - a.priority))
+    .slice(0, 6);
+  const focusHtml = focusRows.length ? focusRows.map(row => {
+    const share = Math.round((row.meta.share || 0) * 100);
+    const meta = [
+      share ? share + '% do peso estimado' : 'peso igual',
+      formatTopicCount(row.totalUnits),
+      row.meta.questoes ? Math.round(row.meta.questoes) + ' questões no painel' : ''
+    ].filter(Boolean).join(' | ');
+    return `
+      <div class="focus-row">
+        <div style="min-width:0">
+          <div class="focus-name">${escapeHtml(row.materia.nome)}</div>
+          <div class="focus-meta">${escapeHtml(meta)}</div>
+        </div>
+        <div class="focus-score">${priorityTierLabel(row.priority)}</div>
+      </div>
+    `;
+  }).join('') : '<div class="empty">Configure matérias e painel de prova para uma leitura mais precisa.</div>';
+
+  const affinityRows = state.materias.map(row => {
+    const current = getMateriaAffinity(row.materia.id);
+    const meta = [
+      formatTopicCount(row.totalUnits),
+      row.meta.questoes ? Math.round(row.meta.questoes) + ' questões' : 'sem questões no painel',
+      row.general.resolvidas ? 'geral ' + pctText(row.general) : 'sem histórico'
+    ].join(' | ');
+    return `
+      <div class="affinity-row">
+        <div style="min-width:0">
+          <div class="affinity-name">${escapeHtml(row.materia.nome)}</div>
+          <div class="affinity-meta">${escapeHtml(meta)}</div>
+        </div>
+        <select class="affinity-select" data-setup-affinity="${escapeHtml(row.materia.id)}">
+          ${affinityOptions(current)}
+        </select>
+      </div>
+    `;
+  }).join('');
+  const steps = {
+    1: `
+      <section class="setup-card setup-step-card">
+        <div class="setup-card-head">
+          <div class="setup-card-title">Matérias que mais devem puxar o cronograma</div>
+          <div class="setup-card-sub">Primeiro, o Track mostra de onde veio a prioridade inicial.</div>
+        </div>
+        <div class="setup-card-body">
+          <div class="setup-explain"><strong>Por que isso importa?</strong> Em concurso, nem toda matéria deve receber o mesmo tratamento. O calendário começa olhando peso no painel de prova, quantidade de tópicos do edital, questões registradas e desempenho. Assim, uma matéria muito cobrada não fica perdida no meio de assuntos menores.</div>
+          <div class="focus-list">${focusHtml}</div>
+        </div>
+      </section>
+      <div class="setup-actions">
+        <button class="btn" type="button" onclick="voltarEscolhaCronograma()">Voltar</button>
+        <button class="btn primary" type="button" onclick="avancarSetupAgendado(2)">Entendi, continuar</button>
+      </div>
+    `,
+    2: `
+      <section class="setup-card setup-step-card">
+        <div class="setup-card-head">
+          <div class="setup-card-title">Disponibilidade real</div>
+          <div class="setup-card-sub">Agora diga em quais dias existe espaço para o calendário trabalhar.</div>
+        </div>
+        <div class="setup-card-body">
+          <div class="setup-explain"><strong>Por que isso importa?</strong> As horas não fecham o edital sozinhas. Elas servem para limitar o quanto cabe em cada dia. Se você tem pouco tempo na terça, o Track coloca menos tópicos ali; se tem mais tempo no sábado, ele pode antecipar tópicos sem quebrar o ritmo.</div>
+          ${renderSetupWeekGrid()}
+          <div class="config-grid">
+            <div class="field">
+              <label for="setupRitmo">Ritmo de montagem</label>
+              <select id="setupRitmo" class="setup-select">
+                <option value="conservador" ${config.ritmo === 'conservador' ? 'selected' : ''}>Conservador</option>
+                <option value="equilibrado" ${config.ritmo === 'equilibrado' ? 'selected' : ''}>Equilibrado</option>
+                <option value="intensivo" ${config.ritmo === 'intensivo' ? 'selected' : ''}>Intensivo</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="setupQuestoes">Reserva questões (%)</label>
+              <input id="setupQuestoes" type="number" min="0" max="80" step="5" value="${config.questoesPct}">
+            </div>
+          </div>
+        </div>
+      </section>
+      <div class="setup-actions">
+        <button class="btn" type="button" onclick="voltarSetupAgendado()">Voltar</button>
+        <button class="btn primary" type="button" onclick="avancarSetupAgendado(3)">Salvar disponibilidade</button>
+      </div>
+    `,
+    3: `
+      <section class="setup-card setup-step-card">
+        <div class="setup-card-head">
+          <div class="setup-card-title">Afinidade por matéria</div>
+          <div class="setup-card-sub">Por último, ajuste o cronograma ao seu nível real de conforto.</div>
+        </div>
+        <div class="setup-card-body">
+          <div class="setup-explain"><strong>Por que isso importa?</strong> Duas pessoas com o mesmo edital não estudam do mesmo jeito. Se uma matéria é difícil para você, o Track aumenta tempo e recorrência. Se ela é fácil e tem pouco peso, ele reduz o espaço sem abandonar revisões e questões.</div>
+          <div class="affinity-list">${affinityRows || '<div class="empty">Nenhuma matéria cadastrada.</div>'}</div>
+        </div>
+      </section>
+      <div class="setup-actions">
+        <button class="btn" type="button" onclick="voltarSetupAgendado()">Voltar</button>
+        <button class="btn primary" type="button" onclick="salvarSetupAgendado()">Montar calendário</button>
+      </div>
+    `
+  };
+
+  el.innerHTML = `
+    <div class="setup-shell">
+      <div class="setup-hero">
+        <div class="setup-title">Antes de montar o Cronograma Agendado</div>
+        <div class="setup-copy">Vamos em partes. O Track monta o calendário por tópicos do edital, usando suas respostas para entender prioridade, capacidade diária e dificuldade real de cada matéria.</div>
+      </div>
+      ${renderSetupProgress(step)}
+      ${steps[step]}
+    </div>
+  `;
+}
+
+function collectSetupHours() {
+  const horas = {};
+  DAY_LABELS.forEach(day => {
+    const input = document.getElementById('setup_hour_' + day.key);
+    horas[day.key] = input ? clampNumber(input.value, 0, 18, 0) : (Number(config.horas[day.key]) || 0);
+  });
+  return horas;
+}
+
+function collectSetupAffinity() {
+  const materiaAfinidade = { ...(config.materiaAfinidade || {}) };
+  document.querySelectorAll('[data-setup-affinity]').forEach(select => {
+    materiaAfinidade[select.dataset.setupAffinity] = clampNumber(select.value, 1, 5, 3);
+  });
+  return materiaAfinidade;
+}
+
+function collectSetupAvailability() {
+  return {
+    horas: collectSetupHours(),
+    ritmo: document.getElementById('setupRitmo')?.value || config.ritmo || 'equilibrado',
+    questoesPct: clampNumber(document.getElementById('setupQuestoes')?.value, 0, 80, config.questoesPct)
+  };
+}
+
+function avancarSetupAgendado(nextStep) {
+  const current = clampNumber(config.agendadoSetupStep, 1, 3, 1);
+  const patch = {};
+  if (current === 2) Object.assign(patch, collectSetupAvailability());
+  if (current === 3) patch.materiaAfinidade = collectSetupAffinity();
+  config = {
+    ...config,
+    ...patch,
+    tipo: 'agendado',
+    agendadoSetupDone: false,
+    agendadoSetupStep: clampNumber(nextStep, 1, 3, current + 1)
+  };
+  persistCronogramaConfig('cronograma-setup-passo', { delay: 300 });
+  render();
+}
+
+function voltarSetupAgendado() {
+  const current = clampNumber(config.agendadoSetupStep, 1, 3, 1);
+  const patch = {};
+  if (current === 2) Object.assign(patch, collectSetupAvailability());
+  if (current === 3) patch.materiaAfinidade = collectSetupAffinity();
+  config = {
+    ...config,
+    ...patch,
+    tipo: 'agendado',
+    agendadoSetupDone: false,
+    agendadoSetupStep: Math.max(1, current - 1)
+  };
+  persistCronogramaConfig('cronograma-setup-voltar', { delay: 300 });
+  render();
+}
+
+function salvarSetupAgendado() {
+  const materiaAfinidade = collectSetupAffinity();
+  config = {
+    ...config,
+    tipo: 'agendado',
+    agendadoSetupDone: true,
+    agendadoSetupStep: 3,
+    materiaAfinidade,
+    ...collectSetupAvailability()
+  };
+  calendarMonthOffset = 0;
+  persistCronogramaConfig('cronograma-agendado-montado', { immediate: true });
+  showToast('Calendário montado com base no edital e no seu perfil.');
+  render();
+}
+
+function voltarEscolhaCronograma() {
+  config = { ...config, tipo: '', agendadoSetupDone: false, agendadoSetupStep: 1 };
+  persistCronogramaConfig('cronograma-voltar-escolha', { delay: 300 });
+  render();
+}
+
+function renderPlanStrip() {
+  const el = document.getElementById('planStrip');
+  if (!el) return;
+  const isCiclo = config.tipo === 'ciclo';
+  const titulo = isCiclo ? 'Ciclo de Estudos' : 'Cronograma Agendado';
+  const texto = isCiclo
+    ? 'Siga rodadas de matérias até cobrir o edital. A estimativa usa suas horas semanais e os tópicos ainda não estudados.'
+    : 'Agenda diária por tópicos, ponderando peso da matéria, afinidade e desempenho. As horas só definem o que cabe em cada dia.';
+  const cicloToggle = isCiclo ? `
+    <div class="cycle-toggle">
+      <button type="button" class="${config.cicloModo !== 'livre' ? 'active' : ''}" onclick="setCicloModo('sugerido')">Sugerido pelo Track</button>
+      <button type="button" class="${config.cicloModo === 'livre' ? 'active' : ''}" onclick="setCicloModo('livre')">Livre</button>
+    </div>
+  ` : '';
+  el.innerHTML = `
+    <div>
+      <div class="plan-label">Formato escolhido</div>
+      <div class="plan-title">${titulo}</div>
+      <div class="plan-copy">${texto}</div>
+      ${cicloToggle}
+    </div>
+    <button class="btn" type="button" onclick="alterarTipoCronograma()">Alterar formato</button>
+  `;
+}
+
+function renderSummary() {
+  const dias = state.daysToFinish;
+  document.getElementById('sumEstimate').textContent = dias == null ? '-' : dias + ' dias';
+  const finishDate = dias != null ? new Date(Date.now() + dias * 86400000) : null;
+  document.getElementById('sumEstimateNote').textContent = dias == null
+    ? 'Defina horas semanais para calcular.'
+    : (config.tipo === 'agendado' ? 'Fechamento estimado pelo calendário em ' : 'Conclusão estimada em ') + formatDateBR(finishDate) + '.';
+  document.getElementById('sumWeekly').textContent = config.tipo === 'agendado'
+    ? formatTopicRate(state.avgUnitsPerStudyDay || 0)
+    : formatHours(state.weeklyHours);
+  document.getElementById('sumWeeklyNote').textContent = config.tipo === 'agendado'
+    ? state.weeklyStudyDays + ' dias de estudo/semana; as horas só limitam o pacote de cada dia.'
+    : formatMinutes(state.advanceMinutes) + ' livres para avanço do edital.';
+  document.getElementById('sumRemaining').textContent = state.remainingUnits + '/' + state.totalUnits;
+  document.getElementById('sumRemainingNote').textContent = config.tipo === 'agendado'
+    ? formatTopicCount(state.remainingUnits) + ' ainda abertos, ponderados por peso e afinidade.'
+    : formatMinutes(state.remainingMinutes) + ' estimados para cobrir o restante.';
+  document.getElementById('sumAlerts').textContent = String(state.alerts);
+  document.getElementById('sumAlertsNote').textContent = state.alerts ? 'Tópicos com queda ou desempenho baixo.' : 'Nenhum alerta forte até agora.';
+}
+
+function changeCalendarMonth(delta) {
+  calendarMonthOffset += delta;
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const card = document.getElementById('calendarCard');
+  if (!card) return;
+  if (config.tipo !== 'agendado') {
+    card.style.display = 'none';
+    return;
+  }
+  card.style.display = '';
+  const grid = document.getElementById('calendarGrid');
+  const title = document.getElementById('calendarTitle');
+  const sub = document.getElementById('calendarSub');
+  const base = new Date();
+  base.setDate(1);
+  base.setHours(0, 0, 0, 0);
+  base.setMonth(base.getMonth() + calendarMonthOffset);
+  const month = base.getMonth();
+  const year = base.getFullYear();
+  const first = new Date(year, month, 1);
+  const last = new Date(year, month + 1, 0);
+  const todayKey = dateKey(new Date());
+  const scheduleMap = new Map((state.schedule?.days || []).map(day => [day.key, day]));
+  const week = [
+    { key:'seg', label:'Seg' },
+    { key:'ter', label:'Ter' },
+    { key:'qua', label:'Qua' },
+    { key:'qui', label:'Qui' },
+    { key:'sex', label:'Sex' },
+    { key:'sab', label:'Sáb' },
+    { key:'dom', label:'Dom' }
+  ];
+  title.textContent = base.toLocaleDateString('pt-BR', { month:'long', year:'numeric' });
+  sub.textContent = state.schedule?.finishDate
+    ? formatTopicCount(state.remainingUnits) + ' restantes; previsão de fechar 1x em ' + formatDateBR(state.schedule.finishDate) + '.'
+    : 'Sem previsão: ajuste os dias disponíveis ou cadastre tópicos no edital.';
+  const blanks = (first.getDay() + 6) % 7;
+  const cells = week.map(day => `<div class="calendar-weekday">${day.label}</div>`);
+  for (let i = 0; i < blanks; i++) {
+    cells.push('<div class="calendar-day muted"></div>');
+  }
+  for (let dayNum = 1; dayNum <= last.getDate(); dayNum++) {
+    const date = new Date(year, month, dayNum);
+    const key = dateKey(date);
+    const dayKey = JS_DAY_TO_KEY[date.getDay()];
+    const hours = Number(config.horas[dayKey]) || 0;
+    const scheduled = scheduleMap.get(key);
+    const items = scheduled?.items || [];
+    const className = [
+      'calendar-day',
+      key === todayKey ? 'today' : '',
+      hours <= 0 ? 'off' : ''
+    ].filter(Boolean).join(' ');
+    const itemsHtml = items.slice(0, 3).map(unit => {
+      const itemClass = ['calendar-item', calendarUnitClass(unit)].filter(Boolean);
+      return `
+        <div class="${itemClass.join(' ')}">
+          <div class="calendar-mat">${escapeHtml(unit.materiaNome)}</div>
+          <div class="calendar-topic">${escapeHtml(unitStudyName(unit))}</div>
+        </div>
+      `;
+    }).join('');
+    const more = items.length > 3 ? `<div class="calendar-more">+${formatTopicCount(items.length - 3)}</div>` : '';
+    cells.push(`
+      <div class="${className}" role="button" tabindex="0" onclick="openCalendarDay('${key}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCalendarDay('${key}')}">
+        <div class="calendar-date">
+          <span>${dayNum}</span>
+          <span class="calendar-hours">${hours ? formatHours(hours) : 'folga'}</span>
+        </div>
+        <div class="calendar-items">${itemsHtml}${more}</div>
+      </div>
+    `);
+  }
+  grid.innerHTML = cells.join('');
+}
+
+function calendarUnitClass(unit) {
+  if (!unit) return '';
+  if (unit.scheduleLane === 'support') return 'support';
+  if (['dificuldade', 'queda'].includes(unit.signal?.key)) return 'warning';
+  if (unit.priority >= 70) return 'important';
+  return '';
+}
+
+function openCalendarDay(dayKey) {
+  if (!state || !state.schedule) return;
+  const modal = document.getElementById('dayModal');
+  const title = document.getElementById('dayModalTitle');
+  const sub = document.getElementById('dayModalSub');
+  const body = document.getElementById('dayModalBody');
+  if (!modal || !title || !sub || !body) return;
+  const day = (state.schedule.days || []).find(item => item.key === dayKey);
+  const parts = String(dayKey || '').split('-').map(Number);
+  const date = parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]) : null;
+  const dayName = date && !Number.isNaN(date.getTime())
+    ? date.toLocaleDateString('pt-BR', { weekday:'long', day:'2-digit', month:'long' })
+    : 'Detalhes do dia';
+  const jsDayKey = date && !Number.isNaN(date.getTime()) ? JS_DAY_TO_KEY[date.getDay()] : '';
+  const hours = day ? day.hours : (Number(config.horas[jsDayKey]) || 0);
+  const items = day?.items || [];
+  const supportCount = items.filter(unit => unit.scheduleLane === 'support').length;
+
+  title.textContent = dayName.charAt(0).toUpperCase() + dayName.slice(1);
+  sub.textContent = [
+    hours ? formatHours(hours) + ' configuradas' : 'dia sem estudo configurado',
+    items.length ? formatTopicCount(items.length) : 'nenhum tópico agendado',
+    supportCount ? formatTopicCount(supportCount) + ' de rotação/constância' : ''
+  ].filter(Boolean).join(' | ');
+
+  if (!items.length) {
+    body.innerHTML = '<div class="empty">Nenhum tópico agendado para este dia.</div>';
+  } else {
+    body.innerHTML = `
+      <div class="day-detail-list">
+        ${items.map(unit => {
+          const cls = calendarUnitClass(unit);
+          const meta = [
+            formatMinutes(unit.estimateMinutes || unit.minutes || 0) + ' estimados',
+            priorityTierLabel(unit.priority),
+            unit.scheduleLane === 'support' ? 'rotação de constância' : 'núcleo de maior peso'
+          ].join(' | ');
+          return `
+            <div class="day-detail-item ${cls}">
+              <div class="day-detail-top">
+                <div style="min-width:0">
+                  <div class="day-detail-mat">${escapeHtml(unit.materiaNome)}</div>
+                  <div class="day-detail-topic">${escapeHtml(unitStudyName(unit))}</div>
+                </div>
+                <div class="day-detail-badge">${unit.scheduleLane === 'support' ? 'rotação' : 'prioridade'}</div>
+              </div>
+              <div class="day-detail-meta">${escapeHtml(meta)}</div>
+              ${statPills(unit)}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+  modal.classList.add('visible');
+  modal.setAttribute('aria-hidden', 'false');
+}
+
+function closeCalendarDay(event) {
+  if (event && event.target && event.currentTarget && event.target !== event.currentTarget) return;
+  const modal = document.getElementById('dayModal');
+  if (!modal) return;
+  modal.classList.remove('visible');
+  modal.setAttribute('aria-hidden', 'true');
+}
+
+function pctText(stats) {
+  return stats && stats.pct != null ? stats.pct + '%' : '-';
+}
+
+function unitStudyName(unit) {
+  if (!unit) return '';
+  return unit.subtopId
+    ? (unit.subtopicoNome || unit.nome || 'Subtópico')
+    : (unit.topicoNome || unit.nome || 'Tópico');
+}
+
+function statPills(row) {
+  const recentLabel = row.recent.resolvidas ? 'Últimas ' + row.recent.resolvidas + ': ' + pctText(row.recent) : 'Sem recentes';
+  const generalLabel = row.general.resolvidas ? 'Geral: ' + pctText(row.general) : 'Sem questões';
+  const cls = row.signal.className === 'warning' ? 'red' : row.signal.className === 'drop' ? 'yellow' : row.signal.className === 'recovery' || row.signal.className === 'dominate' ? 'green' : '';
+  return '<div class="pill-row">'
+    + '<span class="pill">' + escapeHtml(generalLabel) + '</span>'
+    + '<span class="pill ' + cls + '">' + escapeHtml(recentLabel) + '</span>'
+    + '<span class="signal ' + row.signal.className + '">' + escapeHtml(row.signal.label) + '</span>'
+    + '</div>';
+}
+
+function combineQuestionStats(questionGroups) {
+  const questoes = (questionGroups || []).flat().filter(Boolean);
+  const general = CT.calcStats(questoes);
+  const recent = calcRecentStats(questoes, 30);
+  return { general, recent, signal: classifyPerformance(general, recent) };
+}
+
+function renderMiniStats(row) {
+  const recentes = row.recent.resolvidas ? 'Últ. ' + row.recent.resolvidas + ': ' + pctText(row.recent) : 'Sem recentes';
+  const geral = row.general.resolvidas ? 'Geral: ' + pctText(row.general) : 'Sem questões';
+  const cls = row.signal.className === 'warning' ? 'red' : row.signal.className === 'drop' ? 'yellow' : row.signal.className === 'recovery' || row.signal.className === 'dominate' ? 'green' : '';
+  return `
+    <div class="topic-mini-stats">
+      <span class="pill">${escapeHtml(geral)}</span>
+      <span class="pill ${cls}">${escapeHtml(recentes)}</span>
+    </div>
+  `;
+}
+
+function buildMateriaBreakdown(row) {
+  const materiaUnits = state.units.filter(unit => unit.materiaId === row.materia.id);
+  if (!materiaUnits.length) {
+    return '<div class="empty">Nenhum tópico cadastrado nessa matéria.</div>';
+  }
+  const groups = new Map();
+  materiaUnits.forEach(unit => {
+    const groupKey = unit.topicoId || unit.id;
+    if (!groups.has(groupKey)) {
+      groups.set(groupKey, {
+        key: groupKey,
+        nome: unit.topicoNome || unit.nome || 'Tópico',
+        units: []
+      });
+    }
+    groups.get(groupKey).units.push(unit);
+  });
+
+  return Array.from(groups.values()).map(group => {
+    const allDone = group.units.length > 0 && group.units.every(unit => unit.done);
+    const stats = combineQuestionStats(group.units.map(unit => unit.questions || []));
+    const hasSubtopicos = group.units.some(unit => unit.subtopId);
+    const subList = hasSubtopicos ? `
+      <div class="sub-mini-list">
+        ${group.units.map(unit => {
+          const subName = unit.subtopicoNome || unit.nome || 'Subtópico';
+          return `
+            <div class="sub-mini ${unit.done ? 'done' : ''}">
+              <div class="sub-mini-name">${escapeHtml(subName)}</div>
+              ${renderMiniStats(unit)}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    ` : '';
+    return `
+      <div class="topic-mini ${allDone ? 'done' : ''}">
+        <div class="topic-mini-head">
+          <div class="topic-mini-name">${escapeHtml(group.nome)}</div>
+          ${renderMiniStats(stats)}
+        </div>
+        ${subList}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderMateriaList() {
+  const list = document.getElementById('materiaList');
+  if (!state.materias.length) {
+    list.innerHTML = '<div class="empty">Nenhuma matéria cadastrada neste concurso.</div>';
+    return;
+  }
+  list.innerHTML = state.materias.slice(0, 8).map(row => {
+    const metaParts = [
+      row.totalUnits ? row.doneUnits + '/' + row.totalUnits + ' tópicos do edital' : 'sem tópicos',
+      row.meta.questoes ? Math.round(row.meta.questoes) + ' questões no painel' : (state.painel.hasPanel ? 'sem peso no painel' : 'peso igual'),
+      row.sim.ultimo != null ? 'simulado: ' + row.sim.ultimo + '%' : ''
+    ].filter(Boolean).join(' | ');
+    return `
+      <details class="mat-card">
+        <summary class="mat-summary">
+          <div style="min-width:0">
+            <div class="row-title">${escapeHtml(row.materia.nome)}</div>
+            <div class="row-meta">${escapeHtml(metaParts)}</div>
+            <div class="bar"><div class="bar-fill" style="width:${Math.max(3, row.coveragePct)}%"></div></div>
+            ${statPills(row)}
+          </div>
+          <div class="priority-score">
+            <div class="score-value">${priorityTierLabel(row.priority)}</div>
+            <div class="score-label">faixa</div>
+          </div>
+        </summary>
+        <div class="topic-breakdown">
+          ${buildMateriaBreakdown(row)}
+        </div>
+      </details>
+    `;
+  }).join('');
+}
+
+function renderTopicList() {
+  const list = document.getElementById('topicList');
+  const rows = state.units.filter(u => !u.done || ['dificuldade', 'queda', 'recuperacao'].includes(u.signal.key)).slice(0, 10);
+  if (!rows.length) {
+    list.innerHTML = '<div class="empty">Nenhum foco crítico detectado. O próximo passo é manter revisões e questões.</div>';
+    return;
+  }
+  list.innerHTML = rows.map(unit => {
+    const details = [
+      unit.done ? 'já estudado' : 'não coberto',
+      unit.general.resolvidas ? 'geral ' + pctText(unit.general) : 'sem questões',
+      unit.recent.resolvidas ? 'últimas ' + unit.recent.resolvidas + ' ' + pctText(unit.recent) : '',
+      unit.seconds ? formatMinutes(unit.seconds / 60) + ' estudados' : ''
+    ].filter(Boolean).join(' | ');
+    return `
+      <div class="topic-card">
+        <div class="topic-top">
+          <div style="min-width:0">
+            <div class="topic-mat">${escapeHtml(unit.materiaNome)}</div>
+            <div class="topic-name">${escapeHtml(unitStudyName(unit))}</div>
+          </div>
+          <div class="topic-score">${priorityTierLabel(unit.priority)}</div>
+        </div>
+        <div class="row-meta">${escapeHtml(details)}</div>
+        ${statPills(unit)}
+      </div>
+    `;
+  }).join('');
+}
+
+function firstOrNull(list) {
+  return list && list.length ? list[0] : null;
+}
+
+function renderTodayPlan() {
+  const grid = document.getElementById('todayGrid');
+  const day = DAY_LABELS.find(item => item.key === state.todayKeyName);
+  document.getElementById('todaySub').textContent = state.todayMinutes
+    ? (day ? day.label : 'Hoje') + ' tem ' + formatMinutes(state.todayMinutes) + ' configurados.'
+    : 'Hoje está sem horas configuradas.';
+
+  if (!state.todayMinutes) {
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1">Defina horas para hoje na disponibilidade semanal.</div>';
+    return;
+  }
+
+  const revMin = Math.round(state.todayMinutes * (config.revisaoPct / 100));
+  const qMin = Math.round(state.todayMinutes * (config.questoesPct / 100));
+  const advanceMin = Math.max(0, Math.round(state.todayMinutes - revMin - qMin));
+  const advance = firstOrNull(state.units.filter(u => !u.done));
+  const questions = firstOrNull(state.units.filter(u => ['dificuldade', 'queda', 'recuperacao'].includes(u.signal.key)));
+  const review = firstOrNull(state.units.filter(u => u.done && ['dificuldade', 'queda', 'recuperacao', 'dominando'].includes(u.signal.key)));
+  const advanceKind = config.tipo === 'ciclo'
+    ? (config.cicloModo === 'livre' ? 'Ciclo livre' : 'Ciclo sugerido')
+    : 'Bloco agendado';
+
+  const cards = [
+    { kind:advanceKind, min:advanceMin, unit:advance, empty:'Escolha o próximo tópico não coberto.' },
+    { kind:'Questões', min:qMin, unit:questions, empty:'Use questões para medir evolução recente.' },
+    { kind:'Revisão', min:revMin, unit:review, empty:'Faça revisão curta ou flashcards de manutenção.' }
+  ];
+
+  grid.innerHTML = cards.map(card => `
+    <div class="today-card">
+      <div class="today-kind">${escapeHtml(card.kind)} • ${formatMinutes(card.min)}</div>
+      <div class="today-title">${card.unit ? escapeHtml(unitStudyName(card.unit)) : escapeHtml(card.empty)}</div>
+      <div class="today-meta">${card.unit ? escapeHtml(card.unit.materiaNome + ' | ' + (card.unit.done ? 'reforço' : 'conteúdo novo')) : 'Sugestão flexível conforme sua sessão real.'}</div>
+      ${card.unit ? statPills(card.unit) : ''}
+    </div>
+  `).join('');
+}
+
+function renderInsights() {
+  const box = document.getElementById('insightBox');
+  const top = state.materias[0];
+  const recovery = state.units.find(u => u.signal.key === 'recuperacao');
+  const warning = state.units.find(u => ['dificuldade', 'queda'].includes(u.signal.key));
+  const parts = [];
+  if (top) {
+    parts.push('Maior prioridade agora: <strong>' + escapeHtml(top.materia.nome) + '</strong>, combinando peso, edital restante e rendimento.');
+  }
+  if (recovery) {
+    parts.push('<strong>' + escapeHtml(unitStudyName(recovery)) + '</strong> mostra recuperação: mantenha questões para consolidar a evolução recente.');
+  }
+  if (warning) {
+    parts.push('<strong>' + escapeHtml(unitStudyName(warning)) + '</strong> merece atenção antes de avançar demais em assuntos mais confortáveis.');
+  }
+  if (state.daysToFinish != null && state.concurso && CT.diasRestantes(state.concurso) != null) {
+    const diasProva = CT.diasRestantes(state.concurso);
+    parts.push(state.daysToFinish <= diasProva
+      ? 'No ritmo atual, a cobertura 1x cabe antes da prova.'
+      : 'No ritmo atual, a cobertura 1x passa da data da prova; vale aumentar horas ou cortar revisão leve.');
+  }
+  box.innerHTML = parts.length
+    ? '<div style="display:flex;flex-direction:column;gap:10px;font-size:12px;line-height:1.55;color:var(--text3)">' + parts.map(p => '<div>' + p + '</div>').join('') + '</div>'
+    : '<div class="empty">Registre sessões, questões ou configure o painel da prova para liberar leituras mais precisas.</div>';
+}
+
+function render() {
+  if (!cId || !window.CT) {
+    document.getElementById('emptyState').style.display = '';
+    document.getElementById('appContent').style.display = 'none';
+    document.getElementById('onboardingContent').style.display = 'none';
+    document.getElementById('setupContent').style.display = 'none';
+    document.getElementById('headerActions').style.display = 'none';
+    return;
+  }
+  config = config || loadConfig();
+  const concurso = CT.getConcurso(cId);
+  applySidebar(concurso);
+  if (!config.tipo) {
+    document.getElementById('emptyState').style.display = 'none';
+    document.getElementById('appContent').style.display = 'none';
+    document.getElementById('onboardingContent').style.display = '';
+    document.getElementById('setupContent').style.display = 'none';
+    document.getElementById('headerActions').style.display = 'none';
+    document.getElementById('pageSub').textContent = concurso
+      ? (concurso.nome || 'Concurso') + ' | escolha como o Track deve organizar seus estudos'
+      : 'Escolha como o Track deve organizar seus estudos.';
+    return;
+  }
+  state = buildDiagnostic();
+  if (config.tipo === 'agendado' && !config.agendadoSetupDone) {
+    document.getElementById('emptyState').style.display = 'none';
+    document.getElementById('appContent').style.display = 'none';
+    document.getElementById('onboardingContent').style.display = 'none';
+    document.getElementById('setupContent').style.display = '';
+    document.getElementById('headerActions').style.display = 'none';
+    renderAgendadoSetup();
+    document.getElementById('pageSub').textContent = concurso
+      ? (concurso.nome || 'Concurso') + ' | responda o perfil para montar o calendário'
+      : 'Responda o perfil para montar o calendário.';
+    return;
+  }
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('onboardingContent').style.display = 'none';
+  document.getElementById('setupContent').style.display = 'none';
+  document.getElementById('appContent').style.display = '';
+  document.getElementById('headerActions').style.display = '';
+  renderConfigUi();
+  renderPlanStrip();
+  renderSummary();
+  renderCalendar();
+  renderTodayPlan();
+  renderMateriaList();
+  renderTopicList();
+  renderInsights();
+  document.getElementById('pageSub').textContent = state.concurso
+    ? (state.concurso.nome || 'Concurso') + ' | ' + (state.painel.hasPanel ? 'painel de prova considerado' : 'sem painel de prova configurado')
+    : 'Diagnóstico do edital, prioridade de estudo e estimativa de cobertura.';
+}
+
+config = loadConfig();
+render();
+
+window.addEventListener('storage', event => {
+  if (!event || !event.key || !event.key.startsWith('ct_')) return;
+  config = loadConfig();
+  render();
+});
+</script>
+<script src="nav.js"></script>
+</body>
+</html>

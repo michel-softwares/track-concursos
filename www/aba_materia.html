@@ -80,11 +80,12 @@
   .cadernos-bar-label { display:flex; flex-direction:column; gap:3px; min-width:220px; max-width:360px; flex-shrink:0; }
   .cadernos-bar-label strong { font-size:12px; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:1px; }
   .cadernos-bar-label small { font-size:11px; color:var(--text3); line-height:1.35; opacity:0.92; }
-  .cadernos-list { display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:1; }
-  .caderno-chip { display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; transition:transform 0.15s; }
+  .cadernos-list { display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:1; min-width:0; }
+  .caderno-chip { width:78px; min-height:60px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:4px; cursor:pointer; transition:transform 0.15s; }
   .caderno-chip:hover { transform:scale(1.1); }
-  .caderno-emoji { font-size:20px; line-height:1; }
-  .caderno-label { font-size:8px; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:0.5px; }
+  .caderno-emoji { width:42px; height:36px; display:flex; align-items:center; justify-content:center; font-size:30px; line-height:1; }
+  .caderno-emoji img { max-width:42px; max-height:33px; object-fit:contain; display:block; }
+  .caderno-label { max-width:78px; min-height:18px; font-size:8px; line-height:1.12; font-weight:700; color:var(--text3); letter-spacing:0; text-align:center; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow-wrap:anywhere; }
   .caderno-add { width:28px; height:28px; border-radius:50%; background:var(--bg3); border:1px dashed var(--border2); display:flex; align-items:center; justify-content:center; font-size:14px; color:var(--text3); cursor:pointer; transition:all 0.15s; }
   .caderno-add:hover { border-color:var(--accent); color:var(--accent); background:rgba(79,142,247,0.08); }
 
@@ -96,6 +97,8 @@
   .topico-card:hover { border-color:var(--border2); }
   .topico-card.estudado { border-color:rgba(62,207,142,0.3); }
   .topico-card.estudado .topico-header { background:rgba(62,207,142,0.03); }
+  .topico-card.em-estudo { border-color:rgba(245,200,66,0.28); }
+  .topico-card.em-estudo .topico-header { background:rgba(245,200,66,0.035); }
   .topico-card.review-focus, .subtopico-row.review-focus { outline:2px solid var(--accent); box-shadow:0 0 0 4px rgba(79,142,247,0.16), 0 12px 28px rgba(0,0,0,0.28); }
 
   .topico-header { display:flex; align-items:center; gap:10px; padding:14px 16px; cursor:pointer; }
@@ -127,10 +130,78 @@
   .pct-badge.r  { background:rgba(245,90,90,0.15); color:var(--red); }
   .pct-badge.none { color:var(--text3); font-size:12px; }
 
-  .chip { display:flex; flex-direction:column; align-items:center; gap:1px; cursor:pointer; transition:transform 0.15s; }
+  .chip { width:58px; min-height:50px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:3px; cursor:pointer; transition:transform 0.15s; }
   .chip:hover { transform:scale(1.15); }
-  .chip-emoji { font-size:17px; line-height:1; }
-  .chip-label { font-size:7px; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:0.3px; }
+  .chip-emoji { width:36px; height:30px; display:flex; align-items:center; justify-content:center; font-size:26px; line-height:1; }
+  .chip-emoji img { max-width:36px; max-height:27px; object-fit:contain; display:block; }
+  .chip-label { max-width:58px; min-height:16px; font-size:7px; line-height:1.08; font-weight:700; color:var(--text3); letter-spacing:0; text-align:center; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow-wrap:anywhere; }
+  .material-option-icon img { max-width:36px; max-height:33px; object-fit:contain; display:block; }
+  .material-logo-img,
+  .material-option-icon img { user-select:none; -webkit-user-drag:none; pointer-events:none; }
+  .materials-drag-icon,
+  .materials-modal-item { user-select:none; }
+  .material-chip { position:relative; border:1px solid transparent; border-radius:8px; padding:2px 2px 3px; }
+  .material-chip.material-done { border-color:rgba(62,207,142,0.42); background:rgba(62,207,142,0.08); }
+  .material-chip.material-done .chip-label,
+  .material-chip.material-done .caderno-label { color:var(--green); }
+  .material-chip.material-done:hover { transform:scale(1.05); }
+  .material-done-toggle { position:absolute; top:-6px; right:-5px; width:18px; height:18px; border-radius:6px; border:1px solid var(--border2); background:var(--bg3); color:var(--text3); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:900; line-height:1; cursor:pointer; opacity:0.42; transition:all 0.15s; box-shadow:0 6px 14px rgba(0,0,0,0.28); z-index:2; }
+  .material-chip:hover .material-done-toggle,
+  .material-done-toggle.done { opacity:1; }
+  .material-done-toggle:hover { border-color:var(--green); color:var(--green); background:rgba(62,207,142,0.10); transform:scale(1.06); }
+  .material-done-toggle.done { border-color:rgba(62,207,142,0.72); background:var(--green); color:#07120d; }
+  .linked-materials-row { padding:0 16px 12px 42px; }
+  .linked-materials-row.sub { padding:0 0 8px 28px; }
+  .linked-materials-list { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-start; max-height:104px; overflow-y:auto; overflow-x:hidden; min-width:0; padding:8px 6px 4px 0; scrollbar-width:thin; }
+  .linked-materials-row.sub .linked-materials-list { max-height:88px; gap:7px; }
+  .materials-access-btn { display:flex; align-items:center; gap:7px; min-height:28px; padding:5px 10px; border:1px solid var(--border2); border-radius:8px; background:var(--bg3); color:var(--text2); font-family:var(--sans); font-size:11px; font-weight:800; cursor:pointer; transition:all 0.15s; flex-shrink:0; }
+  .materials-access-btn:hover { border-color:var(--accent); color:var(--accent); background:rgba(79,142,247,0.08); }
+  .materials-access-btn.done { border-color:rgba(62,207,142,0.35); color:var(--green); background:rgba(62,207,142,0.08); }
+  .materials-access-btn.empty { width:28px; min-width:28px; height:28px; min-height:28px; padding:0; justify-content:center; border-radius:50%; }
+  .materials-access-title { white-space:nowrap; }
+  .materials-access-count { display:inline-flex; align-items:center; justify-content:center; min-width:24px; height:18px; padding:0 6px; border-radius:999px; background:rgba(79,142,247,0.12); color:var(--accent); font-family:var(--mono); font-size:10px; font-weight:900; }
+  .materials-access-btn.done .materials-access-count { background:rgba(62,207,142,0.18); color:var(--green); }
+  .materials-modal { width:min(920px,92vw); max-height:88vh; background:var(--bg2); border:1px solid var(--border2); border-radius:16px; box-shadow:0 30px 70px rgba(0,0,0,0.55); display:flex; flex-direction:column; overflow:hidden; }
+  .materials-modal-head { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; padding:20px 22px 16px; border-bottom:1px solid var(--border); }
+  .materials-modal-kicker { font-size:11px; font-weight:900; letter-spacing:1px; text-transform:uppercase; color:var(--accent); margin-bottom:6px; }
+  .materials-modal-title { font-size:18px; font-weight:800; color:var(--text); line-height:1.25; }
+  .materials-modal-meta { margin-top:6px; display:flex; flex-wrap:wrap; gap:8px; color:var(--text3); font-size:12px; }
+  .materials-modal-close { width:32px; height:32px; border-radius:9px; border:1px solid var(--border); background:transparent; color:var(--text3); cursor:pointer; font-size:16px; flex-shrink:0; }
+  .materials-modal-close:hover { border-color:var(--text3); color:var(--text); }
+  .materials-modal-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 22px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+  .materials-filter-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .materials-filter-btn { border:1px solid var(--border); background:var(--bg3); color:var(--text3); border-radius:999px; padding:7px 10px; font-family:var(--sans); font-size:11px; font-weight:800; cursor:pointer; transition:all 0.15s; }
+  .materials-filter-btn:hover, .materials-filter-btn.active { border-color:var(--accent); color:var(--accent); background:rgba(79,142,247,0.08); }
+  .materials-modal-add { padding:8px 12px; border-radius:8px; border:1px solid var(--accent); background:rgba(79,142,247,0.10); color:var(--accent); font-family:var(--sans); font-size:12px; font-weight:900; cursor:pointer; }
+  .materials-modal-list { overflow-y:auto; padding:14px 22px 20px; display:flex; flex-direction:column; gap:10px; }
+  .materials-modal-item { display:grid; grid-template-columns:46px minmax(0,1fr) auto; gap:12px; align-items:center; padding:12px; border:1px solid var(--border); border-radius:10px; background:var(--bg3); cursor:grab; transition:transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, opacity 0.14s ease; }
+  .materials-modal-item:active { cursor:grabbing; }
+  .materials-modal-item.dragging { opacity:0.48; border-color:var(--accent); background:rgba(79,142,247,0.10); transform:scale(0.995); }
+  .materials-modal-item.drag-over { border-color:rgba(79,142,247,0.65); box-shadow:0 0 0 2px rgba(79,142,247,0.12); }
+  .materials-modal-item.done { border-color:rgba(62,207,142,0.34); background:rgba(62,207,142,0.06); }
+  .materials-drag-icon { width:42px; height:42px; display:flex; align-items:center; justify-content:center; border-radius:8px; color:var(--text3); cursor:grab; }
+  .materials-modal-item:hover .materials-drag-icon { background:rgba(79,142,247,0.08); color:var(--accent); }
+  .materials-modal-info { min-width:0; display:flex; flex-direction:column; gap:5px; }
+  .materials-modal-name-row { display:flex; gap:7px; align-items:center; min-width:0; }
+  .materials-modal-name { flex:1; min-width:0; background:var(--bg2); border:1px solid var(--border2); border-radius:7px; padding:7px 9px; color:var(--text); font-family:var(--sans); font-size:12px; font-weight:800; outline:none; }
+  .materials-modal-name:focus { border-color:var(--accent); box-shadow:0 0 0 2px rgba(79,142,247,0.12); }
+  .materials-modal-link { font-size:10px; color:var(--text3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .materials-modal-actions { display:flex; align-items:center; gap:7px; flex-wrap:wrap; justify-content:flex-end; }
+  .materials-modal-actions .materials-action-btn { min-height:34px; }
+  .materials-action-btn { padding:7px 10px; border-radius:7px; border:1px solid var(--border2); background:transparent; color:var(--text2); font-family:var(--sans); font-size:11px; font-weight:800; cursor:pointer; }
+  .materials-action-btn:hover { border-color:var(--accent); color:var(--accent); background:rgba(79,142,247,0.08); }
+  .materials-action-btn.done { border-color:rgba(62,207,142,0.45); color:var(--green); background:rgba(62,207,142,0.08); }
+  .materials-action-btn.danger { border-color:rgba(245,90,90,0.35); color:var(--red); }
+  .materials-empty { padding:36px 20px; border:1px dashed var(--border2); border-radius:12px; color:var(--text3); text-align:center; font-size:13px; }
+  .material-edit-field { margin-bottom:12px; }
+  .material-edit-field label { display:block; font-size:11px; font-weight:800; letter-spacing:.8px; text-transform:uppercase; color:var(--text3); margin-bottom:6px; }
+  .material-edit-field input, .material-edit-field select { width:100%; box-sizing:border-box; background:var(--bg3); border:1px solid var(--border2); border-radius:8px; padding:10px 12px; color:var(--text); font-family:var(--sans); font-size:13px; outline:none; }
+  .material-edit-field input:focus, .material-edit-field select:focus { border-color:var(--accent); box-shadow:0 0 0 2px rgba(79,142,247,0.12); }
+  @media (max-width:760px) {
+    .materials-modal-head, .materials-modal-toolbar, .materials-modal-list { padding-left:14px; padding-right:14px; }
+    .materials-modal-item { grid-template-columns:42px minmax(0,1fr); align-items:flex-start; }
+    .materials-modal-actions { grid-column:1 / -1; justify-content:flex-start; }
+  }
 
   .revisao-badge { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:20px; font-size:12px; font-weight:600; }
   .revisao-badge.hoje { background:rgba(245,200,66,0.12); color:var(--yellow); border:1px solid rgba(245,200,66,0.25); }
@@ -141,6 +212,9 @@
   .btn-estudado.pendente { background:var(--bg3); color:var(--text3); border:1px solid var(--border2); }
   .btn-estudado.pendente:hover { border-color:var(--green); color:var(--green); background:rgba(62,207,142,0.06); }
   .btn-estudado.done { background:rgba(62,207,142,0.12); color:var(--green); border:1px solid rgba(62,207,142,0.3); }
+  .btn-crono-livre { width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; border:1px solid var(--border); border-radius:8px; background:transparent; color:var(--text3); font-family:var(--sans); font-size:11px; font-weight:900; line-height:1; cursor:pointer; transition:all 0.15s; }
+  .btn-crono-livre:hover { border-color:var(--accent); color:var(--accent); background:rgba(79,142,247,0.08); }
+  .study-status-badge { display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:rgba(245,200,66,0.12);border:1px solid rgba(245,200,66,0.28);color:var(--yellow);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap; }
 
   /* SUBTÓPICO */
   .topico-body { display:none; padding:0 16px 12px 42px; }
@@ -157,6 +231,12 @@
   .sessao-modal-field label { display:block; margin-bottom:4px; font-size:11px; font-weight:800; letter-spacing:0.7px; text-transform:uppercase; color:var(--text3); }
   .sessao-modal-field input { width:100%; background:var(--bg2); border:1px solid var(--border2); border-radius:8px; padding:10px 8px; color:var(--text); font-family:var(--mono); font-size:17px; font-weight:800; text-align:center; outline:none; }
   .sessao-modal-field input:focus { border-color:var(--accent); box-shadow:0 0 0 2px rgba(79,142,247,0.12); }
+  .sessao-extra-box { margin:2px 0 16px; padding:12px; background:rgba(79,142,247,0.06); border:1px solid rgba(79,142,247,0.18); border-radius:10px; }
+  .sessao-extra-title { font-size:11px; font-weight:800; letter-spacing:0.8px; text-transform:uppercase; color:var(--accent); margin-bottom:9px; }
+  .sessao-extra-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-items:start; }
+  .sessao-extra-grid .sessao-modal-field { display:flex; flex-direction:column; min-width:0; }
+  .sessao-extra-grid .sessao-modal-field label { min-height:34px; display:flex; align-items:flex-start; margin-bottom:6px; font-size:10px; line-height:1.15; letter-spacing:0.55px; }
+  .sessao-extra-grid .sessao-modal-field input { flex:0 0 auto; }
   .qhist-item { font-size:12px; color:var(--text2); font-family:var(--mono); }
   .qhist-item span { font-weight:700; }
   .qhist-item span.c { color:var(--green); }
@@ -627,8 +707,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  renderCadernos();
   CT_MigratePDFEmojis();
+  renderCadernos();
   renderTopicos();
   updateProgresso();
   aplicarFocoRevisao();
@@ -875,7 +955,7 @@ function importarArquivoLinksIA(input) {
 // ── PROGRESSO ─────────────────────────────
 function resumoLimpezaLinksMateria(res) {
   const filtro = Array.isArray(res.tiposRemovidos) && res.tiposRemovidos.length
-    ? `Filtro aplicado: ${res.tiposRemovidos.join(', ')}`
+    ? `Filtro aplicado: ${res.tiposRemovidos.map(materialTypeLabel).join(', ')}`
     : 'Filtro aplicado: todos os tipos';
   return [
     'Limpeza de links concluida.',
@@ -898,8 +978,8 @@ function escolherEscopoLimpezaLinksMateria() {
     },
     {
       chave: 'quest',
-      titulo: 'Cadernos de questoes',
-      detalhe: 'Remove apenas links marcados como QUEST.',
+      titulo: 'Cadernos de questões',
+      detalhe: 'Remove apenas cadernos de questões.',
       tipos: ['QUEST'],
       confirmLabel: 'Zerar cadernos'
     },
@@ -913,7 +993,7 @@ function escolherEscopoLimpezaLinksMateria() {
     {
       chave: 'video',
       titulo: 'Videoaulas',
-      detalhe: 'Remove apenas links marcados como VIDEO.',
+      detalhe: 'Remove apenas videoaulas.',
       tipos: ['VIDEO'],
       confirmLabel: 'Zerar videoaulas'
     },
@@ -1059,20 +1139,396 @@ function pctClass(p) {
   return CT.pctClass ? CT.pctClass(p) : 'none';
 }
 
+const MATERIAL_LOGOS = {
+  estrategia: 'assets/material-logos/estrategia.png',
+  qconcursos: 'assets/material-logos/qconcursos.png',
+  youtube: 'assets/material-logos/youtube.png'
+};
+
+const MATERIAL_TYPE_LABELS = {
+  QUEST: 'Caderno de Questões',
+  PDF: 'PDF',
+  VIDEO: 'Videoaula',
+  FLASH: 'Flashcards'
+};
+
+const MATERIAL_TYPE_DEFAULT_NAMES = {
+  QUEST: 'Caderno de Questões',
+  PDF: 'PDF de Aulas',
+  VIDEO: 'Videoaula',
+  FLASH: 'Flashcards'
+};
+
+const MATERIAL_TYPE_EMOJIS = {
+  QUEST: '📓',
+  PDF: '📙',
+  VIDEO: '🎥',
+  FLASH: '🎴'
+};
+
+const MATERIAL_LEGACY_NAMES = {
+  'Caderno de Questoes': 'Caderno de Questões',
+  'Caderno de Questões': 'Caderno de Questões',
+  'Link de Videoaulas': 'Videoaula',
+  'Videoaulas': 'Videoaula'
+};
+
+function materialRotulo(cad) {
+  return String(cad && cad.rotulo || '').trim().toUpperCase();
+}
+
+function materialTypeLabel(rotulo) {
+  const key = String(rotulo || '').trim().toUpperCase();
+  return MATERIAL_TYPE_LABELS[key] || key || 'Material';
+}
+
+function materialDefaultName(rotulo) {
+  const key = String(rotulo || '').trim().toUpperCase();
+  return MATERIAL_TYPE_DEFAULT_NAMES[key] || materialTypeLabel(key);
+}
+
+function materialDisplayName(cad) {
+  const rotulo = materialRotulo(cad);
+  const raw = String(cad && cad.nome || '').trim();
+  if (!raw || raw === 'Material') return materialDefaultName(rotulo);
+  return MATERIAL_LEGACY_NAMES[raw] || raw;
+}
+
+function materialFallbackEmoji(rotulo) {
+  const key = String(rotulo || '').trim().toUpperCase();
+  return MATERIAL_TYPE_EMOJIS[key] || '📓';
+}
+
+function isQconcursosUrl(url) {
+  try {
+    const host = new URL(String(url || '')).hostname.toLowerCase();
+    return host === 'qconcursos.com' || host === 'www.qconcursos.com' || host.endsWith('.qconcursos.com');
+  } catch (e) {
+    return /(^|[./])qconcursos\.com/i.test(String(url || ''));
+  }
+}
+
+function isEstrategiaUrl(url) {
+  try {
+    const host = new URL(String(url || '')).hostname.toLowerCase();
+    return host === 'estrategiaconcursos.com.br' || host === 'www.estrategiaconcursos.com.br' || host.endsWith('.estrategiaconcursos.com.br');
+  } catch (e) {
+    return /(^|[./])estrategiaconcursos\.com\.br/i.test(String(url || ''));
+  }
+}
+
+function materialIconHtml(cad) {
+  const rotulo = materialRotulo(cad);
+  if (isEstrategiaUrl(cad && cad.url)) {
+    return `<img class="material-logo-img" src="${MATERIAL_LOGOS.estrategia}" alt="Estratégia Concursos" loading="lazy" draggable="false" ondragstart="event.preventDefault()" onerror="this.replaceWith(document.createTextNode('🦉'))">`;
+  }
+  if (rotulo === 'VIDEO') {
+    return `<img class="material-logo-img" src="${MATERIAL_LOGOS.youtube}" alt="YouTube" loading="lazy" draggable="false" ondragstart="event.preventDefault()" onerror="this.replaceWith(document.createTextNode('🎥'))">`;
+  }
+  if (rotulo === 'QUEST' && isQconcursosUrl(cad && cad.url)) {
+    return `<img class="material-logo-img" src="${MATERIAL_LOGOS.qconcursos}" alt="Qconcursos" loading="lazy" draggable="false" ondragstart="event.preventDefault()" onerror="this.replaceWith(document.createTextNode('📓'))">`;
+  }
+  return `<span>${escapeHtml((cad && cad.emoji) || materialFallbackEmoji(rotulo))}</span>`;
+}
+
+function materialTypeSelectorIconHtml(tipo) {
+  const rotulo = String(tipo && tipo.rotulo || '').trim().toUpperCase();
+  if (rotulo === 'VIDEO') {
+    return `<span style="width:39px;height:36px;display:flex;align-items:center;justify-content:center"><img class="material-logo-img" src="${MATERIAL_LOGOS.youtube}" alt="YouTube" draggable="false" ondragstart="event.preventDefault()" style="max-width:39px;max-height:30px;object-fit:contain" onerror="this.replaceWith(document.createTextNode('🎥'))"></span>`;
+  }
+  return `<span style="font-size:33px;width:39px;text-align:center">${escapeHtml((tipo && tipo.emoji) || materialFallbackEmoji(rotulo))}</span>`;
+}
+
+function materialOpenAttrs(cad) {
+  const url = encodeURIComponent(String(cad && cad.url || ''));
+  const rotulo = encodeURIComponent(materialRotulo(cad));
+  return `data-url="${url}" data-rotulo="${rotulo}" onclick="abrirCaderno(event, decodeURIComponent(this.dataset.url || ''), decodeURIComponent(this.dataset.rotulo || ''))"`;
+}
+
+function materialIsStudied(cad) {
+  return !!(cad && (cad.estudado || cad.assistido || cad.concluido || cad.concluida));
+}
+
+function materialStudyToggleLabel(cad) {
+  const done = materialIsStudied(cad);
+  return done
+    ? 'Marcar como pendente'
+    : (materialRotulo(cad) === 'VIDEO' ? 'Marcar videoaula como assistida' : 'Marcar material como estudado');
+}
+
+function materialToggleButtonHtml(cad, scope) {
+  if (!scope || scope.idx == null || scope.idx < 0) return '';
+  const done = materialIsStudied(cad);
+  const tid = encodeURIComponent(String(scope.tid || ''));
+  const sid = encodeURIComponent(String(scope.sid || ''));
+  const title = materialStudyToggleLabel(cad);
+  return `<button type="button" class="material-done-toggle${done ? ' done' : ''}" title="${escapeHtml(title)}" data-tid="${tid}" data-sid="${sid}" data-idx="${scope.idx}" onclick="event.stopPropagation();toggleMaterialEstudado(decodeURIComponent(this.dataset.tid || ''), decodeURIComponent(this.dataset.sid || ''), Number(this.dataset.idx))">&#10003;</button>`;
+}
+
+function materialChipHtml(cad, mode, scope = {}) {
+  const isMateria = mode === 'materia';
+  const done = materialIsStudied(cad);
+  const chipClass = `${isMateria ? 'caderno-chip' : 'chip'} material-chip${done ? ' material-done' : ''}`;
+  const iconClass = isMateria ? 'caderno-emoji' : 'chip-emoji';
+  const labelClass = isMateria ? 'caderno-label' : 'chip-label';
+  const name = materialDisplayName(cad);
+  const title = [name, cad && cad.url].filter(Boolean).join(' - ');
+  return `<div class="${chipClass}" ${materialOpenAttrs(cad)} title="${escapeHtml(title)}">
+    <div class="${iconClass}">${materialIconHtml(cad)}${materialToggleButtonHtml(cad, scope)}</div>
+    <div class="${labelClass}">${escapeHtml(name)}</div>
+  </div>`;
+}
+
+function materialStripHtml(cadernos, scope = {}) {
+  const lista = Array.isArray(cadernos) ? cadernos : [];
+  if (!lista.length) return '';
+  const cls = scope.sid ? 'linked-materials-row sub' : 'linked-materials-row';
+  return `<div class="${cls}">
+    <div class="linked-materials-list">
+      ${lista.map((cad, idx) => materialChipHtml(cad, 'topico', { ...scope, idx })).join('')}
+    </div>
+  </div>`;
+}
+
+function materialCounts(cadernos) {
+  const lista = Array.isArray(cadernos) ? cadernos : [];
+  return {
+    total: lista.length,
+    estudados: lista.filter(materialIsStudied).length,
+    porTipo: lista.reduce((acc, cad) => {
+      const key = materialRotulo(cad) || 'OUTRO';
+      acc[key] = (acc[key] || 0) + 1;
+      return acc;
+    }, {})
+  };
+}
+
+function materialAccessButtonHtml(cadernos, scope = {}) {
+  const counts = materialCounts(cadernos);
+  const tid = encodeURIComponent(String(scope.tid || ''));
+  const sid = encodeURIComponent(String(scope.sid || ''));
+  if (!counts.total) {
+    return `<button type="button" class="materials-access-btn empty" title="Adicionar material de estudo" data-tid="${tid}" data-sid="${sid}" onclick="event.stopPropagation();adicionarMaterialPopup(decodeURIComponent(this.dataset.tid || ''), decodeURIComponent(this.dataset.sid || ''))">+</button>`;
+  }
+
+  const done = counts.estudados === counts.total;
+  const countText = counts.total ? `${counts.estudados}/${counts.total}` : '+';
+  const title = scope.sid ? 'Acessar materiais do subtópico' : 'Acessar materiais do tópico';
+  return `<button type="button" class="materials-access-btn${done ? ' done' : ''}" title="${title}" data-tid="${tid}" data-sid="${sid}" onclick="event.stopPropagation();abrirMateriaisDoItem(decodeURIComponent(this.dataset.tid || ''), decodeURIComponent(this.dataset.sid || ''))">
+    <span class="materials-access-title">Acessar Materiais de Estudo</span>
+    <span class="materials-access-count">${countText}</span>
+  </button>`;
+}
+
+function materialOwnerContext(tid, sid) {
+  if (sid) {
+    const owner = CT.getSubtopicos().find(x => x.id === sid);
+    const topico = owner ? CT.getTopico(owner.topicoId) : null;
+    return owner ? {
+      owner,
+      tipo: 'subtopico',
+      titulo: owner.nome || 'Subtópico',
+      subtitulo: topico ? topico.nome : '',
+      save: obj => CT.saveSubtopico(obj),
+      refresh: renderTopicos
+    } : null;
+  }
+
+  if (tid) {
+    const owner = CT.getTopico(tid);
+    return owner ? {
+      owner,
+      tipo: 'topico',
+      titulo: owner.nome || 'Tópico',
+      subtitulo: materia ? materia.nome : '',
+      save: obj => CT.saveTopico(obj),
+      refresh: renderTopicos
+    } : null;
+  }
+
+  const owner = CT.getMateria(mId);
+  return owner ? {
+    owner,
+    tipo: 'materia',
+    titulo: owner.nome || 'Matéria',
+    subtitulo: '',
+    save: obj => { CT.saveMateria(obj); materia = obj; },
+    refresh: renderCadernos
+  } : null;
+}
+
+function createMaterialId() {
+  const base = Date.now().toString(36);
+  const rand = Math.random().toString(36).slice(2, 8);
+  return `matlink_${base}_${rand}`;
+}
+
+function ensureMaterialIds(ctx) {
+  if (!ctx || !ctx.owner || !Array.isArray(ctx.owner.cadernos)) return false;
+  let changed = false;
+  const used = new Set();
+  ctx.owner.cadernos.forEach(cad => {
+    if (!cad) return;
+    let id = String(cad.id || '').trim();
+    if (!id || used.has(id)) {
+      id = createMaterialId();
+      cad.id = id;
+      changed = true;
+    }
+    used.add(id);
+  });
+  if (changed) ctx.save(ctx.owner);
+  return changed;
+}
+
+function materialIndexById(owner, materialId) {
+  const id = String(materialId || '');
+  return Array.isArray(owner && owner.cadernos)
+    ? owner.cadernos.findIndex(cad => String(cad && cad.id || '') === id)
+    : -1;
+}
+
+function materialFilterButtonHtml(tid, sid, filtroAtual, key, label, count) {
+  const tidEnc = encodeURIComponent(String(tid || ''));
+  const sidEnc = encodeURIComponent(String(sid || ''));
+  return `<button type="button" class="materials-filter-btn${filtroAtual === key ? ' active' : ''}" data-tid="${tidEnc}" data-sid="${sidEnc}" onclick="abrirMateriaisDoItem(decodeURIComponent(this.dataset.tid || ''), decodeURIComponent(this.dataset.sid || ''), '${key}')">${label}${count != null ? ` ${count}` : ''}</button>`;
+}
+
+function materialModalItemHtml(cad, idx, tid, sid) {
+  const done = materialIsStudied(cad);
+  const name = materialDisplayName(cad);
+  const rotulo = materialRotulo(cad);
+  const url = encodeURIComponent(String(cad && cad.url || ''));
+  const rotuloEnc = encodeURIComponent(rotulo);
+  const materialId = encodeURIComponent(String(cad && cad.id || ''));
+  const tidArg = escapeHtml(String(tid || ''));
+  const sidArg = escapeHtml(String(sid || ''));
+  const statusLabel = done ? 'Estudado' : (rotulo === 'VIDEO' ? 'Marcar assistida' : 'Marcar estudado');
+  return `<div class="materials-modal-item${done ? ' done' : ''}" draggable="true" data-material-id="${materialId}" data-tid="${encodeURIComponent(String(tid || ''))}" data-sid="${encodeURIComponent(String(sid || ''))}" ondragstart="materialDragStart(event)" ondragover="materialDragOver(event)" ondragleave="materialDragLeave(event)" ondrop="materialDrop(event)" ondragend="materialDragEnd(event)">
+    <div class="materials-drag-icon" title="Arrastar para reorganizar">${materialOptionIconHtml(cad)}</div>
+    <div class="materials-modal-info">
+      <div class="materials-modal-name-row">
+        <input class="materials-modal-name" value="${escapeHtml(name)}" data-tid="${encodeURIComponent(String(tid || ''))}" data-sid="${encodeURIComponent(String(sid || ''))}" data-material-id="${materialId}" oninput="autoSalvarNomeMaterialPopup(this)" onblur="autoSalvarNomeMaterialPopup(this, true)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">
+      </div>
+      <div class="materials-modal-link">${escapeHtml(materialTypeLabel(rotulo))} | ${escapeHtml(cad && cad.url || '')}</div>
+    </div>
+    <div class="materials-modal-actions">
+      <button class="materials-action-btn" type="button" onclick="abrirEditarMaterialPopup('${tidArg}','${sidArg}',decodeURIComponent('${materialId}'))">Editar</button>
+      <button class="materials-action-btn" type="button" data-url="${url}" data-rotulo="${rotuloEnc}" onclick="abrirCaderno(event, decodeURIComponent(this.dataset.url || ''), decodeURIComponent(this.dataset.rotulo || ''))">Abrir</button>
+      <button class="materials-action-btn${done ? ' done' : ''}" type="button" onclick="toggleMaterialEstudadoPorId('${tidArg}','${sidArg}',decodeURIComponent('${materialId}'),true)">${statusLabel}</button>
+      <button class="materials-action-btn danger" type="button" onclick="deletarMaterialPopup('${tidArg}','${sidArg}',decodeURIComponent('${materialId}'))">Excluir</button>
+    </div>
+  </div>`;
+}
+
+function abrirMateriaisDoItem(tid = '', sid = '', filtro = null) {
+  const ctx = materialOwnerContext(tid, sid);
+  if (!ctx) return;
+  ensureMaterialIds(ctx);
+  const cadernos = Array.isArray(ctx.owner.cadernos) ? ctx.owner.cadernos : [];
+  window._materialPopupFilter = filtro || 'TODOS';
+  const filtroAtual = window._materialPopupFilter;
+  const counts = materialCounts(cadernos);
+  if (filtroAtual !== 'TODOS' && !(filtroAtual in counts.porTipo)) {
+    window._materialPopupFilter = 'TODOS';
+  }
+
+  const activeFilter = window._materialPopupFilter || 'TODOS';
+  const list = cadernos
+    .map((cad, idx) => ({ cad, idx }))
+    .filter(item => activeFilter === 'TODOS' || materialRotulo(item.cad) === activeFilter);
+  const old = document.getElementById('modalMateriaisItem');
+  if (old) old.remove();
+
+  const tidEnc = encodeURIComponent(String(tid || ''));
+  const sidEnc = encodeURIComponent(String(sid || ''));
+  const filtros = [
+    materialFilterButtonHtml(tid, sid, activeFilter, 'TODOS', 'Todos', cadernos.length),
+    ...CADERNO_TIPOS.map(tipo => materialFilterButtonHtml(tid, sid, activeFilter, tipo.rotulo, tipo.label || materialTypeLabel(tipo.rotulo), counts.porTipo[tipo.rotulo] || 0))
+  ].join('');
+  const itens = list.length
+    ? list.map(item => materialModalItemHtml(item.cad, item.idx, tid, sid)).join('')
+    : `<div class="materials-empty">Nenhum material neste filtro.</div>`;
+  const scopeLabel = ctx.tipo === 'subtopico' ? 'Materiais do subtópico' : (ctx.tipo === 'materia' ? 'Materiais da matéria' : 'Materiais do tópico');
+  const meta = counts.total
+    ? `${counts.estudados}/${counts.total} estudados`
+    : 'Nenhum material cadastrado';
+
+  const overlay = document.createElement('div');
+  overlay.id = 'modalMateriaisItem';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px';
+  overlay.innerHTML = `<div class="materials-modal" onclick="event.stopPropagation()">
+    <div class="materials-modal-head">
+      <div style="min-width:0">
+        <div class="materials-modal-kicker">${scopeLabel}</div>
+        <div class="materials-modal-title">${escapeHtml(ctx.titulo)}</div>
+        <div class="materials-modal-meta">
+          ${ctx.subtitulo ? `<span>${escapeHtml(ctx.subtitulo)}</span>` : ''}
+          <span>${escapeHtml(meta)}</span>
+        </div>
+      </div>
+      <button class="materials-modal-close" type="button" onclick="document.getElementById('modalMateriaisItem')?.remove()">×</button>
+    </div>
+    <div class="materials-modal-toolbar">
+      <div class="materials-filter-row">${filtros}</div>
+      <button class="materials-modal-add" type="button" data-tid="${tidEnc}" data-sid="${sidEnc}" onclick="adicionarMaterialPopup(decodeURIComponent(this.dataset.tid || ''), decodeURIComponent(this.dataset.sid || ''))">+ Adicionar material</button>
+    </div>
+    <div class="materials-modal-list">${itens}</div>
+  </div>`;
+  overlay.onclick = e => { if (e.target === overlay) overlay.remove(); };
+  document.body.appendChild(overlay);
+  overlay.addEventListener('mouseup', clearMaterialDragVisualState);
+  overlay.addEventListener('mouseleave', clearMaterialDragVisualState);
+}
+
+function materialOptionIconHtml(cad) {
+  return `<span class="material-option-icon" style="width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;font-size:27px;flex-shrink:0">${materialIconHtml(cad)}</span>`;
+}
+
 // ── MIGRAÇÃO DE DADOS (PDF EMOJI) ───────
+function normalizeMaterialMeta(cad) {
+  if (!cad) return false;
+  let changed = false;
+  const rotulo = materialRotulo(cad);
+  const rawName = String(cad.nome || '').trim();
+  const normalizedName = MATERIAL_LEGACY_NAMES[rawName];
+
+  if (rotulo && cad.rotulo !== rotulo) {
+    cad.rotulo = rotulo;
+    changed = true;
+  }
+  if (!rawName) {
+    cad.nome = materialDefaultName(rotulo);
+    changed = true;
+  } else if (normalizedName && cad.nome !== normalizedName) {
+    cad.nome = normalizedName;
+    changed = true;
+  }
+  if (rotulo === 'PDF' && (cad.emoji === '📄' || cad.emoji === '📖' || !cad.emoji)) {
+    cad.emoji = '📙';
+    changed = true;
+  }
+  if (rotulo === 'QUEST' && !cad.emoji) {
+    cad.emoji = '📓';
+    changed = true;
+  }
+  if (rotulo === 'VIDEO' && !cad.emoji) {
+    cad.emoji = '🎥';
+    changed = true;
+  }
+  if (rotulo === 'FLASH' && (cad.emoji === '\uD83C\uDCC4' || !cad.emoji)) {
+    cad.emoji = '🎴';
+    changed = true;
+  }
+  return changed;
+}
+
 function CT_MigratePDFEmojis() {
   const topicos = CT.getTopicos();
   topicos.forEach(t => {
     if (!t.cadernos) return;
     let ch = false;
-    t.cadernos.forEach(c => {
-      if (c.rotulo === 'PDF' && (c.emoji === '📄' || c.emoji === '📖' || !c.emoji)) {
-        c.emoji = '📙'; ch = true;
-      }
-      if (c.rotulo === 'FLASH' && c.emoji === '\uD83C\uDCC4') {
-        c.emoji = '🎴'; ch = true;
-      }
-    });
+    t.cadernos.forEach(c => { if (normalizeMaterialMeta(c)) ch = true; });
     if (ch) CT.saveTopico(t);
   });
 
@@ -1080,14 +1536,7 @@ function CT_MigratePDFEmojis() {
   subs.forEach(s => {
     if (!s.cadernos) return;
     let ch = false;
-    s.cadernos.forEach(c => {
-      if (c.rotulo === 'PDF' && (c.emoji === '📄' || c.emoji === '📖' || !c.emoji)) {
-        c.emoji = '📙'; ch = true;
-      }
-      if (c.rotulo === 'FLASH' && c.emoji === '\uD83C\uDCC4') {
-        c.emoji = '🎴'; ch = true;
-      }
-    });
+    s.cadernos.forEach(c => { if (normalizeMaterialMeta(c)) ch = true; });
     if (ch) CT.saveSubtopico(s);
   });
 
@@ -1095,14 +1544,7 @@ function CT_MigratePDFEmojis() {
   mats.forEach(m => {
     if (!m.cadernos) return;
     let ch = false;
-    m.cadernos.forEach(c => {
-      if (c.rotulo === 'PDF' && (c.emoji === '📄' || c.emoji === '📖' || !c.emoji)) {
-        c.emoji = '📙'; ch = true;
-      }
-      if (c.rotulo === 'FLASH' && c.emoji === '\uD83C\uDCC4') {
-        c.emoji = '🎴'; ch = true;
-      }
-    });
+    m.cadernos.forEach(c => { if (normalizeMaterialMeta(c)) ch = true; });
     if (ch) CT.saveMateria(m);
   });
 }
@@ -1112,11 +1554,7 @@ function renderCadernos() {
   const m = CT.getMateria(mId);
   const cadernos = m.cadernos || [];
   const el = document.getElementById('cadernos-materia');
-  el.innerHTML = cadernos.map((cad, i) => `
-    <div class="caderno-chip" title="${cad.nome}" onclick="abrirCaderno(event, '${cad.url}', '${cad.rotulo}')">
-      <div class="caderno-emoji">${cad.emoji||'📓'}</div>
-      <div class="caderno-label">${cad.rotulo}</div>
-    </div>`).join('') +
+  el.innerHTML = cadernos.map((cad, idx) => materialChipHtml(cad, 'materia', { idx })).join('') +
     `<div class="caderno-add" title="Adicionar caderno" onclick="event.stopPropagation();abrirModalCaderno(null,null,true)">＋</div>`;
 }
 
@@ -1141,10 +1579,49 @@ function deletarCadernoMateria(idx) {
   if (!m.cadernos) return;
   m.cadernos.splice(idx, 1);
   CT.saveMateria(m);
+  materia = m;
   renderCadernos();
 }
 
 // ── RENDER TÓPICOS ────────────────────────
+function botaoCronometroLivreHtml(tid, sid = null) {
+  const tidAttr = encodeURIComponent(String(tid || ''));
+  const sidAttr = encodeURIComponent(String(sid || ''));
+  return `<button type="button" class="btn-crono-livre" title="Iniciar cronometro livre para este item" data-tid="${tidAttr}" data-sid="${sidAttr}" onclick="iniciarCronometroLivreItem(event, decodeURIComponent(this.dataset.tid || ''), decodeURIComponent(this.dataset.sid || ''))">&#9201;&#65039;</button>`;
+}
+
+function iniciarCronometroLivreItem(event, tid, sid = '') {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  let topicoId = String(tid || '');
+  const subtopicoId = String(sid || '');
+  if (subtopicoId && !topicoId) {
+    const sub = CT.getSubtopico ? CT.getSubtopico(subtopicoId) : CT.getSubtopicos().find(s => s.id === subtopicoId);
+    topicoId = sub && sub.topicoId ? sub.topicoId : '';
+  }
+
+  const topico = topicoId ? CT.getTopico(topicoId) : null;
+  const preset = {
+    materiaId: (topico && topico.materiaId) || mId || '',
+    topicoId,
+    subtopicoId,
+    tipoEstudo: 'Estudo',
+    autoStart: true
+  };
+
+  if (typeof window.openFreeTimerPreset === 'function') {
+    window.openFreeTimerPreset(preset);
+    return;
+  }
+
+  setTimeout(() => {
+    if (typeof window.openFreeTimerPreset === 'function') window.openFreeTimerPreset(preset);
+  }, 60);
+}
+
 function renderTopicos() {
   const abertos = new Set();
   document.querySelectorAll('.topico-card.open').forEach(el => abertos.add(el.id));
@@ -1181,10 +1658,7 @@ function renderTopicos() {
       ? `<button class="btn-estudado done" data-tid="${t.id}" onclick="event.stopPropagation();reabrirTopico('${t.id}')">✅ Estudado</button>`
       : `<button class="btn-estudado pendente" data-tid="${t.id}" onclick="event.stopPropagation();abrirPopupTopico('${t.id}')">✓</button>`;
 
-    const cadChips = (t.cadernos||[]).map(cad =>
-      `<div class="chip" onclick="abrirCaderno(event, '${cad.url}', '${cad.rotulo}')" title="${cad.nome}">
-        <div class="chip-emoji">${cad.emoji||'📓'}</div><div class="chip-label">${cad.rotulo}</div>
-      </div>`).join('');
+    const materialButton = materialAccessButtonHtml(t.cadernos, { tid: t.id });
 
     const subHtml = subs.map(s => renderSubtopico(s)).join('');
 
@@ -1207,8 +1681,8 @@ function renderTopicos() {
           })()}
         </div>
         <div class="topico-actions">
-          ${cadChips}
-          <div class="caderno-add" style="font-size:12px" onclick="event.stopPropagation();abrirModalCaderno('${t.id}',null,false)" title="Adicionar caderno">＋</div>
+          ${botaoCronometroLivreHtml(t.id)}
+          ${materialButton}
           ${revBadge}
           ${btnEst}
           <button onclick="event.stopPropagation();abrirOpcoes('${t.id}',null)" title="Opções do Tópico" style="padding:3px 8px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text3);font-family:var(--sans);font-size:14px;cursor:pointer;transition:all 0.15s;flex-shrink:0" onmouseover="this.style.borderColor='var(--text3)';this.style.color='var(--text)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text3)'">⋮</button>
@@ -1299,10 +1773,7 @@ function renderSubtopico(s) {
         : `<span class="revisao-badge agendada">🗓 rev. ${fmtDate(rev.data)}</span>`
     : '';
 
-  const cadChips = (s.cadernos||[]).map(cad =>
-    `<div class="chip" onclick="abrirCaderno(event, '${cad.url}', '${cad.rotulo}')" title="${cad.nome}" style="cursor:pointer">
-      <div class="chip-emoji">${cad.emoji||'📓'}</div><div class="chip-label">${cad.rotulo}</div>
-    </div>`).join('');
+  const materialButton = materialAccessButtonHtml(s.cadernos, { sid: s.id });
 
   const btnEst = s.estudado
     ? `<button class="btn-estudado done" style="font-size:12px;padding:3px 9px" onclick="reabrirSubtopico('${s.id}')">✅</button>`
@@ -1332,9 +1803,9 @@ function renderSubtopico(s) {
         })()}
       </div>
       <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;flex-shrink:0">
+        ${botaoCronometroLivreHtml(s.topicoId, s.id)}
+        ${materialButton}
         ${revBadge}
-        ${cadChips}
-        <div class="caderno-add" style="width:22px;height:22px;font-size:12px" onclick="event.stopPropagation();abrirModalCaderno(null,'${s.id}',false)">＋</div>
         ${btnEst}
         <button onclick="event.stopPropagation();abrirOpcoes(null,'${s.id}')" title="Opções" style="padding:3px 8px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text3);font-family:var(--sans);font-size:14px;cursor:pointer;transition:all 0.15s;flex-shrink:0" onmouseover="this.style.borderColor='var(--text3)';this.style.color='var(--text)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text3)'">⋮</button>
       </div>
@@ -1631,7 +2102,7 @@ function abrirModalSessaoQuestoes(tid, sid) {
   overlay.id = 'modalSessaoQuestoes';
   overlay.onclick = e => { if (e.target === overlay) fecharModalSessaoQuestoes(); };
   overlay.innerHTML = `
-    <div class="popup-card" style="max-width:460px" onclick="event.stopPropagation()">
+    <div class="popup-card" style="max-width:540px;max-height:92vh;overflow-y:auto" onclick="event.stopPropagation()">
       <div class="popup-title">Registrar sessão</div>
       <div class="popup-subtitle" style="margin-bottom:12px">${alvoNome}</div>
       <div class="sessao-modal-grid">
@@ -1640,6 +2111,13 @@ function abrirModalSessaoQuestoes(tid, sid) {
         <div class="sessao-modal-field"><label for="sessaoErros">Erros</label><input id="sessaoErros" type="number" min="0" step="1" placeholder="0"></div>
         <div class="sessao-modal-field"><label for="sessaoHoras">Horas</label><input id="sessaoHoras" type="number" min="0" step="1" placeholder="0"></div>
         <div class="sessao-modal-field"><label for="sessaoMinutos">Minutos</label><input id="sessaoMinutos" type="number" min="0" max="59" step="1" placeholder="0"></div>
+      </div>
+      <div class="sessao-extra-box">
+        <div class="sessao-extra-title">Estatísticas opcionais</div>
+        <div class="sessao-extra-grid">
+          <div class="sessao-modal-field"><label for="sessaoPaginasPdf">Páginas lidas PDF/Livro</label><input id="sessaoPaginasPdf" type="number" min="0" step="1" placeholder="0"></div>
+          <div class="sessao-modal-field"><label for="sessaoVideoMinutos">Minutos assistidos de videoaulas</label><input id="sessaoVideoMinutos" type="number" min="0" step="1" placeholder="0"></div>
+        </div>
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end">
         <button class="popup-btn-skip" onclick="fecharModalSessaoQuestoes()">Cancelar</button>
@@ -1666,10 +2144,15 @@ function salvarModalSessaoQuestoes(tid, sid) {
   const horas = lerInteiroNaoNegativo('sessaoHoras');
   const minutos = lerInteiroNaoNegativo('sessaoMinutos');
   const segundos = horas * 3600 + minutos * 60;
+  const metricas = CT.limparMetricasSessao ? CT.limparMetricasSessao({
+    paginasPdf: lerInteiroNaoNegativo('sessaoPaginasPdf'),
+    videoMinutos: lerInteiroNaoNegativo('sessaoVideoMinutos')
+  }) : {};
+  const temMetricas = Object.keys(metricas).length > 0;
   const dataLancamento = CT._normalizeDateString(document.getElementById('sessaoData')?.value);
 
-  if (acertos + erros <= 0 && segundos <= 0) {
-    alert('Informe quest?es ou pelo menos 1 minuto de estudo.');
+  if (acertos + erros <= 0 && segundos <= 0 && !temMetricas) {
+    alert('Informe questões, tempo de estudo ou alguma estatística opcional.');
     return;
   }
 
@@ -1678,8 +2161,9 @@ function salvarModalSessaoQuestoes(tid, sid) {
     return;
   }
 
-  if (segundos > 0) {
+  if (segundos > 0 || temMetricas) {
     const sessao = { concursoId: cId, materiaId: mId, topicoId: tid, duracaoSegundos: segundos, data: dataLancamento };
+    if (temMetricas) sessao.metricas = metricas;
     if (sid) sessao.subtopId = sid;
     CT.registrarSessao(sessao);
   }
@@ -1749,18 +2233,20 @@ function desfazerLancamento(tid, sid) {
 
 // ── CADERNOS POR TÓPICO ───────────────────
 const CADERNO_TIPOS = [
-  { emoji: '📓', nome: 'Caderno de Questões', rotulo: 'QUEST' },
-  { emoji: '📙', nome: 'PDF de Aulas',         rotulo: 'PDF'   },
-  { emoji: '🎥', nome: 'Link de Videoaulas',   rotulo: 'VIDEO' },
-  { emoji: '🎴', nome: 'Flashcards',           rotulo: 'FLASH' },
+  { emoji: '📓', nome: 'Caderno de Questões', rotulo: 'QUEST', label: 'Caderno de Questões' },
+  { emoji: '📙', nome: 'PDF de Aulas',         rotulo: 'PDF',   label: 'PDF' },
+  { emoji: '🎥', nome: 'Videoaula',            rotulo: 'VIDEO', label: 'Videoaula' },
+  { emoji: '🎴', nome: 'Flashcards',           rotulo: 'FLASH', label: 'Flashcards' },
 ];
 
 let _modalTid = null, _modalSid = null, _modalMateria = false, _modalTipoSel = 0;
+let _modalReturnMaterials = null;
 
 function abrirModalCaderno(tid, sid, isMateria) {
   const old = document.getElementById('modalCaderno');
   if (old) old.remove();
 
+  _modalReturnMaterials = null;
   _modalTid = tid; _modalSid = sid; _modalMateria = !!isMateria;
   _modalTipoSel = 0;
 
@@ -1773,34 +2259,47 @@ function abrirModalCaderno(tid, sid, isMateria) {
       style="display:flex;align-items:center;gap:10px;padding:12px 14px;
       background:var(--bg3);border:1px solid ${i===0?'var(--accent)':'var(--border)'};
       border-radius:10px;cursor:pointer">
-      <span style="font-size:22px">${t.emoji}</span>
-      <span style="font-size:12px;font-weight:600;color:${i===0?'var(--accent)':'var(--text2)'}">${t.rotulo}</span>
+      ${materialTypeSelectorIconHtml(t)}
+      <span style="font-size:12px;font-weight:600;color:${i===0?'var(--accent)':'var(--text2)'};line-height:1.15">${t.label || materialTypeLabel(t.rotulo)}</span>
     </div>`
   ).join('');
 
   overlay.innerHTML = `
     <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:16px;
-      padding:28px;width:420px;max-width:92vw;box-shadow:0 24px 60px rgba(0,0,0,0.6)">
+      padding:28px;width:460px;max-width:92vw;box-shadow:0 24px 60px rgba(0,0,0,0.6)">
       <div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:4px">Material de estudo</div>
-      <div style="font-size:12px;color:var(--text3);margin-bottom:18px">Escolha o tipo e cole o link</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:18px">Escolha o tipo, nomeie e cole o link</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px">${tiposHtml}</div>
+      <div style="margin-bottom:12px">
+        <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:6px">Nome</div>
+        <input id="modalNomeInput" type="text" placeholder="${CADERNO_TIPOS[0].nome}"
+          style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;
+          padding:10px 14px;color:var(--text);font-family:var(--sans);font-size:12px;outline:none;box-sizing:border-box"
+          onkeydown="if(event.key==='Enter')document.getElementById('modalLinkInput')?.focus()">
+      </div>
       <div style="margin-bottom:16px">
         <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:6px">Link</div>
         <input id="modalLinkInput" type="text" placeholder="https://... ou C:\\caminho\\arquivo.pdf"
           style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;
           padding:10px 14px;color:var(--text);font-family:var(--sans);font-size:12px;outline:none;box-sizing:border-box"
-          onkeydown="if(event.key==='Enter')confirmarModalCaderno()">
+          onkeydown="if(event.key==='Enter')confirmarModalCaderno(true)">
       </div>
-      <div style="display:flex;gap:10px">
+      <div id="modalAddFeedback" style="min-height:16px;font-size:11px;color:var(--green);margin-top:-6px;margin-bottom:10px"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button onclick="fecharModalCaderno()"
           style="padding:10px 18px;border:1px solid var(--border);border-radius:8px;
           background:transparent;color:var(--text3);font-family:var(--sans);font-size:14px;cursor:pointer">
           Cancelar
         </button>
-        <button onclick="confirmarModalCaderno()"
-          style="flex:1;padding:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+        <button onclick="confirmarModalCaderno(true)"
+          style="flex:1;min-width:160px;padding:10px;background:var(--bg3);border:1px solid var(--accent);
+          border-radius:8px;color:var(--accent);font-family:var(--sans);font-size:14px;font-weight:700;cursor:pointer">
+          + Adicionar em sequência
+        </button>
+        <button onclick="confirmarModalCaderno(false)"
+          style="flex:1;min-width:120px;padding:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));
           border:none;border-radius:8px;color:#fff;font-family:var(--sans);font-size:14px;font-weight:600;cursor:pointer">
-          ＋ Adicionar
+          Adicionar
         </button>
       </div>
 
@@ -1842,6 +2341,13 @@ function selecionarTipoModal(i) {
     el.style.borderColor = idx === i ? 'var(--accent)' : 'var(--border)';
     el.querySelector('span:last-child').style.color = idx === i ? 'var(--accent)' : 'var(--text2)';
   });
+  atualizarPlaceholderNomeMaterial();
+}
+
+function atualizarPlaceholderNomeMaterial() {
+  const input = document.getElementById('modalNomeInput');
+  const tipo = CADERNO_TIPOS[_modalTipoSel];
+  if (input && tipo) input.placeholder = tipo.nome;
 }
 
 function fecharModalCaderno() {
@@ -1849,8 +2355,10 @@ function fecharModalCaderno() {
   if (m) m.remove();
 }
 
-function confirmarModalCaderno() {
-  let url = document.getElementById('modalLinkInput').value.trim();
+function confirmarModalCaderno(continuar = false) {
+  const linkInput = document.getElementById('modalLinkInput');
+  const nomeInput = document.getElementById('modalNomeInput');
+  let url = linkInput.value.trim();
   
   // Remove aspas no início e no fim
   url = url.replace(/^["']+|["']+$/g, '');
@@ -1862,8 +2370,8 @@ function confirmarModalCaderno() {
   }
 
   if (!url || url === 'https://') { 
-    document.getElementById('modalLinkInput').style.borderColor = 'var(--red)';
-    setTimeout(() => document.getElementById('modalLinkInput').style.borderColor = '', 1200);
+    linkInput.style.borderColor = 'var(--red)';
+    setTimeout(() => linkInput.style.borderColor = '', 1200);
     return;
   }
   const tipo = CADERNO_TIPOS[_modalTipoSel];
@@ -1871,17 +2379,22 @@ function confirmarModalCaderno() {
     ? CT._safeMaterialUrlInfo(url, { allowInternalFlash: tipo.rotulo === 'FLASH' })
     : { ok: true, url };
   if (!info.ok) {
-    document.getElementById('modalLinkInput').style.borderColor = 'var(--red)';
-    setTimeout(() => document.getElementById('modalLinkInput').style.borderColor = '', 1200);
+    linkInput.style.borderColor = 'var(--red)';
+    setTimeout(() => linkInput.style.borderColor = '', 1200);
     alert('Link bloqueado por seguranca:\n' + (info.reason || 'URL invalida.'));
     return;
   }
   url = info.url;
-  const cad = { rotulo: tipo.rotulo, url, nome: tipo.nome, emoji: tipo.emoji };
-  fecharModalCaderno();
+  const nome = (nomeInput?.value || '').trim() || tipo.nome;
+  const cad = { id: createMaterialId(), rotulo: tipo.rotulo, url, nome, emoji: tipo.emoji, estudado: false, estudadoEm: null };
+  if (tipo.rotulo === 'VIDEO') {
+    cad.assistido = false;
+    cad.assistidoEm = null;
+  }
 
   if (_modalMateria) {
     const m = CT.getMateria(mId); m.cadernos = m.cadernos||[]; m.cadernos.push(cad); CT.saveMateria(m);
+    materia = m;
     renderCadernos();
   } else if (_modalTid) {
     const t = CT.getTopico(_modalTid); t.cadernos = t.cadernos||[]; t.cadernos.push(cad); CT.saveTopico(t);
@@ -1889,6 +2402,27 @@ function confirmarModalCaderno() {
   } else if (_modalSid) {
     const s = CT.getSubtopicos().find(x=>x.id===_modalSid); s.cadernos=s.cadernos||[]; s.cadernos.push(cad); CT.saveSubtopico(s);
     renderTopicos();
+  }
+
+  if (!continuar) {
+    const returnTarget = _modalReturnMaterials;
+    fecharModalCaderno();
+    _modalReturnMaterials = null;
+    if (returnTarget) abrirMateriaisDoItem(returnTarget.tid || '', returnTarget.sid || '', window._materialPopupFilter || 'TODOS');
+    return;
+  }
+
+  if (nomeInput) nomeInput.value = '';
+  if (linkInput) {
+    linkInput.value = '';
+    linkInput.style.borderColor = 'var(--green)';
+    setTimeout(() => { if (linkInput) linkInput.style.borderColor = ''; }, 900);
+    linkInput.focus();
+  }
+  const feedback = document.getElementById('modalAddFeedback');
+  if (feedback) {
+    feedback.textContent = `${materialDisplayName(cad)} adicionado.`;
+    setTimeout(() => { if (feedback) feedback.textContent = ''; }, 1600);
   }
 }
 
@@ -1905,6 +2439,305 @@ function deletarCadernoTopico(tid, sid, idx) {
     if (s && s.cadernos) { s.cadernos.splice(idx,1); CT.saveSubtopico(s); }
   }
   renderTopicos();
+}
+
+function autoSalvarNomeMaterialPopup(input, imediato = false) {
+  if (!input) return;
+  const tid = decodeURIComponent(input.dataset.tid || '');
+  const sid = decodeURIComponent(input.dataset.sid || '');
+  const materialId = decodeURIComponent(input.dataset.materialId || '');
+  const key = `${tid || 'materia'}|${sid || ''}|${materialId}`;
+  window._materialNameSaveTimers = window._materialNameSaveTimers || {};
+  if (window._materialNameSaveTimers[key]) clearTimeout(window._materialNameSaveTimers[key]);
+
+  const run = () => {
+    delete window._materialNameSaveTimers[key];
+    salvarNomeMaterialPopup(tid, sid, materialId, input);
+  };
+
+  if (imediato) {
+    run();
+  } else {
+    window._materialNameSaveTimers[key] = setTimeout(run, 450);
+  }
+}
+
+function salvarNomeMaterialPopup(tid, sid, materialId, inputOverride = null) {
+  const ctx = materialOwnerContext(tid, sid);
+  const index = ctx ? materialIndexById(ctx.owner, materialId) : -1;
+  const row = document.querySelector(`#modalMateriaisItem .materials-modal-item[data-material-id="${encodeURIComponent(String(materialId || ''))}"]`);
+  const input = inputOverride || (row ? row.querySelector('.materials-modal-name') : null);
+  if (!ctx || index < 0 || !input) return;
+  const novo = input.value.trim();
+  const cad = ctx.owner.cadernos[index];
+  if (!novo) {
+    input.value = materialDisplayName(cad);
+    return;
+  }
+  if (String(cad.nome || '') === novo) return;
+
+  cad.nome = novo;
+  ctx.save(ctx.owner);
+  ctx.refresh();
+}
+
+async function deletarMaterialPopup(tid, sid, materialId) {
+  const ctx = materialOwnerContext(tid, sid);
+  const index = ctx ? materialIndexById(ctx.owner, materialId) : -1;
+  if (!ctx || index < 0) return;
+  if (!(await CT.confirm('Remover este material?', { title: 'Remover material', confirmLabel: 'Remover' }))) return;
+
+  ctx.owner.cadernos.splice(index, 1);
+  ctx.save(ctx.owner);
+  ctx.refresh();
+  abrirMateriaisDoItem(tid || '', sid || '', window._materialPopupFilter || 'TODOS');
+}
+
+function abrirEditarMaterialPopup(tid, sid, materialId) {
+  const ctx = materialOwnerContext(tid, sid);
+  const index = ctx ? materialIndexById(ctx.owner, materialId) : -1;
+  if (!ctx || index < 0) return;
+  const cad = ctx.owner.cadernos[index];
+  const old = document.getElementById('modalEditarMaterial');
+  if (old) old.remove();
+
+  const rotuloAtual = materialRotulo(cad);
+  const options = CADERNO_TIPOS.map(tipo =>
+    `<option value="${tipo.rotulo}" ${tipo.rotulo === rotuloAtual ? 'selected' : ''}>${escapeHtml(tipo.label || materialTypeLabel(tipo.rotulo))}</option>`
+  ).join('');
+
+  const overlay = document.createElement('div');
+  overlay.id = 'modalEditarMaterial';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.74);z-index:10020;display:flex;align-items:center;justify-content:center;padding:18px';
+  overlay.innerHTML = `<div style="width:460px;max-width:92vw;background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:24px;box-shadow:0 26px 70px rgba(0,0,0,0.58)" onclick="event.stopPropagation()">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px">
+      <div>
+        <div style="font-size:17px;font-weight:800;color:var(--text);margin-bottom:4px">Editar material</div>
+        <div style="font-size:12px;color:var(--text3)">Altere o tipo, nome ou link deste material.</div>
+      </div>
+      <button type="button" onclick="document.getElementById('modalEditarMaterial')?.remove()" style="width:32px;height:32px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--text3);font-size:16px;cursor:pointer">×</button>
+    </div>
+    <div class="material-edit-field">
+      <label for="editMaterialTipo">Tipo</label>
+      <select id="editMaterialTipo">${options}</select>
+    </div>
+    <div class="material-edit-field">
+      <label for="editMaterialNome">Nome</label>
+      <input id="editMaterialNome" type="text" value="${escapeHtml(materialDisplayName(cad))}">
+    </div>
+    <div class="material-edit-field">
+      <label for="editMaterialLink">Link</label>
+      <input id="editMaterialLink" type="text" value="${escapeHtml(cad.url || '')}">
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px">
+      <button type="button" onclick="document.getElementById('modalEditarMaterial')?.remove()" style="padding:10px 16px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text3);font-family:var(--sans);font-size:13px;cursor:pointer">Cancelar</button>
+      <button type="button" onclick="salvarEdicaoMaterialPopup('${escapeHtml(String(tid || ''))}','${escapeHtml(String(sid || ''))}',decodeURIComponent('${encodeURIComponent(String(materialId || ''))}'))" style="padding:10px 18px;border:0;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-family:var(--sans);font-size:13px;font-weight:800;cursor:pointer">Salvar alterações</button>
+    </div>
+  </div>`;
+  overlay.addEventListener('click', event => { if (event.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+  setTimeout(() => document.getElementById('editMaterialNome')?.focus(), 30);
+}
+
+function normalizarUrlMaterialInput(url) {
+  let normalized = String(url || '').trim().replace(/^["']+|["']+$/g, '');
+  if (/^[a-zA-Z]:[\\/]/.test(normalized)) {
+    normalized = 'file:///' + normalized.replace(/\\/g, '/');
+  }
+  return normalized;
+}
+
+function salvarEdicaoMaterialPopup(tid, sid, materialId) {
+  const ctx = materialOwnerContext(tid, sid);
+  const index = ctx ? materialIndexById(ctx.owner, materialId) : -1;
+  if (!ctx || index < 0) return;
+
+  const rotulo = String(document.getElementById('editMaterialTipo')?.value || '').trim().toUpperCase();
+  const tipo = CADERNO_TIPOS.find(item => item.rotulo === rotulo) || CADERNO_TIPOS[0];
+  const nome = String(document.getElementById('editMaterialNome')?.value || '').trim() || tipo.nome;
+  const linkInput = document.getElementById('editMaterialLink');
+  let url = normalizarUrlMaterialInput(linkInput?.value || '');
+  if (!url || url === 'https://') {
+    if (linkInput) linkInput.style.borderColor = 'var(--red)';
+    return;
+  }
+
+  const info = CT._safeMaterialUrlInfo
+    ? CT._safeMaterialUrlInfo(url, { allowInternalFlash: tipo.rotulo === 'FLASH' })
+    : { ok: true, url };
+  if (!info.ok) {
+    if (linkInput) linkInput.style.borderColor = 'var(--red)';
+    alert('Link bloqueado por seguranca:\n' + (info.reason || 'URL invalida.'));
+    return;
+  }
+
+  const cad = ctx.owner.cadernos[index];
+  cad.rotulo = tipo.rotulo;
+  cad.nome = nome;
+  cad.url = info.url;
+  cad.emoji = tipo.emoji;
+  if (tipo.rotulo === 'VIDEO') {
+    cad.assistido = !!(cad.assistido || cad.estudado);
+    cad.assistidoEm = cad.assistido ? (cad.assistidoEm || cad.estudadoEm || (CT._today ? CT._today() : null)) : null;
+  } else {
+    delete cad.assistido;
+    delete cad.assistidoEm;
+  }
+
+  ctx.save(ctx.owner);
+  ctx.refresh();
+  document.getElementById('modalEditarMaterial')?.remove();
+  abrirMateriaisDoItem(tid || '', sid || '', window._materialPopupFilter || 'TODOS');
+}
+
+function adicionarMaterialPopup(tid, sid) {
+  document.getElementById('modalMateriaisItem')?.remove();
+  abrirModalCaderno(tid || null, sid || null, !tid && !sid);
+  _modalReturnMaterials = { tid: tid || '', sid: sid || '' };
+}
+
+function toggleMaterialEstudadoPorId(tid, sid, materialId, manterModal = false) {
+  const ctx = materialOwnerContext(tid, sid);
+  const index = ctx ? materialIndexById(ctx.owner, materialId) : -1;
+  if (!ctx || index < 0) return;
+  toggleMaterialEstudado(tid, sid, index, manterModal);
+}
+
+function materialDragStart(event) {
+  if (event.target && event.target.closest('input,button,select,textarea')) {
+    event.preventDefault();
+    return;
+  }
+  clearMaterialDragVisualState();
+  const item = event.currentTarget;
+  item.classList.add('dragging');
+  event.dataTransfer.effectAllowed = 'move';
+  event.dataTransfer.setData('text/plain', item.dataset.materialId || '');
+}
+
+function materialDragOver(event) {
+  event.preventDefault();
+  const target = event.currentTarget;
+  const dragging = document.querySelector('#modalMateriaisItem .materials-modal-item.dragging');
+  if (!dragging || dragging === target) return;
+
+  document.querySelectorAll('#modalMateriaisItem .materials-modal-item.drag-over').forEach(item => {
+    if (item !== target) item.classList.remove('drag-over');
+  });
+  target.classList.add('drag-over');
+  const list = target.parentElement;
+  const rect = target.getBoundingClientRect();
+  const after = event.clientY > rect.top + rect.height / 2;
+  if (after) {
+    list.insertBefore(dragging, target.nextSibling);
+  } else {
+    list.insertBefore(dragging, target);
+  }
+  scheduleMaterialOrderSync(dragging.dataset.tid || '', dragging.dataset.sid || '');
+}
+
+function materialDragLeave(event) {
+  event.currentTarget.classList.remove('drag-over');
+}
+
+function materialDrop(event) {
+  event.preventDefault();
+  const dragging = document.querySelector('#modalMateriaisItem .materials-modal-item.dragging');
+  const tid = dragging ? dragging.dataset.tid || '' : event.currentTarget.dataset.tid || '';
+  const sid = dragging ? dragging.dataset.sid || '' : event.currentTarget.dataset.sid || '';
+  syncMaterialOrderFromDom(tid, sid);
+  clearMaterialDragVisualState();
+}
+
+function materialDragEnd(event) {
+  clearMaterialDragVisualState();
+  const tid = event.currentTarget.dataset.tid || '';
+  const sid = event.currentTarget.dataset.sid || '';
+  syncMaterialOrderFromDom(tid, sid);
+  const ctx = materialOwnerContext(decodeURIComponent(tid || ''), decodeURIComponent(sid || ''));
+  if (ctx) ctx.refresh();
+}
+
+function clearMaterialDragVisualState() {
+  document.querySelectorAll('#modalMateriaisItem .materials-modal-item.dragging, #modalMateriaisItem .materials-modal-item.drag-over').forEach(item => {
+    item.classList.remove('dragging', 'drag-over');
+  });
+}
+
+function scheduleMaterialOrderSync(tid, sid) {
+  if (window._materialDragSyncFrame) cancelAnimationFrame(window._materialDragSyncFrame);
+  window._materialDragSyncFrame = requestAnimationFrame(() => {
+    window._materialDragSyncFrame = null;
+    syncMaterialOrderFromDom(tid, sid);
+  });
+}
+
+function syncMaterialOrderFromDom(tidEncoded, sidEncoded) {
+  const tid = decodeURIComponent(tidEncoded || '');
+  const sid = decodeURIComponent(sidEncoded || '');
+  const ctx = materialOwnerContext(tid, sid);
+  if (!ctx || !Array.isArray(ctx.owner.cadernos)) return;
+  ensureMaterialIds(ctx);
+
+  const listEl = document.querySelector('#modalMateriaisItem .materials-modal-list');
+  if (!listEl) return;
+  const orderedIds = Array.from(listEl.querySelectorAll('.materials-modal-item'))
+    .map(item => decodeURIComponent(item.dataset.materialId || ''))
+    .filter(Boolean);
+  if (orderedIds.length < 2) return;
+
+  const byId = new Map(ctx.owner.cadernos.map(cad => [String(cad && cad.id || ''), cad]));
+  const visibleSet = new Set(orderedIds);
+  const activeFilter = window._materialPopupFilter || 'TODOS';
+  let next;
+  if (activeFilter === 'TODOS') {
+    next = orderedIds.map(id => byId.get(id)).filter(Boolean);
+    ctx.owner.cadernos.forEach(cad => {
+      if (!visibleSet.has(String(cad && cad.id || ''))) next.push(cad);
+    });
+  } else {
+    const queue = orderedIds.map(id => byId.get(id)).filter(Boolean);
+    next = ctx.owner.cadernos.map(cad => visibleSet.has(String(cad && cad.id || '')) ? (queue.shift() || cad) : cad);
+  }
+
+  ctx.owner.cadernos = next;
+  ctx.save(ctx.owner);
+}
+
+function toggleMaterialEstudado(tid, sid, idx, manterModal = false) {
+  const index = Number(idx);
+  let owner = null;
+  let save = null;
+  let refresh = renderTopicos;
+
+  if (tid) {
+    owner = CT.getTopico(tid);
+    save = obj => CT.saveTopico(obj);
+  } else if (sid) {
+    owner = CT.getSubtopicos().find(x => x.id === sid);
+    save = obj => CT.saveSubtopico(obj);
+  } else {
+    owner = CT.getMateria(mId);
+    save = obj => { CT.saveMateria(obj); materia = obj; };
+    refresh = renderCadernos;
+  }
+
+  if (!owner || !Array.isArray(owner.cadernos) || !owner.cadernos[index]) return;
+
+  const cad = owner.cadernos[index];
+  const next = !materialIsStudied(cad);
+  const today = next && CT._today ? CT._today() : null;
+
+  cad.estudado = next;
+  cad.estudadoEm = next ? today : null;
+  if (materialRotulo(cad) === 'VIDEO') {
+    cad.assistido = next;
+    cad.assistidoEm = next ? today : null;
+  }
+
+  save(owner);
+  refresh();
+  if (manterModal) abrirMateriaisDoItem(tid || '', sid || '', window._materialPopupFilter || 'TODOS');
 }
 
 async function abrirCaderno(event, url, rotulo) {
@@ -2071,13 +2904,13 @@ function abrirOpcoes(tid, sid) {
   overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:10000;display:flex;align-items:center;justify-content:center';
   
   const itens = cadernos.length ? cadernos.map((cad, i) => `<div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg3);border:1px solid var(--border);border-radius:8px">
-      <span style="font-size:18px">${cad.emoji||'📓'}</span>
+      ${materialOptionIconHtml(cad)}
       <div style="flex:1;min-width:0">
         <div style="display:flex;gap:5px;align-items:center">
-          <input type="text" id="cad_n_${i}" value="${cad.nome.replace(/"/g, '&quot;')}" style="flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:4px 8px;color:var(--text);font-family:var(--sans);font-size:12px;font-weight:600;outline:none" onkeydown="if(event.key==='Enter') salvarNomeCaderno('${tid||''}','${sid||''}',${i},this)">
+          <input type="text" id="cad_n_${i}" value="${escapeHtml(materialDisplayName(cad))}" style="flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:4px 8px;color:var(--text);font-family:var(--sans);font-size:12px;font-weight:600;outline:none" onkeydown="if(event.key==='Enter') salvarNomeCaderno('${tid||''}','${sid||''}',${i},this)">
           <button onclick="salvarNomeCaderno('${tid||''}','${sid||''}',${i},document.getElementById('cad_n_${i}'))" style="background:none;border:none;color:var(--accent);cursor:pointer;font-size:12px;font-weight:700">✓</button>
         </div>
-        <div style="font-size:10px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px">${cad.url}</div>
+        <div style="font-size:10px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px">${escapeHtml(cad.url)}</div>
       </div>
       <button onclick="deletarCadernoTopicoModal('${tid||''}','${sid||''}',${i})" style="padding:6px;background:rgba(245,90,90,0.1);border:1px solid var(--red);border-radius:6px;color:var(--red);cursor:pointer">✕</button>
     </div>`).join('') : '<div style="color:var(--text3);font-size:12px;padding:10px 0">Nenhum material associado.</div>';
@@ -2342,7 +3175,10 @@ function obterHistoricoMateria() {
     titulo: 'Sessão de estudo',
     dataLabel: formatarDataHoraHistorico(s.data, s.horaInicio),
     contexto: contextoLancamentoMateria(s),
-    valores: [{ label: formatarDuracaoHistorico(s.duracaoSegundos || 0), cls: '' }]
+    valores: [
+      { label: formatarDuracaoHistorico(s.duracaoSegundos || 0), cls: '' },
+      ...(CT.formatarMetricasSessao ? CT.formatarMetricasSessao(s).map(item => ({ label: item.label, cls: '' })) : [])
+    ]
   }));
   const questoes = CT.getQuestoes({ materiaId: mId }).map(q => ({
     id: q.id,
@@ -2425,6 +3261,7 @@ function fecharModalAjuste() {
 }
 
 function abrirOpcoesMateria() {
+  materia = CT.getMateria(mId) || materia;
   const cadernos = materia.cadernos || [];
   const old = document.getElementById('modalOpcoes'); if (old) old.remove();
   
@@ -2433,8 +3270,8 @@ function abrirOpcoesMateria() {
   overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:10000;display:flex;align-items:center;justify-content:center';
   
   const itens = cadernos.length ? cadernos.map((cad, i) => `<div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg3);border:1px solid var(--border);border-radius:8px">
-      <span style="font-size:18px">${cad.emoji||'📓'}</span>
-      <div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${cad.nome}</div><div style="font-size:10px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${cad.url}</div></div>
+      ${materialOptionIconHtml(cad)}
+      <div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(materialDisplayName(cad))}</div><div style="font-size:10px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(cad.url)}</div></div>
       <button onclick="deletarCadernoMateria(${i}); document.getElementById('modalOpcoes').remove(); abrirOpcoesMateria()" style="padding:6px;background:rgba(245,90,90,0.1);border:1px solid var(--red);border-radius:6px;color:var(--red);cursor:pointer">✕</button>
     </div>`).join('') : '<div style="color:var(--text3);font-size:12px;padding:10px 0">Nenhum material associado.</div>';
 

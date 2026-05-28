@@ -126,6 +126,8 @@
   .btn-revisar{padding:6px 14px;border-radius:7px;border:none;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-family:var(--sans);font-size:12px;font-weight:700;cursor:pointer;transition:all 0.15s;white-space:nowrap;}
   .btn-revisar:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(79,142,247,0.3);}
   .btn-revisar.green{background:linear-gradient(135deg,var(--green),var(--green2));}
+  .btn-crono-livre{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text3);font-family:var(--sans);font-size:11px;font-weight:900;line-height:1;cursor:pointer;transition:all 0.15s;}
+  .btn-crono-livre:hover{border-color:var(--accent);color:var(--accent);background:rgba(79,142,247,0.08);}
   .btn-adiar{padding:6px 10px;border-radius:7px;border:1px solid var(--border2);background:var(--bg3);color:var(--text3);font-family:var(--sans);font-size:12px;cursor:pointer;transition:all 0.15s;}
   .btn-adiar:hover{border-color:var(--text2);color:var(--text2);}
 
@@ -399,6 +401,32 @@ function abrirAlvoRevisao(event, alvoId) {
   location.href = 'aba_materia.html?' + params.toString();
 }
 
+function iniciarCronometroRevisao(event, alvoId) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  const ctx = CT.getContextoRevisao(alvoId);
+  if (!ctx) return;
+  const preset = {
+    materiaId: ctx.materia?.id || ctx.topico?.materiaId || ctx.subtopico?.materiaId || '',
+    topicoId: ctx.topicoId || ctx.topico?.id || '',
+    subtopicoId: ctx.subtopId || '',
+    tipoEstudo: 'Estudo',
+    autoStart: true
+  };
+  if (!preset.materiaId && !preset.topicoId) return;
+
+  if (typeof window.openFreeTimerPreset === 'function') {
+    window.openFreeTimerPreset(preset);
+    return;
+  }
+
+  setTimeout(() => {
+    if (typeof window.openFreeTimerPreset === 'function') window.openFreeTimerPreset(preset);
+  }, 60);
+}
+
 function cardRevisao(r, tipo) {
   const ctx = CT.getContextoRevisao(r);
   const t = ctx.topico;
@@ -426,6 +454,7 @@ function cardRevisao(r, tipo) {
       <div style="font-size:12px;color:var(--text3)">${mat ? mat.nome + (ctx.subtopId ? ' • ' + t.nome : '') : '—'}</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0">
+      <button type="button" class="btn-crono-livre" title="Iniciar cronometro livre para esta revisao" onclick="iniciarCronometroRevisao(event,'${jsArg(alvoId)}')">&#9201;&#65039;</button>
       ${badge}
       ${pctBadge}
       ${tipo!=='futura'?`

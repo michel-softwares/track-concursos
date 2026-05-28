@@ -142,6 +142,14 @@
     .tp-btn.primary:hover { transform: scale(1.06); box-shadow: 0 6px 20px rgba(79,142,247,0.45); }
     .tp-btn.stop:hover { border-color: var(--red, #f55a5a); color: var(--red, #f55a5a); }
     .tp-btn.reset:hover { border-color: var(--orange, #f5874a); color: var(--orange, #f5874a); }
+    .tp-cycle-clear-wrap { display: none; text-align: center; margin: 8px 0 4px; }
+    .tp-cycle-clear-btn {
+      border: 0; background: transparent; color: var(--text3, #555a72);
+      font-family: var(--sans, 'DM Sans', sans-serif); font-size: 10px; font-weight: 800;
+      letter-spacing: .8px; text-transform: uppercase; cursor: pointer; opacity: .72;
+      padding: 4px 8px; border-radius: 999px;
+    }
+    .tp-cycle-clear-btn:hover { opacity: 1; color: var(--accent, #4f8ef7); background: rgba(79,142,247,.08); }
 
     /* SESSION LOG */
     .tp-log { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border, #252836); }
@@ -184,6 +192,7 @@
       display: none; position: absolute; inset: 0;
       background: var(--bg2, #13161e); z-index: 10000;
       border-radius: 18px; padding: 16px; flex-direction: column;
+      overflow-y: auto;
     }
     .tp-modal-title { font-size: 14px; font-weight: 700; color: var(--text, #e8eaf2); margin-bottom: 4px; text-align: center; }
     .tp-modal-sub { font-size: 10px; color: var(--text3, #555a72); margin-bottom: 12px; text-align: center; text-transform: uppercase; letter-spacing: 1px; }
@@ -202,6 +211,17 @@
     }
     .tp-modal-input.c { color: var(--green, #3ecf8e); }
     .tp-modal-input.e { color: var(--red, #f55a5a); }
+    .tp-modal-extra { margin: 0 0 10px; padding: 10px; background: rgba(79,142,247,0.06); border: 1px solid rgba(79,142,247,0.2); border-radius: 10px; }
+    .tp-modal-extra-title { font-size: 10px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: var(--accent, #4f8ef7); margin-bottom: 8px; }
+    .tp-modal-extra .tp-modal-grid { margin-bottom: 0; align-items: start; }
+    .tp-modal-extra .tp-modal-grid > div { min-width: 0; display: flex; flex-direction: column; }
+    .tp-modal-extra .tp-modal-label { min-height: 34px; display: flex; align-items: flex-start; margin-bottom: 6px; font-size: 9px; line-height: 1.15; letter-spacing: 0.45px; }
+    .tp-modal-extra .tp-modal-input { color: var(--text, #e8eaf2); }
+    .tp-study-status { margin: 0 0 10px; padding: 10px; background: rgba(245,200,66,0.07); border: 1px solid rgba(245,200,66,0.22); border-radius: 10px; }
+    .tp-study-status-title { font-size: 10px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; color: var(--yellow, #f5c842); margin-bottom: 8px; }
+    .tp-study-status-options { display: grid; grid-template-columns: 1fr; gap: 7px; }
+    .tp-study-status-options label { display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--border, #252836); background: rgba(255,255,255,.035); border-radius: 9px; padding: 8px; font-size: 11px; line-height: 1.35; color: var(--text2, #f1f2f6); cursor: pointer; }
+    .tp-study-status-options input { margin-top: 1px; accent-color: var(--accent, #4f8ef7); }
     .tp-modal-btns { display: flex; gap: 8px; margin-top: auto; }
     .tp-modal-btn {
       flex: 1; padding: 8px; border-radius: 8px; border: none; font-size: 12px; font-weight: 600; cursor: pointer;
@@ -506,6 +526,28 @@
         </div>
       </div>
 
+      <div class="tp-modal-extra">
+        <div class="tp-modal-extra-title">Estatísticas opcionais</div>
+        <div class="tp-modal-grid">
+          <div>
+            <div class="tp-modal-label">Páginas lidas PDF/Livro</div>
+            <input type="number" class="tp-modal-input" id="tpModalPaginasPdf" placeholder="0" min="0" step="1">
+          </div>
+          <div>
+            <div class="tp-modal-label">Minutos assistidos de videoaulas</div>
+            <input type="number" class="tp-modal-input" id="tpModalVideoMinutos" placeholder="0" min="0" step="1">
+          </div>
+        </div>
+      </div>
+
+      <div class="tp-study-status" id="tpStudyStatusBox">
+        <div class="tp-study-status-title">Você concluiu este tópico?</div>
+        <div class="tp-study-status-options">
+          <label><input type="radio" name="tpStudyStatus" value="em_estudo"> Ainda não, continuar depois</label>
+          <label><input type="radio" name="tpStudyStatus" value="estudado" checked> Sim, concluir tópico</label>
+        </div>
+      </div>
+
       <div class="tp-modal-btns">
         <button class="tp-modal-btn cancel" id="tpBtnModalCancel">Descartar</button>
         <button class="tp-modal-btn save" id="tpBtnModalSave">✓ Salvar Sessão</button>
@@ -556,6 +598,9 @@
   const $modalTopico = document.getElementById('tpModalTopico');
   const $modalAcertos = document.getElementById('tpModalAcertos');
   const $modalErros = document.getElementById('tpModalErros');
+  const $modalPaginasPdf = document.getElementById('tpModalPaginasPdf');
+  const $modalVideoMinutos = document.getElementById('tpModalVideoMinutos');
+  const $studyStatusBox = document.getElementById('tpStudyStatusBox');
   const $btnModalCancel = document.getElementById('tpBtnModalCancel');
   const $btnModalSave = document.getElementById('tpBtnModalSave');
   const $modalSubtopic = document.getElementById('tpModalSubtopic');
@@ -579,6 +624,13 @@
   const $btnPlay = document.getElementById('tpBtnPlay');
   const $btnStop = document.getElementById('tpBtnStop');
   const $btnReset = document.getElementById('tpBtnReset');
+  const $cycleClearWrap = document.createElement('div');
+  $cycleClearWrap.className = 'tp-cycle-clear-wrap';
+  $cycleClearWrap.id = 'tpCycleClearWrap';
+  $cycleClearWrap.innerHTML = '<button class="tp-cycle-clear-btn" id="tpCycleClearBtn" title="Limpa a sess&atilde;o atual de estudo do cron&ocirc;metro">Limpar sess&atilde;o</button>';
+  $btnReset.closest('.tp-controls')?.insertAdjacentElement('afterend', $cycleClearWrap);
+  const $cycleClearBtn = document.getElementById('tpCycleClearBtn');
+  $btnPlay.innerHTML = '&#9654;';
   const $log = document.getElementById('tpLog');
   const $logEntries = document.getElementById('tpLogEntries');
   // Pomo
@@ -592,6 +644,7 @@
   const $btnPomoStop = document.getElementById('tpBtnPomoStop');
   const $btnPomoSkip = document.getElementById('tpBtnPomoSkip');
   const $btnPomoReset = document.getElementById('tpBtnPomoReset');
+  $btnPomoPlay.innerHTML = '&#9654;';
   const $cfgFoco = document.getElementById('tpCfgFoco');
   const $cfgPausa = document.getElementById('tpCfgPausa');
   const $cfgLonga = document.getElementById('tpCfgLonga');
@@ -657,11 +710,15 @@
   $modalMat.addEventListener('change', function () {
     populateTopics(this.value, $modalTopico, '');
     populateSubtopics('', $modalSubtopic, '');
+    updateStudyStatusBox();
   });
 
   $modalTopico.addEventListener('change', function () {
     populateSubtopics(this.value, $modalSubtopic, '');
+    updateStudyStatusBox();
   });
+
+  $modalSubtopic.addEventListener('change', updateStudyStatusBox);
 
   // Restore selects on UI load
   if (state.selectedMateria) {
@@ -672,6 +729,49 @@
   }
 
   // ─── MODAL LOGIC ──────────────────────────────────────
+  function readPositiveInput(el) {
+    const n = parseInt(el && el.value, 10);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  }
+
+  function readSessionMetricas() {
+    if (typeof CT === 'undefined' || typeof CT.limparMetricasSessao !== 'function') return {};
+    return CT.limparMetricasSessao({
+      paginasPdf: readPositiveInput($modalPaginasPdf),
+      videoMinutos: readPositiveInput($modalVideoMinutos)
+    });
+  }
+
+  function readStudyStatus() {
+    if ($studyStatusBox && $studyStatusBox.style.display === 'none') return '';
+    const selected = document.querySelector('input[name="tpStudyStatus"]:checked');
+    return selected ? selected.value : '';
+  }
+
+  function selectedStudyTargetIsDone() {
+    if (typeof CT === 'undefined' || !$modalTopico || !$modalTopico.value) return false;
+    const topico = CT.getTopico($modalTopico.value);
+    const subtopicoId = $modalSubtopic && $modalSubtopic.value ? $modalSubtopic.value : '';
+    if (subtopicoId) {
+      const subtopico = CT.getSubtopico
+        ? CT.getSubtopico(subtopicoId)
+        : (CT.getSubtopicos($modalTopico.value) || []).find(s => s.id === subtopicoId);
+      return !!(subtopico && subtopico.estudado) || !!(topico && topico.estudado);
+    }
+    return !!(topico && topico.estudado);
+  }
+
+  function updateStudyStatusBox() {
+    if (!$studyStatusBox) return;
+    const hasTopic = !!($modalTopico && $modalTopico.value);
+    const alreadyDone = hasTopic && selectedStudyTargetIsDone();
+    $studyStatusBox.style.display = hasTopic && !alreadyDone ? '' : 'none';
+    if (hasTopic && !alreadyDone) {
+      const defaultStatus = document.querySelector('input[name="tpStudyStatus"][value="estudado"]');
+      if (defaultStatus) defaultStatus.checked = true;
+    }
+  }
+
   function openSessionModal(durSeconds, origem) {
     modalPendingDur = durSeconds;
     modalPendingOrigem = origem;
@@ -686,10 +786,15 @@
     // reset/sync inputs
     $modalAcertos.value = '';
     $modalErros.value = '';
+    $modalPaginasPdf.value = '';
+    $modalVideoMinutos.value = '';
     $modalTipo.value = 'Estudo';
     $modalMat.value = state.selectedMateria;
     populateTopics(state.selectedMateria, $modalTopico, state.selectedTopic);
     populateSubtopics(state.selectedTopic, $modalSubtopic, state.selectedSubtopic);
+    const defaultStatus = document.querySelector('input[name="tpStudyStatus"][value="estudado"]');
+    if (defaultStatus) defaultStatus.checked = true;
+    updateStudyStatusBox();
 
     $modal.style.display = 'flex';
   }
@@ -704,6 +809,50 @@
     state.cyclePreset = null;
     state.isRevisionCard = false;
     state.selectedTipo = '';
+  }
+
+  function clearCycleTimerMode() {
+    clearInterval(freeInterval);
+    state.freeRunning = false;
+    state.freeSeconds = 0;
+    state.lastTick = null;
+    state.cyclePreset = null;
+    state.isRevisionCard = false;
+    state.selectedTipo = '';
+    state.selectedMateria = '';
+    state.selectedTopic = '';
+    state.selectedSubtopic = '';
+    state.mode = 'free';
+    state.open = true;
+    state.minimized = false;
+
+    $btnPlay.innerHTML = '&#9654;';
+    $matSelect.disabled = false;
+    $modalMat.disabled = false;
+    $matSelect.value = '';
+    $topicSelect.value = '';
+    $subtopicSelect.value = '';
+    $modalMat.value = '';
+    $modalTopico.value = '';
+    $modalSubtopic.value = '';
+    populateTopics('', $topicSelect, '');
+    populateSubtopics('', $subtopicSelect, '');
+    populateTopics('', $modalTopico, '');
+    populateSubtopics('', $modalSubtopic, '');
+
+    const cycleHint = document.getElementById('tpCycleHint');
+    if (cycleHint) cycleHint.style.display = 'none';
+    if ($cycleClearWrap) $cycleClearWrap.style.display = 'none';
+
+    saveState();
+    setMode('free');
+    $freeStatus.textContent = 'PRONTO';
+    $freeStatus.style.color = 'var(--text3,#555a72)';
+    saveState();
+    updateFreeDisplay();
+    updatePomoDisplay();
+    updateFabVisibility();
+    window.dispatchEvent(new CustomEvent('timer-cycle-cleared'));
   }
 
   $btnModalCancel.addEventListener('click', async function () {
@@ -730,13 +879,16 @@
     const tipo = $modalTipo.value;
     const a = parseInt($modalAcertos.value) || 0;
     const e = parseInt($modalErros.value) || 0;
+    const metricas = readSessionMetricas();
+    const temMetricas = Object.keys(metricas).length > 0;
+    const studyStatus = readStudyStatus();
 
     let savedSessaoId = null;
     const cyclePresetForSave = state.cyclePreset || null;
     const cyclePlannedSeconds = cyclePresetForSave ? Math.max(0, parseInt(cyclePresetForSave.startRemaining, 10) || 0) : 0;
     const cycleExtraSeconds = cyclePresetForSave ? Math.max(0, modalPendingDur - cyclePlannedSeconds) : 0;
     if (cId && typeof CT !== 'undefined') {
-      savedSessaoId = CT.registrarSessao({
+      const sessao = {
         concursoId: cId,
         materiaId: matId || null,
         topicoId: topicoId,
@@ -746,7 +898,9 @@
         tipoEstudo: tipo,
         cicloPlanejadoSegundos: cyclePresetForSave ? cyclePlannedSeconds : null,
         extraSegundos: cycleExtraSeconds || 0
-      });
+      };
+      if (temMetricas) sessao.metricas = metricas;
+      savedSessaoId = CT.registrarSessao(sessao);
 
       if (a > 0 || e > 0) {
         CT.lancarQuestoes({
@@ -757,6 +911,15 @@
           resolvidas: a + e,
           acertos: a,
           erros: e
+        });
+      }
+      if ((topicoId || subtopicoId) && studyStatus && typeof CT.registrarProgressoUnidadeEstudo === 'function') {
+        CT.registrarProgressoUnidadeEstudo({
+          concursoId: cId,
+          materiaId: matId || null,
+          topicoId: topicoId,
+          subtopId: subtopicoId,
+          status: studyStatus
         });
       }
     }
@@ -775,6 +938,7 @@
       resetFree();
     }
     closeSessionModal();
+    if (typeof window.renderCrono === 'function') window.renderCrono();
   });
 
   function openPopup() {
@@ -816,6 +980,7 @@
 
   function refreshTimerState() {
      refreshState();
+     syncSelectorsFromState();
      updateFreeDisplay();
      updatePomoDisplay();
      updateFabVisibility();
@@ -833,11 +998,71 @@
      }
   }
 
+  function syncSelectorsFromState() {
+    if ($matSelect) {
+      $matSelect.disabled = false;
+      $matSelect.value = state.selectedMateria || '';
+      populateTopics(state.selectedMateria || '', $topicSelect, state.selectedTopic || '');
+      if (state.selectedTopic) {
+        populateSubtopics(state.selectedTopic, $subtopicSelect, state.selectedSubtopic || '');
+      } else {
+        populateSubtopics('', $subtopicSelect, '');
+      }
+      if (state.selectedTopic) $topicSelect.value = state.selectedTopic;
+      if (state.selectedSubtopic) $subtopicSelect.value = state.selectedSubtopic;
+    }
+    if ($modalMat) {
+      $modalMat.disabled = false;
+      $modalMat.value = state.selectedMateria || '';
+      populateTopics(state.selectedMateria || '', $modalTopico, state.selectedTopic || '');
+      if (state.selectedTopic) {
+        populateSubtopics(state.selectedTopic, $modalSubtopic, state.selectedSubtopic || '');
+      } else {
+        populateSubtopics('', $modalSubtopic, '');
+      }
+      if (state.selectedTopic) $modalTopico.value = state.selectedTopic;
+      if (state.selectedSubtopic) $modalSubtopic.value = state.selectedSubtopic;
+    }
+  }
+
+  function openFreeTimerPreset(target) {
+    target = target || {};
+    clearInterval(freeInterval);
+    state.mode = 'free';
+    state.open = true;
+    state.minimized = false;
+    state.freeRunning = false;
+    state.freeSeconds = 0;
+    state.lastTick = null;
+    state.cyclePreset = null;
+    state.isRevisionCard = false;
+    state.selectedTipo = target.tipoEstudo || 'Estudo';
+    state.selectedMateria = target.materiaId || '';
+    state.selectedTopic = target.topicoId || '';
+    state.selectedSubtopic = target.subtopicoId || target.subtopId || '';
+    $btnPlay.innerHTML = '&#9654;';
+    $freeStatus.textContent = 'PRONTO';
+    $freeStatus.style.color = 'var(--text3,#555a72)';
+    syncSelectorsFromState();
+    saveState();
+    setMode('free');
+    openPopup();
+    updateFreeDisplay();
+    updateFabVisibility();
+    if (target.autoStart) {
+      setTimeout(function () {
+        if (!state.freeRunning) $btnPlay.click();
+      }, 0);
+    }
+  }
+
   // Global Exports for crono-cycle.js bridge
   window.openTimerPopup = openPopup;
   window.closeTimerPopup = closePopup;
   window.minimizeTimerPopup = minimizePopup;
   window.setTimerMode = setMode;
+  window.openFreeTimerPreset = openFreeTimerPreset;
+  window.clearTimerCycleMode = clearCycleTimerMode;
   window._refreshTimerState = refreshTimerState;
 
   $close.addEventListener('click', closePopup);
@@ -1088,7 +1313,7 @@
 
   function toggleFree() {
     state.freeRunning = !state.freeRunning;
-    $btnPlay.textContent = state.freeRunning ? '⏸' : '▶';
+    $btnPlay.innerHTML = state.freeRunning ? '&#10074;&#10074;' : '&#9654;';
     
     let runningText = state.cyclePreset ? 'ESTUDANDO (REGRESSIVO)' : 'ESTUDANDO';
     $freeStatus.textContent = state.freeRunning ? runningText : 'PAUSADO';
@@ -1109,7 +1334,7 @@
     if (state.freeSeconds === 0) return;
     clearInterval(freeInterval);
     state.freeRunning = false;
-    $btnPlay.textContent = '▶';
+    $btnPlay.innerHTML = '&#9654;';
     if (state.cyclePreset) {
         $freeStatus.textContent = 'PAUSADO';
         $freeStatus.style.color = 'var(--orange,#f5874a)';
@@ -1128,7 +1353,7 @@
     state.freeRunning = false;
     state.freeSeconds = 0;
     state.lastTick = null;
-    $btnPlay.textContent = '▶';
+    $btnPlay.innerHTML = '&#9654;';
     
     if (state.cyclePreset) {
         $freeStatus.textContent = 'RECOMEÇAR CICLO';
@@ -1251,7 +1476,7 @@
   function togglePomo() {
     if (state.pomoTotal === 0) initPomo();
     state.pomoRunning = !state.pomoRunning;
-    $btnPomoPlay.textContent = state.pomoRunning ? '⏸' : '▶';
+    $btnPomoPlay.innerHTML = state.pomoRunning ? '&#10074;&#10074;' : '&#9654;';
     if (state.pomoRunning) {
       state.lastTick = Date.now();
       pomoInterval = setInterval(tickPomo, 1000);
@@ -1273,7 +1498,7 @@
   function nextPomoFase() {
     clearInterval(pomoInterval);
     state.pomoRunning = false;
-    $btnPomoPlay.textContent = '▶';
+    $btnPomoPlay.innerHTML = '&#9654;';
 
     if (state.pomoFase === 'foco') {
       playTimerChime('focus');
@@ -1300,7 +1525,7 @@
       state.pomoAccumulatedTime = (state.pomoAccumulatedTime || 0) + state.pomoElapsed;
     }
 
-    $btnPomoPlay.textContent = '▶';
+    $btnPomoPlay.innerHTML = '&#9654;';
 
     if (state.pomoAccumulatedTime > 0) {
       // Pause visual state but don't reset completely yet, wait for Modal
@@ -1362,13 +1587,13 @@
   updatePomoCycles();
 
   if (state.freeRunning) {
-    $btnPlay.textContent = '⏸';
+    $btnPlay.innerHTML = '&#10074;&#10074;';
     $freeStatus.textContent = 'ESTUDANDO';
     $freeStatus.style.color = 'var(--green,#3ecf8e)';
     freeInterval = setInterval(tickFree, 1000);
   }
   if (state.pomoRunning) {
-    $btnPomoPlay.textContent = '⏸';
+    $btnPomoPlay.innerHTML = '&#10074;&#10074;';
     pomoInterval = setInterval(tickPomo, 1000);
   }
   if (state.open) {

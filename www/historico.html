@@ -244,6 +244,7 @@
   .materia-share-stat-label{font-size:9px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);margin-top:5px}
   .materia-share-belt{display:flex;align-items:center;gap:9px;min-height:30px}
   .materia-share-belt img{width:30px;height:30px;object-fit:contain;flex:0 0 30px}
+  .materia-share-belt img.faixa-preta-icon{filter:drop-shadow(0 0 1px rgba(255,255,255,.98)) drop-shadow(0 0 6px rgba(255,255,255,.78))}
   .materia-share-chart{height:192px;margin:4px auto 18px;position:relative;z-index:1}
   .materia-share-list{display:flex;flex-direction:column;gap:0;position:relative;z-index:1}
   .materia-share-row{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;gap:7px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07)}
@@ -702,7 +703,10 @@ function buildDayActivity(startKey, endKey = startKey) {
     .sort(compareActivity);
   const totalSeg = CT.totalSegundos(sessoes);
   const stats = CT.calcStats(questoes);
-  const diasComEstudo = new Set(sessoes.filter(s => (s.duracaoSegundos || 0) > 0).map(s => s.data)).size;
+  const metricasTotais = CT.somarMetricasSessoes ? CT.somarMetricasSessoes(sessoes) : { paginasPdf: 0, videoMinutos: 0 };
+  const metricasItems = CT.formatarMetricasSessao ? CT.formatarMetricasSessao({ metricas: metricasTotais }) : [];
+  const temEstudoRegistrado = s => (s.duracaoSegundos || 0) > 0 || (CT.formatarMetricasSessao && CT.formatarMetricasSessao(s).length > 0);
+  const diasComEstudo = new Set(sessoes.filter(temEstudoRegistrado).map(s => s.data)).size;
   const diasComAtividade = new Set([...sessoes.map(s => s.data), ...questoes.map(q => q.data)]).size;
   const colors = getPizzaColors();
   const theme = themePalette();
@@ -712,10 +716,14 @@ function buildDayActivity(startKey, endKey = startKey) {
     const questoesMateria = questoes.filter(q => q.materiaId === m.id);
     const seg = CT.totalSegundos(sessoesMateria);
     const qStats = CT.calcStats(questoesMateria);
+    const metricas = CT.somarMetricasSessoes ? CT.somarMetricasSessoes(sessoesMateria) : { paginasPdf: 0, videoMinutos: 0 };
+    const metricasResumo = CT.formatarResumoMetricasSessao ? CT.formatarResumoMetricasSessao({ metricas }) : '';
     return {
       id: m.id,
       nome: m.nome,
       seg,
+      metricas,
+      metricasResumo,
       sessoes: sessoesMateria.length,
       resolvidas: qStats.resolvidas || 0,
       acertos: qStats.acertos || 0,
@@ -723,7 +731,7 @@ function buildDayActivity(startKey, endKey = startKey) {
       pct: qStats.pct,
       color: colors[i % colors.length]
     };
-  }).filter(m => m.seg > 0 || m.resolvidas > 0);
+  }).filter(m => m.seg > 0 || m.resolvidas > 0 || m.metricasResumo);
 
   const maxSeg = Math.max(...materiasDia.map(m => m.seg), 0);
   const maxQuestoes = Math.max(...materiasDia.map(m => m.resolvidas), 0);
@@ -751,7 +759,7 @@ function buildDayActivity(startKey, endKey = startKey) {
     };
   }
 
-  return { startKey, endKey, sessoes, questoes, totalSeg, stats, diasComEstudo, diasComAtividade, materiasDia, maxSeg, maxQuestoes, horasItems, questoesItems, itemLabel, theme };
+  return { startKey, endKey, sessoes, questoes, totalSeg, stats, metricasTotais, metricasItems, diasComEstudo, diasComAtividade, materiasDia, maxSeg, maxQuestoes, horasItems, questoesItems, itemLabel, theme };
 }
 function openDayDetail(dateKey, options = {}) {
   closeDayDetail();
@@ -777,7 +785,7 @@ function openDayDetail(dateKey, options = {}) {
       <div class="day-detail-materia-row">
         <div style="min-width:0">
           <div class="day-detail-materia-name">${escapeHtml(m.nome)}</div>
-          <div class="day-detail-materia-meta">${m.sessoes} sessões de estudo | ${m.acertos} acertos | ${m.resolvidas} questões | ${m.pct != null ? m.pct + '% de acerto' : 'sem questões'}</div>
+          <div class="day-detail-materia-meta">${[`${m.sessoes} sessões de estudo`, `${m.acertos} acertos`, `${m.resolvidas} questões`, m.pct != null ? m.pct + '% de acerto' : 'sem questões', m.metricasResumo].filter(Boolean).map(escapeHtml).join(' | ')}</div>
           <div class="day-detail-bar-label"><span>Tempo estudado</span><span>${formatStudyTime(m.seg)}</span></div>
           <div class="day-detail-bar"><div class="day-detail-bar-fill" style="width:${horaPct}%;background:${m.color}"></div></div>
           ${m.resolvidas > 0 ? `<div class="day-detail-bar-label"><span>Questões feitas</span><span>${m.resolvidas}</span></div>` : ''}
@@ -792,12 +800,13 @@ function openDayDetail(dateKey, options = {}) {
     const labels = info.itemLabel(s);
     const hora = s.horaInicio ? new Date(s.horaInicio).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }) : '--:--';
     const tipo = formatStudyTypeLabel(s);
+    const metricas = CT.formatarResumoMetricasSessao ? CT.formatarResumoMetricasSessao(s) : '';
     return `
       <div class="today-session-item">
         <div class="today-session-hour">${hora}</div>
         <div style="min-width:0">
           <div class="today-session-name">${escapeHtml(labels.materia)}</div>
-          <div class="today-session-meta">${escapeHtml([labels.detalhe, tipo].filter(Boolean).join(' | '))}</div>
+          <div class="today-session-meta">${escapeHtml([labels.detalhe, tipo, metricas].filter(Boolean).join(' | '))}</div>
         </div>
         <div class="today-session-duration">${formatStudyTime(s.duracaoSegundos)}</div>
       </div>`;
@@ -823,6 +832,15 @@ function openDayDetail(dateKey, options = {}) {
       </div>`;
   }).join('') : `<div class="day-detail-empty">Nenhuma questão registrada ${emptyLabel}.</div>`;
   const cycleGoalPanel = showCycleGoal ? buildCycleGoalPanel(info) : '';
+  const metricasExtrasPanel = info.metricasItems && info.metricasItems.length ? `
+      <div class="day-detail-stats" style="margin-top:-4px">
+        ${info.metricasItems.map(item => {
+          const parts = String(item.label || '').split(' ');
+          const value = parts.shift() || '';
+          const label = parts.join(' ');
+          return `<div class="day-detail-stat"><div class="day-detail-stat-value">${escapeHtml(value)}</div><div class="day-detail-stat-label">${escapeHtml(label)}</div></div>`;
+        }).join('')}
+      </div>` : '';
 
   overlay.innerHTML = `
     <div class="day-detail-modal" onclick="event.stopPropagation()">
@@ -840,6 +858,7 @@ function openDayDetail(dateKey, options = {}) {
         <div class="day-detail-stat"><div class="day-detail-stat-value">${info.materiasDia.length}</div><div class="day-detail-stat-label">Matérias movimentadas</div></div>
         <div class="day-detail-stat"><div class="day-detail-stat-value">${info.diasComEstudo || 0}</div><div class="day-detail-stat-label">Dias com estudo</div></div>
       </div>
+      ${metricasExtrasPanel}
       <div class="day-detail-grid">
         <div class="day-detail-panel">
           <div class="day-detail-panel-title">Horas por matéria</div>
@@ -1006,7 +1025,7 @@ function abrirPopupEstudosDia() {
         <div class="today-vertical-metrics">
           <div class="today-vertical-metric wide">
             <div class="materia-share-belt">
-              <img src="${state.faixa.imagem}" alt="">
+              <img src="${state.faixa.imagem}"${faixaPretaIconClass(state.faixa)} alt="">
               <div class="materia-share-stat-value" style="font-size:15px;color:${state.faixa.cor || '#fff'};line-height:30px">${escapeHtml(state.faixa.nome || 'Faixa Branca')}</div>
             </div>
           </div>
@@ -1076,6 +1095,10 @@ function getFaixaAtualMetricas(concursoId) {
     if (CT._cardExportFaixa) return CT._cardExportFaixa(concursoId, stats);
   } catch (e) {}
   return { nome: 'Faixa Branca', imagem: 'assets/faixas/faixabranca.png', cor: '#e8eaf2' };
+}
+
+function faixaPretaIconClass(faixa) {
+  return faixa && faixa.nome === 'Faixa Preta' ? ' class="faixa-preta-icon"' : '';
 }
 
 function prepararEstadoCompartilhamentoPizza(c, ranking, totalSeg, paletteColors) {
@@ -1212,7 +1235,7 @@ function abrirPopupDistribuicaoMateria() {
           </div>
           <div class="materia-share-stat">
             <div class="materia-share-belt">
-              <img src="${state.faixa.imagem}" alt="">
+              <img src="${state.faixa.imagem}"${faixaPretaIconClass(state.faixa)} alt="">
               <div>
                 <div class="materia-share-stat-value" style="font-size:14px;color:${state.faixa.cor || '#fff'};line-height:30px">${escapeHtml(state.faixa.nome || 'Faixa Branca')}</div>
               </div>
@@ -1785,12 +1808,14 @@ function render() {
         const mat = s.materiaId ? CT.getMateria(s.materiaId) : null;
         const hora = s.horaInicio ? new Date(s.horaInicio).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }) : '--:--';
         const tipoEstudo = formatStudyTypeLabel(s);
+        const metricas = CT.formatarResumoMetricasSessao ? CT.formatarResumoMetricasSessao(s) : '';
+        const metaSessao = [tipoEstudo, metricas].filter(Boolean).join(' | ');
         return `
           <div class="today-session-item">
             <div class="today-session-hour">${hora}</div>
             <div style="min-width:0">
               <div class="today-session-name">${mat ? mat.nome : 'Sessão livre'}</div>
-              ${tipoEstudo ? `<div class="today-session-meta">${tipoEstudo}</div>` : ''}
+              ${metaSessao ? `<div class="today-session-meta">${escapeHtml(metaSessao)}</div>` : ''}
             </div>
             <div class="today-session-duration">${formatStudyTime(s.duracaoSegundos)}</div>
           </div>`;

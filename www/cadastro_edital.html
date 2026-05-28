@@ -1239,7 +1239,7 @@
             </div>
             <div class="form-group">
               <label class="form-label">Número de vagas</label>
-              <input class="form-input" id="a_vagas" type="number" placeholder="Ex: 2000">
+              <input class="form-input" id="a_vagas" type="text" placeholder="Ex: 20 vagas imediatas + 50 CR">
             </div>
           </div>
         </div>
@@ -1613,7 +1613,7 @@ Regras:
           <div class="form-row cols-2">
             <div class="form-group">
               <label class="form-label">Número de vagas</label>
-              <input class="form-input" id="r_vagas" type="number" min="0" placeholder="Ex: 200">
+              <input class="form-input" id="r_vagas" type="text" placeholder="Ex: 20 vagas imediatas + 50 CR">
             </div>
             <div class="form-group">
               <label class="form-label">Local da prova</label>
@@ -2032,7 +2032,7 @@ Regras:
         redacao: parseFloat(document.getElementById('r_redacao')?.value) || null,
         obs: document.getElementById('r_obs')?.value || '',
         notaCorte: parseFloat(document.getElementById('r_nota_corte')?.value) || null,
-        vagas: parseInt(document.getElementById('r_vagas')?.value) || null,
+        vagas: document.getElementById('r_vagas')?.value.trim() || null,
         localProva: document.getElementById('r_local_prova')?.value || '',
         realizado: true,
         contarEstatisticas: document.getElementById('r_contar')?.checked || false,
@@ -2556,7 +2556,7 @@ Regras:
       const cargo = document.getElementById('a_cargo')?.value.trim();
       const banca = document.getElementById('inputBanca')?.value.trim();
       const dataProva = document.getElementById('a_data')?.value;
-      const vagas = parseInt(document.getElementById('a_vagas')?.value, 10) || null;
+      const vagas = document.getElementById('a_vagas')?.value.trim() || null;
       const localProva = document.getElementById('a_local_prova')?.value.trim() || '';
       const preEdital = modoAtual === 'pre';
 

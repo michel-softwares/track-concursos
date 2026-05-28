@@ -1233,6 +1233,80 @@ window.salvarCorte = function() {
   render();
 }
 
+window.abrirModalCorte = function() {
+  const old = document.getElementById('modalCorte');
+  if (old) old.remove();
+  const c = CT.getConcurso(cId);
+  const tipoAtual = getNotaCorteTipo(c);
+  const maxObjetiva = getNotaCorteMaxObjetiva(c, _simuladosFeitosCache);
+  const maxHint = maxObjetiva
+    ? `Nota maxima objetiva detectada: ${formatPointsPt(maxObjetiva)} pts.`
+    : 'Para comparar no grafico, cadastre a nota maxima objetiva ou use simulados automaticos.';
+  const overlay = document.createElement('div');
+  overlay.id = 'modalCorte';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;display:flex;align-items:center;justify-content:center';
+  overlay.innerHTML = `
+    <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:26px;width:420px;max-width:92vw;box-shadow:0 24px 60px rgba(0,0,0,0.6)">
+      <div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:4px">Nota de corte</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:16px">Defina a meta em percentual ou em nota geral da prova objetiva.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+        <select id="inputCorteTipo" class="ph-meta" onchange="atualizarModalCorteTipo()"
+          style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:12px;color:var(--text);font-family:var(--sans);font-size:13px;font-weight:700;outline:none;box-sizing:border-box">
+          <option value="percentual"${tipoAtual === 'percentual' ? ' selected' : ''}>Percentual (%)</option>
+          <option value="pontos"${tipoAtual === 'pontos' ? ' selected' : ''}>Nota objetiva (pts)</option>
+        </select>
+        <input id="inputCorte" class="ph-meta" type="text" inputmode="decimal" value="${c.notaCorte ?? ''}"
+          style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:12px;color:var(--yellow);font-family:var(--mono);font-size:20px;font-weight:700;text-align:center;outline:none;box-sizing:border-box">
+      </div>
+      <div id="hintCorte" data-max-hint="${maxHint}" style="font-size:11px;color:var(--text3);line-height:1.5;margin-bottom:20px">${maxHint}</div>
+      <div style="display:flex;gap:10px">
+        <button onclick="document.getElementById('modalCorte').remove()" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text3);font-family:var(--sans);font-size:13px;cursor:pointer">Cancelar</button>
+        <button onclick="salvarCorte()" style="flex:1.5;padding:10px;background:linear-gradient(135deg,var(--yellow),var(--orange));border:none;border-radius:8px;color:#fff;font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer">Salvar meta</button>
+      </div>
+    </div>
+  `;
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+  atualizarModalCorteTipo();
+  setTimeout(() => document.getElementById('inputCorte')?.focus(), 50);
+}
+
+window.atualizarModalCorteTipo = function() {
+  const tipo = document.getElementById('inputCorteTipo')?.value || 'percentual';
+  const input = document.getElementById('inputCorte');
+  const hint = document.getElementById('hintCorte');
+  if (!input || !hint) return;
+  input.placeholder = tipo === 'pontos' ? 'Ex: 72,5' : 'Ex: 80';
+  hint.textContent = tipo === 'pontos'
+    ? (hint.dataset.maxHint || 'Informe a nota geral da prova objetiva em pontos.')
+    : 'Use percentual de acertos/aproveitamento, de 0 a 100%.';
+}
+
+window.salvarCorte = function() {
+  const val = document.getElementById('inputCorte')?.value || '';
+  const tipo = document.getElementById('inputCorteTipo')?.value === 'pontos' ? 'pontos' : 'percentual';
+  const c = CT.getConcurso(cId);
+  if (!val.trim()) {
+    c.notaCorte = null;
+    c.notaCorteTipo = tipo;
+  } else {
+    const num = parseDecimalInput(val);
+    if (num == null || num < 0) {
+      alert('Valor invalido!');
+      return;
+    }
+    if (tipo === 'percentual' && num > 100) {
+      alert('Percentual deve ficar entre 0 e 100.');
+      return;
+    }
+    c.notaCorte = roundTo(num, 1);
+    c.notaCorteTipo = tipo;
+  }
+  CT.saveConcurso(c);
+  document.getElementById('modalCorte')?.remove();
+  render();
+}
+
 let _chartMateria = null;
 let _simuladosFeitosCache = [];
 let _painelMateriaInfoCache = null;
@@ -1305,6 +1379,61 @@ function getSimPct(sim) {
   }
   const pct = Number(sim?.pct);
   return Number.isFinite(pct) ? roundTo(pct, 1) : null;
+}
+function getNotaCorteTipo(concurso) {
+  return concurso?.notaCorteTipo === 'pontos' ? 'pontos' : 'percentual';
+}
+function parseDecimalInput(value) {
+  const parsed = Number(String(value ?? '').trim().replace(',', '.'));
+  return Number.isFinite(parsed) ? parsed : null;
+}
+function getNotaCorteMaxObjetiva(concurso, simsFeitos) {
+  const cadastroMax = Number(concurso?.pontuacaoMax);
+  if (Number.isFinite(cadastroMax) && cadastroMax > 0) return cadastroMax;
+  const sims = Array.isArray(simsFeitos) ? [...simsFeitos].reverse() : [];
+  for (const sim of sims) {
+    const max = Number(sim?.pontosMax ?? sim?.desempenhoPainel?.totalPontosMax);
+    if (Number.isFinite(max) && max > 0) return max;
+  }
+  if (typeof getPainelMateriaInfo === 'function') {
+    const painelInfo = getPainelMateriaInfo();
+    const painelMax = Number(painelInfo?.totalPontos);
+    if (Number.isFinite(painelMax) && painelMax > 0) return painelMax;
+  }
+  return null;
+}
+function getNotaCorteMeta(concurso, simsFeitos) {
+  const value = Number(concurso?.notaCorte);
+  const tipo = getNotaCorteTipo(concurso);
+  if (!Number.isFinite(value)) {
+    return { value: null, tipo, display: '—', chartValue: null, maxObjetiva: getNotaCorteMaxObjetiva(concurso, simsFeitos) };
+  }
+  if (tipo === 'pontos') {
+    const maxObjetiva = getNotaCorteMaxObjetiva(concurso, simsFeitos);
+    const chartValue = maxObjetiva ? roundTo((value / maxObjetiva) * 100, 1) : null;
+    return {
+      value,
+      tipo,
+      display: `${formatPointsPt(value)} pts`,
+      chartValue,
+      maxObjetiva
+    };
+  }
+  return {
+    value,
+    tipo,
+    display: formatPercentPt(value),
+    chartValue: value,
+    maxObjetiva: getNotaCorteMaxObjetiva(concurso, simsFeitos)
+  };
+}
+function formatNotaCorteTooltip(meta) {
+  if (!meta || meta.value == null) return ' Nota de corte: —';
+  if (meta.tipo === 'pontos') {
+    const equiv = meta.chartValue != null ? ` (${formatPercentPt(meta.chartValue)})` : '';
+    return ` Nota de corte: ${formatPointsPt(meta.value)} pts${equiv}`;
+  }
+  return ` Nota de corte: ${formatPercentPt(meta.value)}`;
 }
 function renderDeltaInline(value, label) {
   if (value == null) {
@@ -1821,7 +1950,7 @@ function renderGraficoMateria() {
   });
   renderMateriaResumo(chartState, metric);
 }
-function renderGraficoGeral(simsFeitos, tendencia, media, notaCorte) {
+function renderGraficoGeral(simsFeitos, tendencia, media, notaCorteMeta) {
   const wrap = document.getElementById('simChartWrap');
   const stage = document.getElementById('chartSimStage');
   const sub = document.getElementById('simChartSub');
@@ -1876,6 +2005,7 @@ function renderGraficoGeral(simsFeitos, tendencia, media, notaCorte) {
     const pct = getSimPct(sim);
     return pct != null ? pct : 0;
   });
+  const corteChartValue = notaCorteMeta && notaCorteMeta.chartValue != null ? Number(notaCorteMeta.chartValue) : null;
   const ctx = document.getElementById('chartSim').getContext('2d');
   const valueLabelPlugin = {
     id: 'simuladosBarLabels',
@@ -1907,11 +2037,11 @@ function renderGraficoGeral(simsFeitos, tendencia, media, notaCorte) {
     maxBarThickness: 48
   }];
 
-  if (notaCorte != null) {
+  if (corteChartValue != null) {
     datasets.push({
       type: 'line',
       label: 'Corte',
-      data: Array(notas.length).fill(notaCorte),
+      data: Array(notas.length).fill(corteChartValue),
       borderColor: alphaColor(theme.yellow, 0.9),
       borderWidth: 2,
       borderDash: [8, 6],
@@ -1942,7 +2072,7 @@ function renderGraficoGeral(simsFeitos, tendencia, media, notaCorte) {
       layout: { padding: { top: 20, right: 8, left: 8, bottom: 0 } },
       plugins: {
         legend: {
-          display: notaCorte != null || media != null,
+          display: corteChartValue != null || media != null,
           labels: { color: theme.chartAxisStrong, font: { size: 11 }, usePointStyle: true, boxWidth: 10, boxHeight: 10 }
         },
         tooltip: {
@@ -1959,7 +2089,7 @@ function renderGraficoGeral(simsFeitos, tendencia, media, notaCorte) {
               return `${item.nome || ('Simulado ' + (items[0].dataIndex + 1))} - ${formatSimDate(item.criadoEm || CT._today())}`;
             },
             label(ctx2) {
-              if (ctx2.dataset.label === 'Corte') return ` Nota de corte: ${formatPercent(ctx2.raw)}`;
+              if (ctx2.dataset.label === 'Corte') return formatNotaCorteTooltip(notaCorteMeta);
               if (ctx2.dataset.label === 'Média') return ` Média geral: ${formatPercent(ctx2.raw)}`;
               return ` Nota: ${formatPercent(ctx2.raw)}`;
             },
@@ -2095,7 +2225,8 @@ render = function() {
   const simsPendentes = sims.filter(sim => (sim.tipo || 'realizado') !== 'realizado' || getSimPct(sim) == null);
   _simuladosFeitosCache = simsFeitos;
 
-  const notaCorte = concurso.notaCorte != null ? Number(concurso.notaCorte) : null;
+  const notaCorteMeta = getNotaCorteMeta(concurso, simsFeitos);
+  const notaCorte = notaCorteMeta.tipo === 'percentual' && notaCorteMeta.value != null ? notaCorteMeta.value : null;
   const melhor = simsFeitos.length ? Math.max(...simsFeitos.map(sim => Number(getSimPct(sim) || 0))) : null;
   const ultimo = simsFeitos.length ? simsFeitos[simsFeitos.length - 1] : null;
   const ultimoPct = getSimPct(ultimo);
@@ -2126,8 +2257,10 @@ render = function() {
       ${stat.extra || ''}
     </div>
   `).join('');
+  const corteStatValue = document.querySelector('#simStats .stat-card:last-child div:nth-child(2)');
+  if (corteStatValue) corteStatValue.textContent = notaCorteMeta.value != null ? notaCorteMeta.display : '—';
 
-  renderGraficoGeral(simsFeitos, tendencia, media, notaCorte);
+  renderGraficoGeral(simsFeitos, tendencia, media, notaCorteMeta);
   renderGraficoMateria();
   renderListaSimuladosDetalhada(sims, simsFeitos, simsPendentes);
 }
