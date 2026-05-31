@@ -668,7 +668,7 @@ function copyPixKey(event) {
   const badge = document.getElementById('github-stars-badge');
   if (!badge) return;
   try {
-    const res = await fetch('https://api.github.io/repos/michel-softwares/track-concursos', {
+    const res = await fetch(`https://api.github.com/repos/michel-softwares/track-concursos?t=${Date.now()}`, {
       headers: { 'Accept': 'application/vnd.github.v3+json' }
     });
     if (res.ok) {
