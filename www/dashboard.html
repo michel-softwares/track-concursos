@@ -1955,7 +1955,7 @@
       if (sideCard) sideCard.classList.toggle('pre-rocket-launching', launchPending);
       box.innerHTML = ''
         + '<div class="pre-rocket-panel">'
-        +   '<div class="pre-rocket-kicker">&#10022; PRE-EDITAL</div>'
+        +   '<div class="pre-rocket-kicker">&#10022; PRÉ-EDITAL</div>'
         +   '<div class="pre-rocket-row">'
         +     '<span class="pre-rocket-shell ' + (ativo ? 'is-active' : 'is-idle') + '" id="preRocketShell">'
         +       '<img src="' + preEditalRocketSrc(c) + '" alt="Foguete do pre-edital">'
@@ -1989,7 +1989,7 @@
       box.classList.add('pre-edital-mode');
       box.innerHTML = ''
         + '<div class="pre-rocket-panel">'
-        +   '<div class="pre-rocket-kicker">&#10022; PRE-EDITAL</div>'
+        +   '<div class="pre-rocket-kicker">&#10022; PRÉ-EDITAL</div>'
         +   '<div class="pre-rocket-row">'
         +     '<span class="pre-rocket-shell ' + (ativo ? 'is-active' : 'is-idle') + '" id="preRocketShell">'
         +       '<img src="' + preEditalRocketSrc(c) + '" alt="Foguete do pre-edital">'
@@ -2987,8 +2987,8 @@
     function formatPainelNumero(value) {
       const num = Number(value);
       if (!Number.isFinite(num)) return '0';
-      const rounded = Math.abs(num - Math.round(num)) < 0.05 ? Math.round(num) : Math.round(num * 10) / 10;
-      return String(rounded).replace(/\.0$/, '').replace('.', ',');
+      const formatted = Number(num.toFixed(4)).toString();
+      return formatted.replace('.', ',');
     }
 
     function formatPainelQuestoes(value) {
@@ -3458,11 +3458,21 @@
     var _cData = {}, _cCid = null, _cMats = [];
     function initCrono(id, mats) {
       _cCid = id; _cMats = mats;
+      if (!window.renderCrono || !window.renderCrono._patched) {
+        window.renderCrono = renderCrono;
+      }
+      if (!window.abrirModalCrono || !window.abrirModalCrono._patched) {
+        window.abrirModalCrono = abrirModalCrono;
+      }
       try {
         var saved = localStorage.getItem('ct_crono_' + id);
         _cData = saved ? JSON.parse(saved) : {};
       } catch (e) { _cData = {}; }
-      renderCrono();
+      if (typeof window.renderCrono === 'function') {
+        window.renderCrono();
+      } else {
+        renderCrono();
+      }
     }
     function _getCorM(mId) { return localStorage.getItem('ct_matcor_' + mId) || ''; }
     function _setCorM(mId, cor) { localStorage.setItem('ct_matcor_' + mId, cor); }
@@ -3491,6 +3501,25 @@
       var grid = document.getElementById('cronoGrid');
       if (!grid) return;
       grid.innerHTML = '';
+
+      var hasItems = false;
+      for (var k in _cData) {
+        if (Array.isArray(_cData[k]) && _cData[k].length > 0) {
+          hasItems = true;
+          break;
+        }
+      }
+
+      if (!hasItems) {
+        grid.innerHTML = '<div style="padding: 24px 16px; text-align: center; color: var(--text3); font-size: 13px; font-weight: 500; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: linear-gradient(135deg, rgba(79, 142, 247, 0.08), rgba(62, 207, 142, 0.04)); border: 1px solid rgba(79, 142, 247, 0.2); border-radius: 12px; margin: 8px 0; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">' +
+          '<span style="font-size: 32px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));">📅</span>' +
+          '<span style="color: var(--text); font-weight: 800; font-size: 15px; letter-spacing: -0.2px;">Monte seu Cronograma Inteligente</span>' +
+          '<span style="font-size: 12px; color: var(--text2); max-width: 290px; line-height: 1.5; margin: 0 auto;">Organize seus estudos de forma automática por tópicos do edital ou utilize o Ciclo de Estudos personalizado.</span>' +
+          '<button onclick="location.href=\'cronograma_inteligente.html\'" class="btn primary" style="padding: 8px 20px; font-weight: 700; border-radius: 8px; font-size: 12px; cursor: pointer; transition: transform 0.2s; box-shadow: 0 4px 10px rgba(79, 142, 247, 0.3);">✨ Começar Agora</button>' +
+          '</div>';
+        return;
+      }
+
       var today = CT._today();
       var nomes = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sab'];
       for (var i = 0; i <= 6; i++) {
@@ -3613,8 +3642,12 @@
       title.textContent = '📅 Editar cronograma semanal';
       box.appendChild(title);
       
-      window.renderCrono = renderCrono;
-      window.abrirModalCrono = abrirModalCrono;
+      if (!window.renderCrono || !window.renderCrono._patched) {
+        window.renderCrono = renderCrono;
+      }
+      if (!window.abrirModalCrono || !window.abrirModalCrono._patched) {
+        window.abrirModalCrono = abrirModalCrono;
+      }
 
       // ── MATÉRIAS SALVAS + CRIAR NOVA ──────────
       var matsSection = document.createElement('div');

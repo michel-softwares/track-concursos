@@ -97,9 +97,16 @@
   .focus-list{display:flex;flex-direction:column;gap:8px}
   .focus-row{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:10px;align-items:center;background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:10px}
   .focus-name{font-size:12px;font-weight:900;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .focus-meta{font-size:11px;color:var(--text3);margin-top:3px;line-height:1.35}
+  .focus-meta{font-size:11px;color:var(--text3);margin-top:3px;line-height:1.35;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
   .focus-score{text-align:right;font-size:11px;font-weight:900;color:var(--accent);text-transform:uppercase;letter-spacing:.7px}
-  .affinity-list{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto;padding-right:2px}
+  .priority-maxima { color: var(--red) !important; }
+  .priority-alta { color: var(--orange) !important; }
+  .priority-media { color: var(--yellow) !important; }
+  .priority-baixa { color: var(--text3) !important; }
+  .q-highlight { background: rgba(62,207,142,.12); color: var(--green); padding: 2px 6px; border-radius: 4px; font-weight: 700; display: inline-block; }
+  .meta-sep { color: var(--border); margin: 0 4px; }
+  .hour-input::placeholder { color: var(--text3); opacity: 0.5; font-weight: normal; }
+  .affinity-list{display:flex;flex-direction:column;gap:8px;padding-right:2px}
   .affinity-row{display:grid;grid-template-columns:minmax(0,1fr) 188px;gap:10px;align-items:center;background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:10px}
   .affinity-name{font-size:12px;font-weight:900;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .affinity-meta{font-size:11px;color:var(--text3);margin-top:3px}
@@ -120,8 +127,8 @@
   .calendar-date{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;color:var(--text3);font-weight:900}
   .calendar-hours{font-size:10px;color:var(--accent);font-family:var(--mono)}
   .calendar-items{display:flex;flex-direction:column;gap:5px;min-width:0}
-  .calendar-item{border-left:3px solid var(--accent);background:rgba(255,255,255,.04);border-radius:7px;padding:6px 7px;min-width:0}
-  .calendar-item.important{border-left-color:var(--green)}
+  .calendar-item{border-left:3px solid var(--text3);background:rgba(255,255,255,.04);border-radius:7px;padding:6px 7px;min-width:0}
+  .calendar-item.important{border-left-color:var(--red)}
   .calendar-item.warning{border-left-color:var(--orange)}
   .calendar-item.support{border-left-color:var(--yellow)}
   .calendar-mat{font-size:9px;font-weight:900;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -137,8 +144,8 @@
   .day-close:hover{border-color:var(--accent);color:var(--accent)}
   .day-panel-body{padding:14px 18px;overflow:auto}
   .day-detail-list{display:flex;flex-direction:column;gap:9px}
-  .day-detail-item{border:1px solid var(--border);border-left:4px solid var(--accent);background:var(--bg3);border-radius:10px;padding:11px 12px}
-  .day-detail-item.important{border-left-color:var(--green)}
+  .day-detail-item{border:1px solid var(--border);border-left:4px solid var(--text3);background:var(--bg3);border-radius:10px;padding:11px 12px}
+  .day-detail-item.important{border-left-color:var(--red)}
   .day-detail-item.warning{border-left-color:var(--orange)}
   .day-detail-item.support{border-left-color:var(--yellow)}
   .day-detail-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
@@ -225,10 +232,159 @@
   .signal.warning{color:var(--red);background:rgba(245,90,90,.10)}
   .signal.drop{color:var(--orange);background:rgba(245,135,74,.10)}
   .signal.neutral{color:var(--text3);background:rgba(255,255,255,.04)}
+  .signal.below-meta{color:var(--yellow);background:rgba(255,215,0,.08);border:1px solid rgba(255,215,0,.16)}
+  .topic-score.gold{color:var(--yellow) !important}
+  .summary-card.clickable{cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+  .summary-card.clickable:hover{transform:translateY(-2px);border-color:rgba(79,142,247,.45);box-shadow:0 8px 24px rgba(0,0,0,.2)}
   .toast{position:fixed;right:20px;bottom:20px;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;box-shadow:0 16px 40px rgba(0,0,0,.42);font-size:12px;font-weight:800;color:var(--text);z-index:9999;opacity:0;transform:translateY(8px);transition:all .18s}
   .toast.visible{opacity:1;transform:translateY(0)}
   @media (max-width:1180px){.layout{grid-template-columns:1fr}.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.setup-grid{grid-template-columns:1fr}.calendar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
   @media (max-width:820px){.main{margin-left:0;padding:20px}.sidebar{position:static;width:auto}.week-grid,.today-grid,.mode-grid,.choice-grid{grid-template-columns:1fr}.summary-grid{grid-template-columns:1fr}.config-grid{grid-template-columns:1fr}.mat-summary{grid-template-columns:1fr}.priority-score{text-align:left}.choice-shell{min-height:0}.plan-strip{align-items:flex-start;flex-direction:column}.affinity-row{grid-template-columns:1fr}.calendar-grid{grid-template-columns:1fr}.calendar-day{min-height:auto}.calendar-weekday{display:none}.day-modal{padding:12px}.day-detail-top{flex-direction:column}.day-detail-badge{white-space:normal}}
+  
+  /* PAST CALENDAR OUTCOMES STYLE */
+  .calendar-item.finalized-past {
+    border-left-color: var(--green) !important;
+    background: rgba(62, 207, 142, 0.08) !important;
+    color: var(--text3) !important;
+    text-decoration: line-through;
+    opacity: 0.85;
+  }
+  .calendar-item.finalized-past .calendar-topic {
+    text-decoration: line-through;
+    color: var(--text3) !important;
+    opacity: 0.75;
+  }
+  .calendar-item.finalized-past .calendar-mat {
+    text-decoration: line-through;
+    opacity: 0.7;
+  }
+
+  .calendar-item.studied-past {
+    border-left-color: var(--orange) !important;
+    background: rgba(245, 135, 74, 0.08) !important;
+    color: var(--text3) !important;
+    text-decoration: line-through;
+    opacity: 0.85;
+  }
+  .calendar-item.studied-past .calendar-topic {
+    text-decoration: line-through;
+    color: var(--text3) !important;
+    opacity: 0.75;
+  }
+  .calendar-item.studied-past .calendar-mat {
+    text-decoration: line-through;
+    opacity: 0.7;
+  }
+
+  .calendar-item.unstudied-past {
+    border-left-color: var(--red) !important;
+    background: rgba(245, 90, 90, 0.08) !important;
+    color: var(--text3) !important;
+    text-decoration: line-through;
+    opacity: 0.85;
+  }
+  .calendar-item.unstudied-past .calendar-topic {
+    text-decoration: line-through;
+    color: var(--text3) !important;
+    opacity: 0.75;
+  }
+  .calendar-item.unstudied-past .calendar-mat {
+    text-decoration: line-through;
+    opacity: 0.7;
+  }
+
+  .calendar-item.extra-past {
+    border-left-color: #ffd700 !important;
+    background: rgba(255, 215, 0, 0.08) !important;
+    box-shadow: 0 0 6px rgba(255, 215, 0, 0.15) !important;
+    color: #ffd700 !important;
+    text-decoration: line-through;
+    opacity: 0.95;
+    font-weight: 800;
+  }
+  .calendar-item.extra-past .calendar-topic {
+    text-decoration: line-through;
+    color: #ffd700 !important;
+    opacity: 0.9;
+  }
+  .calendar-item.extra-past .calendar-mat {
+    text-decoration: line-through;
+    color: rgba(255, 215, 0, 0.7) !important;
+    opacity: 0.8;
+  }
+  
+  /* MODAL PAST STYLES */
+  .day-detail-item.finalized-past {
+    border-left-color: var(--green) !important;
+    background: rgba(62, 207, 142, 0.04) !important;
+    opacity: 0.85;
+  }
+  .day-detail-item.finalized-past .day-detail-topic {
+    text-decoration: line-through;
+    opacity: 0.75;
+    color: var(--text3) !important;
+  }
+  .day-detail-item.finalized-past .day-detail-badge {
+    color: var(--green) !important;
+  }
+
+  .day-detail-item.studied-past {
+    border-left-color: var(--orange) !important;
+    background: rgba(245, 135, 74, 0.04) !important;
+    opacity: 0.85;
+  }
+  .day-detail-item.studied-past .day-detail-topic {
+    text-decoration: line-through;
+    opacity: 0.75;
+    color: var(--text3) !important;
+  }
+  .day-detail-item.studied-past .day-detail-badge {
+    color: var(--orange) !important;
+  }
+
+  .day-detail-item.unstudied-past {
+    border-left-color: var(--red) !important;
+    background: rgba(245, 90, 90, 0.04) !important;
+    opacity: 0.85;
+  }
+  .day-detail-item.unstudied-past .day-detail-topic {
+    text-decoration: line-through;
+    opacity: 0.75;
+    color: var(--text3) !important;
+  }
+  .day-detail-item.unstudied-past .day-detail-badge {
+    color: var(--red) !important;
+  }
+
+  .day-detail-item.extra-past {
+    border-left-color: #ffd700 !important;
+    background: rgba(255, 215, 0, 0.04) !important;
+    opacity: 0.95;
+    box-shadow: inset 0 0 8px rgba(255, 215, 0, 0.1);
+  }
+  .day-detail-item.extra-past .day-detail-topic {
+    text-decoration: line-through;
+    color: #ffd700 !important;
+    opacity: 0.9;
+  }
+  .day-detail-item.extra-past .day-detail-badge {
+    color: #ffd700 !important;
+    text-shadow: 0 0 4px rgba(255, 215, 0, 0.4);
+  }
+  #btnReorganizar.pulse-glow {
+    box-shadow: 0 0 12px rgba(62, 207, 142, 0.45) !important;
+    animation: buttonPulse 2.2s infinite alternate;
+  }
+  #btnReorganizar:disabled {
+    opacity: 0.45 !important;
+    cursor: not-allowed !important;
+    pointer-events: none !important;
+    box-shadow: none !important;
+  }
+  @keyframes buttonPulse {
+    from { transform: scale(1); filter: brightness(1); }
+    to { transform: scale(1.02); filter: brightness(1.1); }
+  }
 </style>
 <link rel="stylesheet" href="theme.css">
 </head>
@@ -277,8 +433,8 @@
       <div class="page-sub" id="pageSub">Diagnóstico do edital, prioridade de estudo e estimativa de cobertura.</div>
     </div>
     <div class="header-actions" id="headerActions">
-      <button class="btn" type="button" onclick="resetarConfig()">Restaurar padrão</button>
-      <button class="btn primary" type="button" onclick="salvarConfigCronograma()">Salvar ajustes</button>
+      <button class="btn" type="button" onclick="recriarCronograma()">Recriar Cronograma</button>
+      <button class="btn primary" id="btnReorganizar" type="button" onclick="reorganizarCronograma()" disabled>Reorganizar Cronograma</button>
     </div>
   </div>
 
@@ -337,12 +493,12 @@
 
     <div class="summary-grid">
       <div class="summary-card green">
-        <div class="summary-label">Estimativa edital 1x</div>
+        <div class="summary-label">Estimativa de fechamento de edital</div>
         <div class="summary-value" id="sumEstimate">-</div>
         <div class="summary-note" id="sumEstimateNote">-</div>
       </div>
       <div class="summary-card">
-        <div class="summary-label">Ritmo do calendário</div>
+        <div class="summary-label">Ritmo de Estudo</div>
         <div class="summary-value" id="sumWeekly">-</div>
         <div class="summary-note" id="sumWeeklyNote">-</div>
       </div>
@@ -351,7 +507,7 @@
         <div class="summary-value" id="sumRemaining">-</div>
         <div class="summary-note" id="sumRemainingNote">-</div>
       </div>
-      <div class="summary-card red">
+      <div class="summary-card red clickable" id="focusAlertsCard" onclick="openFocusAlertsModal()" title="Clique para ver detalhes e configurar metas">
         <div class="summary-label">Alertas de foco</div>
         <div class="summary-value" id="sumAlerts">-</div>
         <div class="summary-note" id="sumAlertsNote">-</div>
@@ -372,7 +528,6 @@
       <div class="card-body">
         <div class="calendar-toolbar" style="margin-bottom:12px">
           <div class="calendar-title" id="calendarTitle">-</div>
-          <button class="btn" type="button" onclick="refazerSetupAgendado()">Refazer perguntas</button>
         </div>
         <div class="calendar-grid" id="calendarGrid"></div>
       </div>
@@ -389,41 +544,6 @@
           </div>
           <div class="card-body">
             <div class="week-grid" id="weekGrid"></div>
-            <details class="advanced-config">
-              <summary>Parâmetros avançados</summary>
-              <div class="advanced-body">
-                <div class="config-grid">
-                  <div class="field">
-                    <label for="cfgRevisao">Reserva para revisões (%)</label>
-                    <input id="cfgRevisao" type="number" min="0" max="80" step="5">
-                  </div>
-                  <div class="field">
-                    <label for="cfgQuestoes">Reserva para questões (%)</label>
-                    <input id="cfgQuestoes" type="number" min="0" max="80" step="5">
-                  </div>
-                  <div class="field">
-                    <label for="cfgTopico">Minutos por tópico</label>
-                    <input id="cfgTopico" type="number" min="10" max="240" step="5">
-                  </div>
-                  <div class="field">
-                    <label for="cfgSubtopico">Minutos por subtópico</label>
-                    <input id="cfgSubtopico" type="number" min="10" max="240" step="5">
-                  </div>
-                </div>
-              </div>
-            </details>
-          </div>
-        </section>
-
-        <section class="card">
-          <div class="card-head">
-            <div>
-              <div class="card-title">Pacote inteligente de hoje</div>
-              <div class="card-sub" id="todaySub">-</div>
-            </div>
-          </div>
-          <div class="card-body">
-            <div class="today-grid" id="todayGrid"></div>
           </div>
         </section>
 
@@ -444,8 +564,8 @@
         <section class="card">
           <div class="card-head">
             <div>
-              <div class="card-title">Tópicos para foco</div>
-              <div class="card-sub">A fila inteligente que vai alimentar o cronograma.</div>
+              <div class="card-title">Alertas de rendimento</div>
+              <div class="card-sub">Matérias e tópicos com baixo rendimento em questões ou simulados.</div>
             </div>
           </div>
           <div class="card-body">
@@ -481,6 +601,65 @@
   </div>
 </div>
 
+<div class="day-modal" id="focusAlertsModal" aria-hidden="true" onclick="closeFocusAlertsModal(event)">
+  <div class="day-panel" role="dialog" aria-modal="true" aria-labelledby="focusAlertsModalTitle" onclick="event.stopPropagation()" style="width: min(520px, 100%);">
+    <div class="day-panel-head">
+      <div>
+        <div class="day-panel-title" id="focusAlertsModalTitle">Configuração de Alertas de Foco</div>
+        <div class="day-panel-sub">Gerencie como o Track Concursos avisa sobre rendimentos abaixo da meta.</div>
+      </div>
+      <button class="day-close" type="button" aria-label="Fechar" onclick="closeFocusAlertsModal()">×</button>
+    </div>
+    <div class="day-panel-body" style="padding: 20px; display: flex; flex-direction: column; gap: 16px;">
+      
+      <!-- Explanation of Focus Alerts -->
+      <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px; padding: 14px; line-height: 1.5; font-size: 13px; color: var(--text2);">
+        💡 <strong>O que são Alertas de Foco?</strong><br>
+        Os Alertas de Foco são avisos gerados automaticamente sobre matérias ou tópicos que estão com rendimento abaixo do ideal ou da sua meta estipulada, ajudando você a direcionar revisões e exercícios.
+      </div>
+      
+      <!-- Option 1: Standard (Below 65%) - Always Enabled -->
+      <div style="background: rgba(245,90,90,0.05); border: 1px solid rgba(245,90,90,0.15); border-radius: 8px; padding: 14px; display: flex; align-items: flex-start; gap: 12px;">
+        <span style="font-size: 20px; margin-top: 2px;">🔴</span>
+        <div>
+          <div style="font-size: 13px; font-weight: 800; color: var(--text);">Desempenho Crítico (Abaixo de 65%)</div>
+          <div style="font-size: 12px; color: var(--text3); margin-top: 4px; line-height: 1.4;">
+            Alerta padrão para tópicos com rendimento crítico abaixo de 65%. <strong>Sempre ativo por padrão</strong> para garantir que você não ignore lacunas graves.
+          </div>
+        </div>
+      </div>
+      
+      <!-- Option 2: Below Custom Goal - Customizable -->
+      <div style="background: rgba(255,215,0,0.05); border: 1px solid rgba(255,215,0,0.15); border-radius: 8px; padding: 14px; display: flex; align-items: flex-start; gap: 12px;">
+        <input type="checkbox" id="chkFocusAlertCustom" onchange="toggleFocusCustomOption()" style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--yellow); margin-top: 4px;">
+        <div>
+          <label for="chkFocusAlertCustom" style="font-size: 13px; font-weight: 800; color: var(--text); cursor: pointer; display: block;">
+            Ativar alertas de desempenho abaixo da meta 🟡
+          </label>
+          <div style="font-size: 12px; color: var(--text3); margin-top: 4px; line-height: 1.4; margin-bottom: 10px;">
+            Ative para receber alertas adicionais quando um tópico estiver abaixo da sua meta estipulada (sugestão: 80%), mas acima do limite crítico de 65%.
+          </div>
+          
+          <!-- Input field for custom goal -->
+          <div id="divFocusCustomGoal" style="display: flex; align-items: center; gap: 8px; margin-top: 8px;">
+            <span style="font-size: 12px; color: var(--text2); font-weight: 600;">Definir meta:</span>
+            <input type="number" id="numFocusCustomGoal" min="65" max="99" step="1" value="80" style="width: 70px; height: 30px; text-align: center; border-radius: 6px; border: 1px solid var(--border2); background: var(--bg2); color: var(--yellow); font-weight: 800; font-size: 14px; outline: none;" oninput="validateFocusCustomGoal(this)">
+            <span style="font-size: 13px; font-weight: 800; color: var(--yellow);">%</span>
+            <span style="font-size: 11px; color: var(--text3); font-style: italic; margin-left: 6px;">(sugestão do Track: 80%)</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Footer Action -->
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; border-top: 1px solid var(--border); padding-top: 14px;">
+        <button class="btn" type="button" onclick="closeFocusAlertsModal()">Cancelar</button>
+        <button class="btn primary" type="button" onclick="saveFocusAlertsConfig()">Salvar Configurações</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
 <script src="data.js"></script>
 <script>
 const cId = sessionStorage.getItem('ct_concurso_ativo') || '';
@@ -505,11 +684,14 @@ const DEFAULT_CONFIG = {
   revisaoPct: 25,
   questoesPct: 20,
   minutosTopico: 60,
-  minutosSubtopico: 40
+  minutosSubtopico: 40,
+  focusAlertsCustomEnabled: false,
+  focusAlertsCustomGoal: 80
 };
 let config = null;
 let state = null;
 let calendarMonthOffset = 0;
+let setupHoursModified = false;
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
@@ -568,7 +750,9 @@ function loadConfig() {
     agendadoSetupStep: clampNumber(saved.agendadoSetupStep, 1, 3, 1),
     materiaAfinidade: saved.materiaAfinidade && typeof saved.materiaAfinidade === 'object' ? saved.materiaAfinidade : {},
     ritmo: saved.ritmo || 'equilibrado',
-    horas: { ...DEFAULT_CONFIG.horas, ...(saved.horas || {}) }
+    horas: { ...DEFAULT_CONFIG.horas, ...(saved.horas || {}) },
+    focusAlertsCustomEnabled: saved.focusAlertsCustomEnabled !== undefined ? !!saved.focusAlertsCustomEnabled : DEFAULT_CONFIG.focusAlertsCustomEnabled,
+    focusAlertsCustomGoal: saved.focusAlertsCustomGoal !== undefined ? clampNumber(saved.focusAlertsCustomGoal, 0, 100, DEFAULT_CONFIG.focusAlertsCustomGoal) : DEFAULT_CONFIG.focusAlertsCustomGoal
   };
 }
 
@@ -585,53 +769,99 @@ function collectConfigFromUi() {
     materiaAfinidade: config?.materiaAfinidade || {},
     ritmo: config?.ritmo || 'equilibrado',
     horas,
-    revisaoPct: clampNumber(document.getElementById('cfgRevisao')?.value, 0, 80, DEFAULT_CONFIG.revisaoPct),
-    questoesPct: clampNumber(document.getElementById('cfgQuestoes')?.value, 0, 80, DEFAULT_CONFIG.questoesPct),
-    minutosTopico: clampNumber(document.getElementById('cfgTopico')?.value, 10, 240, DEFAULT_CONFIG.minutosTopico),
-    minutosSubtopico: clampNumber(document.getElementById('cfgSubtopico')?.value, 10, 240, DEFAULT_CONFIG.minutosSubtopico)
+    revisaoPct: 0,
+    questoesPct: 0,
+    minutosTopico: config?.minutosTopico || DEFAULT_CONFIG.minutosTopico,
+    minutosSubtopico: config?.minutosSubtopico || DEFAULT_CONFIG.minutosSubtopico,
+    focusAlertsCustomEnabled: config?.focusAlertsCustomEnabled !== undefined ? !!config.focusAlertsCustomEnabled : DEFAULT_CONFIG.focusAlertsCustomEnabled,
+    focusAlertsCustomGoal: config?.focusAlertsCustomGoal !== undefined ? config.focusAlertsCustomGoal : DEFAULT_CONFIG.focusAlertsCustomGoal
   };
 }
 
-function salvarConfigCronograma() {
-  config = collectConfigFromUi();
-  persistCronogramaConfig('cronograma-ajustes', { immediate: true });
-  showToast('Cronograma recalculado com seus ajustes.');
+function reorganizarCronograma() {
+  if (config.tipo === 'ciclo') {
+    const cid = cId;
+    try {
+      const cycleKey = 'ct_ciclo_' + cid;
+      localStorage.removeItem(cycleKey);
+    } catch(e){}
+
+    localStorage.setItem('ct_cronograma_inteligente_' + cId, JSON.stringify(config));
+    if (window.CTCycle && typeof window.CTCycle.getData === 'function') {
+      window.CTCycle.getData();
+    }
+  }
+
+  persistCronogramaConfig('cronograma-reorganizado', { immediate: true });
+  showToast(config.tipo === 'ciclo' ? 'Ciclo de estudos reorganizado.' : 'Cronograma reorganizado com as novas horas de estudo.');
+  
+  const btn = document.getElementById('btnReorganizar');
+  if (btn) {
+    btn.setAttribute('disabled', 'true');
+    btn.classList.remove('pulse-glow');
+  }
+  
   render();
 }
 
-function resetarConfig() {
-  const tipoAtual = config?.tipo || '';
-  const cicloAtual = config?.cicloModo || 'sugerido';
-  const setupAtual = !!config?.agendadoSetupDone;
-  const stepAtual = clampNumber(config?.agendadoSetupStep, 1, 3, 1);
-  const afinidadeAtual = config?.materiaAfinidade || {};
-  const ritmoAtual = config?.ritmo || 'equilibrado';
+function recriarCronograma() {
+  setupHoursModified = false;
   config = {
-    ...JSON.parse(JSON.stringify(DEFAULT_CONFIG)),
-    tipo: tipoAtual,
-    cicloModo: cicloAtual,
-    agendadoSetupDone: setupAtual,
-    agendadoSetupStep: stepAtual,
-    materiaAfinidade: afinidadeAtual,
-    ritmo: ritmoAtual
+    ...config,
+    tipo: '',
+    agendadoSetupDone: false,
+    agendadoSetupStep: 1,
+    agendadoStartDate: ''
   };
-  persistCronogramaConfig('cronograma-restaurar-padrao', { immediate: true });
-  showToast('Configuração padrão restaurada.');
+  persistCronogramaConfig('cronograma-recriar', { immediate: true });
+  showToast('Selecione o formato para recriar seu cronograma.');
   render();
 }
 
 function escolherTipoCronograma(tipo) {
   const proximoTipo = tipo === 'ciclo' ? 'ciclo' : 'agendado';
+  
+  if (proximoTipo === 'ciclo') {
+    const cid = cId;
+    try {
+      const cycleKey = 'ct_ciclo_' + cid;
+      localStorage.removeItem(cycleKey);
+    } catch(e){}
+
+    if (typeof window.setViewMode === 'function') {
+      window.setViewMode('cycle');
+    } else {
+      localStorage.setItem('ct_crono_modo_' + cId, 'cycle');
+      localStorage.setItem('ct_crono_modo_global', 'cycle');
+    }
+  } else {
+    if (typeof window.setViewMode === 'function') {
+      window.setViewMode('weekly');
+    } else {
+      localStorage.setItem('ct_crono_modo_' + cId, 'weekly');
+      localStorage.setItem('ct_crono_modo_global', 'weekly');
+    }
+  }
+
   config = {
     ...loadConfig(),
     tipo: proximoTipo,
-    cicloModo: proximoTipo === 'ciclo' ? (config?.cicloModo || 'sugerido') : 'agendado',
-    agendadoSetupDone: proximoTipo === 'agendado' ? false : !!config?.agendadoSetupDone,
-    agendadoSetupStep: proximoTipo === 'agendado' ? 1 : clampNumber(config?.agendadoSetupStep, 1, 3, 1)
+    cicloModo: proximoTipo === 'ciclo' ? ((config?.cicloModo && config.cicloModo !== 'agendado') ? config.cicloModo : 'sugerido') : 'agendado',
+    agendadoSetupDone: false,
+    agendadoSetupStep: 1
   };
   persistCronogramaConfig('cronograma-escolha-formato', { delay: 300 });
   showToast(proximoTipo === 'ciclo' ? 'Ciclo de Estudos ativado.' : 'Cronograma Agendado ativado.');
+
+  if (proximoTipo === 'ciclo') {
+    localStorage.setItem('ct_cronograma_inteligente_' + cId, JSON.stringify(config));
+    if (window.CTCycle && typeof window.CTCycle.getData === 'function') {
+      window.CTCycle.getData();
+    }
+  }
+
   render();
+  if (typeof window.renderCrono === 'function') window.renderCrono();
 }
 
 function alterarTipoCronograma() {
@@ -643,15 +873,24 @@ function alterarTipoCronograma() {
 function setCicloModo(cicloModo) {
   config = { ...collectConfigFromUi(), tipo: 'ciclo', cicloModo: cicloModo === 'livre' ? 'livre' : 'sugerido' };
   persistCronogramaConfig('cronograma-ciclo-modo', { delay: 300 });
-  showToast(config.cicloModo === 'livre' ? 'Ciclo livre selecionado.' : 'Ciclo sugerido selecionado.');
+
+  const cid = cId;
+  try {
+    const cycleKey = 'ct_ciclo_' + cid;
+    localStorage.removeItem(cycleKey);
+  } catch(e){}
+
+  localStorage.setItem('ct_cronograma_inteligente_' + cId, JSON.stringify(config));
+  if (window.CTCycle && typeof window.CTCycle.getData === 'function') {
+    window.CTCycle.getData();
+  }
+
+  showToast(config.cicloModo === 'livre' ? 'Ciclo livre selecionado (horas a definir).' : 'Ciclo sugerido selecionado e gerado.');
   render();
+  if (typeof window.renderCrono === 'function') window.renderCrono();
 }
 
-function refazerSetupAgendado() {
-  config = { ...collectConfigFromUi(), tipo: 'agendado', agendadoSetupDone: false, agendadoSetupStep: 1 };
-  persistCronogramaConfig('cronograma-refazer-perguntas', { delay: 300 });
-  render();
-}
+
 
 function showToast(text) {
   const el = document.getElementById('toast');
@@ -706,6 +945,82 @@ function priorityTierLabel(value) {
   if (n >= 55) return 'Prioridade Alta';
   if (n >= 40) return 'Prioridade Média';
   return 'Prioridade Baixa';
+}
+
+function priorityClass(value) {
+  const n = Number(value) || 0;
+  if (n >= 70) return 'priority-maxima';
+  if (n >= 55) return 'priority-alta';
+  if (n >= 40) return 'priority-media';
+  return 'priority-baixa';
+}
+
+function formatDecimalToHourStr(hoursNum) {
+  if (!hoursNum || hoursNum <= 0) return "";
+  const h = Math.floor(hoursNum);
+  const m = Math.round((hoursNum - h) * 60);
+  if (m === 0) return h + "h";
+  return h + "h" + String(m).padStart(2, "0");
+}
+
+function parseHourStrToDecimal(str) {
+  if (!str) return 0;
+  str = String(str).trim().toLowerCase();
+  if (!str) return 0;
+  
+  if (!str.includes('h') && !str.includes(':')) {
+    const parsed = parseFloat(str.replace(',', '.'));
+    return isNaN(parsed) ? 0 : parsed;
+  }
+  
+  if (str.includes('h')) {
+    const parts = str.split('h');
+    const h = parseInt(parts[0], 10) || 0;
+    let m = 0;
+    if (parts[1]) {
+      m = parseInt(parts[1].trim(), 10) || 0;
+    }
+    return h + (m / 60);
+  }
+  
+  if (str.includes(':')) {
+    const parts = str.split(':');
+    const h = parseInt(parts[0], 10) || 0;
+    const m = parseInt(parts[1], 10) || 0;
+    return h + (m / 60);
+  }
+  
+  return 0;
+}
+
+function onSetupHourBlur(input) {
+  const parsed = parseHourStrToDecimal(input.value);
+  if (parsed <= 0) {
+    input.value = "";
+  } else {
+    input.value = formatDecimalToHourStr(parsed);
+  }
+}
+
+function onConfigHourBlur(input, dayKey) {
+  const parsed = parseHourStrToDecimal(input.value);
+  if (parsed <= 0) {
+    input.value = "";
+  } else {
+    input.value = formatDecimalToHourStr(parsed);
+  }
+  
+  const originalVal = Number(config.horas[dayKey]) || 0;
+  if (parsed !== originalVal) {
+    config.horas[dayKey] = parsed;
+    persistCronogramaConfig('cronograma-horas-auto', { immediate: true });
+    
+    const btn = document.getElementById('btnReorganizar');
+    if (btn) {
+      btn.removeAttribute('disabled');
+      btn.classList.add('pulse-glow');
+    }
+  }
 }
 
 function formatDateBR(date) {
@@ -831,10 +1146,23 @@ function calcRecentStats(entries, limit) {
 function classifyPerformance(general, recent) {
   if (!general || !general.resolvidas) return { key:'sem_amostra', label:'sem amostra', className:'neutral' };
   if (!recent || recent.resolvidas < Math.min(10, general.resolvidas)) return { key:'amostra_baixa', label:'amostra baixa', className:'neutral' };
+  
+  const customEnabled = config && config.focusAlertsCustomEnabled;
+  const customGoal = config ? (Number(config.focusAlertsCustomGoal) || 80) : 80;
+  
+  if (recent.pct < 65) {
+    return { key:'dificuldade', label:'atenção', className:'warning' };
+  }
+  if (general.pct >= 80 && recent.pct < 65) {
+    return { key:'queda', label:'queda recente', className:'drop' };
+  }
+  
+  if (customEnabled && recent.pct < customGoal) {
+    return { key:'abaixo_meta', label:'abaixo da meta', className:'below-meta' };
+  }
+  
   if (general.pct < 75 && recent.pct >= 80) return { key:'recuperacao', label:'em recuperação', className:'recovery' };
-  if (general.pct >= 80 && recent.pct < 70) return { key:'queda', label:'queda recente', className:'drop' };
   if (recent.pct >= 90) return { key:'dominando', label:'dominando', className:'dominate' };
-  if (recent.pct < 70) return { key:'dificuldade', label:'atenção', className:'warning' };
   return { key:'estavel', label:'estável', className:'neutral' };
 }
 
@@ -879,15 +1207,29 @@ function getMateriaAffinity(materiaId) {
   return Number.isFinite(n) ? Math.min(5, Math.max(1, n)) : 3;
 }
 
-function estimateUnitMinutes(unit, meta, maxShare) {
+function getHistoricalAvgMinutesPerTopic(allSessions) {
+  const validSessions = (allSessions || []).filter(s => {
+    const sec = Number(s.segundos || s.duracao || 0);
+    return sec >= 180;
+  });
+  if (!validSessions.length) return 60;
+  const totalSec = validSessions.reduce((acc, s) => acc + Number(s.segundos || s.duracao || 0), 0);
+  const avgMin = (totalSec / validSessions.length) / 60;
+  return Math.min(90, Math.max(25, avgMin));
+}
+
+function estimateUnitMinutes(unit, meta, maxShare, historicalAvg = 60) {
   const affinity = getMateriaAffinity(unit.materiaId);
   const relevance = Math.max(0.12, Math.min(1, ((meta.share || 0) / maxShare) || 0.35));
   const affinityMultiplier = { 1:1.35, 2:1.18, 3:1, 4:.86, 5:.72 }[affinity] || 1;
   const rhythmMultiplier = config.ritmo === 'conservador' ? 1.12 : (config.ritmo === 'intensivo' ? .9 : 1);
   const trendBonus = ['dificuldade', 'queda'].includes(unit.signal?.key) ? 10 : 0;
   const typeBonus = unit.tipo === 'materia' ? 8 : (unit.tipo === 'topico' ? 4 : 0);
-  const raw = (24 + (relevance * 42) + trendBonus + typeBonus) * affinityMultiplier * rhythmMultiplier;
-  return Math.round(Math.max(20, Math.min(95, raw)));
+  const scaleFactor = historicalAvg / 60;
+  const scaledBase = 24 * scaleFactor;
+  const scaledRelevance = 42 * scaleFactor;
+  const raw = (scaledBase + (relevance * scaledRelevance) + trendBonus + typeBonus) * affinityMultiplier * rhythmMultiplier;
+  return Math.round(Math.max(20, Math.min(120, raw)));
 }
 
 function dateKey(date) {
@@ -911,144 +1253,295 @@ function daysBetween(start, end) {
   return Math.max(1, Math.ceil((b - a) / 86400000) + 1);
 }
 
-function buildAgendadoSchedule(remainingUnits) {
-  const remaining = (remainingUnits || []).slice().sort((a, b) => b.priority - a.priority);
-  const normalizeMatterName = (name) => String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const isConstancyMatter = (name) => /\b(matematica|raciocinio|logica|estatistica|financeira|contabilidade|quantitativa)\b/.test(normalizeMatterName(name));
-  const materiaRows = Array.from(remaining.reduce((map, unit) => {
-    const key = unit.materiaId || 'sem-materia';
-    const row = map.get(key) || { materiaId:key, nome:unit.materiaNome || '', totalPriority:0, maxPriority:0, count:0, totalEstimate:0 };
-    row.count += 1;
-    row.totalPriority += Number(unit.priority) || 0;
-    row.totalEstimate += Number(unit.estimateMinutes || unit.minutes) || 0;
-    row.maxPriority = Math.max(row.maxPriority, Number(unit.priority) || 0);
-    if (!row.nome && unit.materiaNome) row.nome = unit.materiaNome;
-    map.set(key, row);
-    return map;
-  }, new Map()).values()).map(row => ({
-    ...row,
-    avgPriority: row.count ? row.totalPriority / row.count : 0,
-    avgEstimate: row.count ? row.totalEstimate / row.count : 0,
-    constancy: isConstancyMatter(row.nome),
-    affinity: getMateriaAffinity(row.materiaId)
-  })).sort((a, b) => (b.avgPriority - a.avgPriority) || (b.maxPriority - a.maxPriority));
-  materiaRows.forEach(row => {
-    const difficultyBoost = Math.max(0, 4 - row.affinity) * 14;
-    const volumeBoost = Math.min(24, Math.log2(row.count + 1) * 7);
-    const constancyBoost = row.constancy ? 58 : 0;
-    row.supportWeight = row.avgPriority + (row.maxPriority * 0.35) + volumeBoost + difficultyBoost + constancyBoost;
-  });
-  const materiaIndex = new Map(materiaRows.map(row => [String(row.materiaId), row]));
-  const coreMatterLimit = Math.min(
-    materiaRows.length,
-    Math.max(1, Math.ceil(materiaRows.length * 0.35), materiaRows.length >= 4 ? 3 : 1)
-  );
-  const coreMatterIds = new Set(materiaRows.slice(0, coreMatterLimit).map(row => row.materiaId));
-  const scheduledByMateria = new Map();
-  const lastDayByMateria = new Map();
+function getEntryDateKey(entry) {
+  if (entry && typeof entry.data === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(entry.data.trim())) {
+    return entry.data.trim();
+  }
+  var raw = entry && (entry.horaInicio || entry.createdAt || entry.updatedAt);
+  if (raw) {
+    var d = new Date(raw);
+    if (!Number.isNaN(d.getTime())) return dateKey(d);
+  }
+  return '';
+}
 
+function buildAgendadoScheduleFromDate(remainingUnits, materiasRows, historyStart, historyEnd) {
+  const remaining = (remainingUnits || []).slice().sort((a, b) => b.priority - a.priority);
+  const lastDayByMateria = new Map();
+  const consecutiveDaysByMateria = new Map();
+  const days = [];
+  
+  const diffMs = historyEnd.getTime() - historyStart.getTime();
+  const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+  
+  let studyDayIndex = 0;
+  
   function unitFits(unit, capacity, hasItems) {
     if (!unit) return false;
     return unit.estimateMinutes <= capacity + (hasItems ? 10 : 20);
   }
 
-  function pickScheduleUnit({ support, capacity, usedMateria, dayIndex, hasItems }) {
-    let candidates = remaining
-      .map((unit, index) => ({ unit, index }))
-      .filter(item => unitFits(item.unit, capacity, hasItems));
-    if (!candidates.length) return null;
+  for (let i = 0; i < diffDays && remaining.length; i++) {
+    const date = addDays(historyStart, i);
+    const dayKey = JS_DAY_TO_KEY[date.getDay()];
+    const hours = Number(config.horas[dayKey]) || 0;
+    if (hours <= 0) continue;
+    
+    let capacity = hours * 60;
+    const items = [];
+    const usedMateria = new Set();
 
-    const unusedCandidates = candidates.filter(item => !usedMateria.has(item.unit.materiaId));
-    if (unusedCandidates.length) candidates = unusedCandidates;
+    const eligibleMateriaIds = new Set();
+    remaining.forEach(u => {
+      const id = String(u.materiaId);
+      const consecutive = consecutiveDaysByMateria.get(id) || 0;
+      const matRow = (materiasRows || []).find(r => String(r.materia.id) === id);
+      const priority = matRow ? matRow.priority : 50;
+      
+      let eligible = true;
+      if (priority >= 70) {
+        eligible = true;
+      } else if (priority >= 55) {
+        if (consecutive >= 2) eligible = false;
+      } else if (priority >= 40) {
+        if (consecutive >= 1) eligible = false;
+      } else {
+        if (consecutive >= 1) eligible = false;
+      }
+      if (eligible) eligibleMateriaIds.add(id);
+    });
 
-    if (support) {
-      const supportCandidates = candidates.filter(item => !coreMatterIds.has(item.unit.materiaId));
-      if (supportCandidates.length) candidates = supportCandidates;
-      candidates.sort((a, b) => {
-        const supportScore = item => {
-          const id = String(item.unit.materiaId);
-          const row = materiaIndex.get(id);
-          const count = scheduledByMateria.get(item.unit.materiaId) || 0;
-          const last = lastDayByMateria.has(item.unit.materiaId) ? lastDayByMateria.get(item.unit.materiaId) : null;
-          const gap = last == null ? 7 : Math.max(0, dayIndex - last);
-          const dueBonus = Math.min(28, gap * 4);
-          const base = row?.supportWeight || item.unit.priority || 1;
-          return (base / (1 + (count * .72))) + dueBonus + ((item.unit.priority || 0) * .12);
-        };
-        const scoreDelta = supportScore(b) - supportScore(a);
-        if (Math.abs(scoreDelta) > .01) return scoreDelta;
-        return b.unit.priority - a.unit.priority;
+    const forceCandidates = (materiasRows || [])
+      .filter(r => eligibleMateriaIds.has(String(r.materia.id)))
+      .map(r => {
+        const id = String(r.materia.id);
+        const consecutive = consecutiveDaysByMateria.get(id) || 0;
+        let forceTier = 0;
+        if (r.priority >= 70) {
+          forceTier = 1;
+        } else if (r.priority >= 55 && consecutive < 2) {
+          forceTier = 2;
+        }
+        return { row: r, forceTier };
+      })
+      .filter(item => item.forceTier > 0)
+      .sort((a, b) => a.forceTier - b.forceTier || b.row.priority - a.row.priority);
+
+    forceCandidates.forEach(item => {
+      const idx = remaining.findIndex(u => String(u.materiaId) === String(item.row.materia.id) && unitFits(u, capacity, items.length > 0));
+      if (idx !== -1) {
+        const [unit] = remaining.splice(idx, 1);
+        unit.scheduleLane = 'core';
+        items.push(unit);
+        usedMateria.add(unit.materiaId);
+        lastDayByMateria.set(unit.materiaId, studyDayIndex);
+        capacity -= unit.estimateMinutes;
+      }
+    });
+    
+    let safety = 0;
+    while (remaining.length && capacity >= 18 && safety < 100) {
+      safety += 1;
+      let candidates = remaining.filter(unit => eligibleMateriaIds.has(String(unit.materiaId)) && unitFits(unit, capacity, items.length > 0));
+      if (!candidates.length) break;
+      const candidateMateriaIds = new Set(candidates.map(u => String(u.materiaId)));
+      let targetMateriaIds = Array.from(candidateMateriaIds).filter(id => !usedMateria.has(id));
+      if (!targetMateriaIds.length) {
+        targetMateriaIds = Array.from(candidateMateriaIds);
+      }
+      const targetMateriaRows = targetMateriaIds.map(materiaId => {
+        const last = lastDayByMateria.get(materiaId);
+        const gap = last === undefined ? 99 : (studyDayIndex - last);
+        const matRow = (materiasRows || []).find(r => String(r.materia.id) === String(materiaId));
+        const priority = matRow ? matRow.priority : 50;
+        let targetInterval = 3.5;
+        if (priority >= 70) targetInterval = 1.0;
+        else if (priority >= 55) targetInterval = 1.5;
+        else if (priority >= 40) targetInterval = 2.0;
+        const dueScore = gap / targetInterval;
+        return { materiaId, priority, dueScore };
       });
-    } else {
-      candidates.sort((a, b) => {
-        const aCore = coreMatterIds.has(a.unit.materiaId) ? 0 : 1;
-        const bCore = coreMatterIds.has(b.unit.materiaId) ? 0 : 1;
-        if (aCore !== bCore) return aCore - bCore;
-        return b.unit.priority - a.unit.priority;
-      });
+      targetMateriaRows.sort((a, b) => (b.dueScore - a.dueScore) || (b.priority - a.priority));
+      const bestMateriaId = targetMateriaRows[0].materiaId;
+      const bestUnitIndex = remaining.findIndex(u => String(u.materiaId) === String(bestMateriaId) && unitFits(u, capacity, items.length > 0));
+      if (bestUnitIndex === -1) break;
+      const [unit] = remaining.splice(bestUnitIndex, 1);
+      const bestPriority = targetMateriaRows[0] ? targetMateriaRows[0].priority : 50;
+      unit.scheduleLane = bestPriority < 55 ? 'support' : 'core';
+      items.push(unit);
+      usedMateria.add(unit.materiaId);
+      lastDayByMateria.set(unit.materiaId, studyDayIndex);
+      capacity -= unit.estimateMinutes;
     }
-
-    const selected = candidates[0];
-    const [unit] = remaining.splice(selected.index, 1);
-    unit.scheduleLane = support && !coreMatterIds.has(unit.materiaId) ? 'support' : 'core';
-    scheduledByMateria.set(unit.materiaId, (scheduledByMateria.get(unit.materiaId) || 0) + 1);
-    lastDayByMateria.set(unit.materiaId, dayIndex);
-    return unit;
+    
+    if (items.length) {
+      days.push({ date, key: dateKey(date), dayKey, hours, items });
+      (materiasRows || []).forEach(row => {
+        const id = String(row.materia.id);
+        if (usedMateria.has(id)) {
+          consecutiveDaysByMateria.set(id, (consecutiveDaysByMateria.get(id) || 0) + 1);
+        } else {
+          consecutiveDaysByMateria.set(id, 0);
+        }
+      });
+      studyDayIndex += 1;
+    }
   }
+  return { days };
+}
 
+function buildAgendadoSchedule(remainingUnits, materiasRows) {
+  const remaining = (remainingUnits || []).slice().sort((a, b) => b.priority - a.priority);
+  const lastDayByMateria = new Map();
+  const consecutiveDaysByMateria = new Map();
   const days = [];
   const today = new Date();
   today.setHours(0, 0, 0, 0);
+  
+  let studyDayIndex = 0;
+  
+  function unitFits(unit, capacity, hasItems) {
+    if (!unit) return false;
+    return unit.estimateMinutes <= capacity + (hasItems ? 10 : 20);
+  }
+
   for (let i = 0; i < 420 && remaining.length; i++) {
     const date = addDays(today, i);
     const dayKey = JS_DAY_TO_KEY[date.getDay()];
     const hours = Number(config.horas[dayKey]) || 0;
     if (hours <= 0) continue;
-    const reserved = Math.min(.85, Math.max(0, (config.revisaoPct + config.questoesPct) / 100));
-    let capacity = Math.max(20, hours * 60 * (1 - reserved));
+    
+    let capacity = hours * 60;
     const items = [];
     const usedMateria = new Set();
-    const projectedSlots = Math.max(1, Math.round(capacity / 45));
-    const supportTarget = projectedSlots >= 3 ? Math.max(1, Math.ceil(projectedSlots * 0.25)) : 0;
-    let supportPicked = 0;
-    let safety = 0;
-    while (remaining.length && capacity >= 18 && safety < 30) {
-      safety += 1;
-      const shouldSupport = supportPicked < supportTarget && items.length >= 1;
-      let unit = pickScheduleUnit({
-        support: shouldSupport,
-        capacity,
-        usedMateria,
-        dayIndex: i,
-        hasItems: items.length > 0
-      });
-      if (!unit && shouldSupport) {
-        unit = pickScheduleUnit({
-          support: false,
-          capacity,
-          usedMateria,
-          dayIndex: i,
-          hasItems: items.length > 0
-        });
-      } else if (!unit && !shouldSupport) {
-        unit = pickScheduleUnit({
-          support: true,
-          capacity,
-          usedMateria,
-          dayIndex: i,
-          hasItems: items.length > 0
-        });
+
+    // Check eligibility of all candidate materias
+    const eligibleMateriaIds = new Set();
+    remaining.forEach(u => {
+      const id = String(u.materiaId);
+      const consecutive = consecutiveDaysByMateria.get(id) || 0;
+      const matRow = (materiasRows || []).find(r => String(r.materia.id) === id);
+      const priority = matRow ? matRow.priority : 50;
+      
+      let eligible = true;
+      if (priority >= 70) {
+        eligible = true;
+      } else if (priority >= 55) {
+        if (consecutive >= 2) eligible = false;
+      } else if (priority >= 40) {
+        if (consecutive >= 1) eligible = false;
+      } else {
+        if (consecutive >= 1) eligible = false;
       }
-      if (!unit) break;
+      
+      if (eligible) {
+        eligibleMateriaIds.add(id);
+      }
+    });
+
+    // 1. Force schedule Tier 1 (Máxima) and Tier 2 (Alta Streak Continuation) subjects to guarantee study cadences
+    const forceCandidates = (materiasRows || [])
+      .filter(r => eligibleMateriaIds.has(String(r.materia.id)))
+      .map(r => {
+        const id = String(r.materia.id);
+        const consecutive = consecutiveDaysByMateria.get(id) || 0;
+        let forceTier = 0;
+        if (r.priority >= 70) {
+          forceTier = 1; // Máxima (always force daily)
+        } else if (r.priority >= 55 && consecutive < 2) {
+          forceTier = 2; // Alta Streak Continuation
+        }
+        return { row: r, forceTier };
+      })
+      .filter(item => item.forceTier > 0)
+      .sort((a, b) => a.forceTier - b.forceTier || b.row.priority - a.row.priority);
+
+    forceCandidates.forEach(item => {
+      const idx = remaining.findIndex(u => String(u.materiaId) === String(item.row.materia.id) && unitFits(u, capacity, items.length > 0));
+      if (idx !== -1) {
+        const [unit] = remaining.splice(idx, 1);
+        unit.scheduleLane = 'core';
+        items.push(unit);
+        usedMateria.add(unit.materiaId);
+        lastDayByMateria.set(unit.materiaId, studyDayIndex);
+        capacity -= unit.estimateMinutes;
+      }
+    });
+    
+    let safety = 0;
+    while (remaining.length && capacity >= 18 && safety < 100) {
+      safety += 1;
+      
+      // Find all remaining units that fit the capacity and are eligible
+      let candidates = remaining.filter(unit => eligibleMateriaIds.has(String(unit.materiaId)) && unitFits(unit, capacity, items.length > 0));
+      if (!candidates.length) break;
+      
+      // Check which materias have units in candidates
+      const candidateMateriaIds = new Set(candidates.map(u => String(u.materiaId)));
+      
+      // Partition candidate materias into not-used and used
+      let targetMateriaIds = Array.from(candidateMateriaIds).filter(id => !usedMateria.has(id));
+      if (!targetMateriaIds.length) {
+        // If all eligible materias are already used today, allow reuse to fill capacity
+        targetMateriaIds = Array.from(candidateMateriaIds);
+      }
+      
+      // Calculate dueScore for each target materia
+      const targetMateriaRows = targetMateriaIds.map(materiaId => {
+        const last = lastDayByMateria.get(materiaId);
+        const gap = last === undefined ? 99 : (studyDayIndex - last);
+        const matRow = (materiasRows || []).find(r => String(r.materia.id) === String(materiaId));
+        const priority = matRow ? matRow.priority : 50;
+        
+        let targetInterval = 3.5;
+        if (priority >= 70) targetInterval = 1.0;
+        else if (priority >= 55) targetInterval = 1.5;
+        else if (priority >= 40) targetInterval = 2.0;
+        
+        const dueScore = gap / targetInterval;
+        return { materiaId, priority, dueScore };
+      });
+      
+      // Sort target materias:
+      // 1. By dueScore descending
+      // 2. By priority descending
+      targetMateriaRows.sort((a, b) => (b.dueScore - a.dueScore) || (b.priority - a.priority));
+      
+      const bestMateriaId = targetMateriaRows[0].materiaId;
+      
+      // Pick the highest priority unit from remaining for this bestMateriaId that fits capacity
+      const bestUnitIndex = remaining.findIndex(u => String(u.materiaId) === String(bestMateriaId) && unitFits(u, capacity, items.length > 0));
+      
+      if (bestUnitIndex === -1) {
+        break;
+      }
+      
+      const [unit] = remaining.splice(bestUnitIndex, 1);
+      const bestPriority = targetMateriaRows[0] ? targetMateriaRows[0].priority : 50;
+      unit.scheduleLane = bestPriority < 55 ? 'support' : 'core';
       items.push(unit);
       usedMateria.add(unit.materiaId);
-      if (unit.scheduleLane === 'support') supportPicked += 1;
+      lastDayByMateria.set(unit.materiaId, studyDayIndex);
       capacity -= unit.estimateMinutes;
     }
+    
     if (items.length) {
       days.push({ date, key: dateKey(date), dayKey, hours, items });
+      
+      // Update consecutive study days streaks
+      (materiasRows || []).forEach(row => {
+        const id = String(row.materia.id);
+        if (usedMateria.has(id)) {
+          consecutiveDaysByMateria.set(id, (consecutiveDaysByMateria.get(id) || 0) + 1);
+        } else {
+          consecutiveDaysByMateria.set(id, 0);
+        }
+      });
+      
+      studyDayIndex += 1;
     }
   }
+  
   const scheduledUnits = days.reduce((acc, day) => acc + day.items.length, 0);
   const studyDaysUsed = days.length;
   const finishDate = days.length ? days[days.length - 1].date : null;
@@ -1062,10 +1555,16 @@ function buildAgendadoSchedule(remainingUnits) {
 }
 
 function buildDiagnostic() {
+  if (config.agendadoSetupDone && !config.agendadoStartDate) {
+    config.agendadoStartDate = dateKey(new Date());
+    persistCronogramaConfig('cronograma-start-date-init', { immediate: true });
+  }
+
   const concurso = CT.getConcurso(cId);
   const materias = CT.getMaterias(cId) || [];
   const allQuestions = CT.getQuestoes({ concursoId: cId }) || [];
   const allSessions = CT.getSessoes({ concursoId: cId }) || [];
+  const historicalAvg = getHistoricalAvgMinutesPerTopic(allSessions);
   const painel = getPainelMeta(materias);
   const maxShare = Math.max(...materias.map(m => (painel.map.get(String(m.id)) || {}).share || 0), 0.01);
   const units = [];
@@ -1103,8 +1602,8 @@ function buildDiagnostic() {
             topicoNome:topico.nome || 'Tópico',
             subtopicoNome:sub.nome || 'Subtópico',
             nome:sub.nome || 'Subtópico',
-            done:!!sub.estudado,
-            doneAt:sub.estudadoEm || '',
+            done:!!topico.estudado || !!sub.estudado,
+            doneAt:topico.estudadoEm || sub.estudadoEm || '',
             minutes:config.minutosSubtopico
           });
         });
@@ -1137,7 +1636,7 @@ function buildDiagnostic() {
     unit.seconds = CT.totalSegundos(sessoes);
     unit.metricas = CT.somarMetricasSessoes ? CT.somarMetricasSessoes(sessoes) : { paginasPdf:0, videoMinutos:0 };
     const meta = painel.map.get(String(unit.materiaId)) || { share: 0 };
-    unit.estimateMinutes = estimateUnitMinutes(unit, meta, maxShare);
+    unit.estimateMinutes = estimateUnitMinutes(unit, meta, maxShare, historicalAvg);
     unit.loadPoints = unit.estimateMinutes / 45;
     unit.minutes = unit.estimateMinutes;
     const weightScore = ((meta.share || 0) / maxShare) * 34;
@@ -1161,11 +1660,43 @@ function buildDiagnostic() {
     const remainingUnits = Math.max(0, totalUnits - doneUnits);
     const sim = getSimMateriaStats(materia.id);
     const coveragePct = totalUnits ? Math.round((doneUnits / totalUnits) * 100) : 0;
+    
+    // Core weight and coverage scores
     const weightScore = ((meta.share || 0) / maxShare) * 35;
     const coverageScore = totalUnits ? (remainingUnits / totalUnits) * 25 : 12;
-    const difficultyBase = recent.resolvidas >= 8 ? (100 - (recent.pct || 0)) : (general.pct != null ? 100 - general.pct : 45);
-    const simRisk = sim.ultimo != null && sim.ultimo < 70 ? 8 : 0;
-    const priority = Math.round(weightScore + coverageScore + Math.max(0, Math.min(25, difficultyBase * 0.25)) + simRisk);
+    
+    // Questions performance: filter out scattered/random questions (require at least 10 overall)
+    const difficultyBase = general.resolvidas >= 10
+      ? (recent.resolvidas >= 8 ? (100 - (recent.pct || 0)) : (100 - (general.pct || 0)))
+      : 45; // Neutral baseline
+      
+    // Mock exams performance: high scores drop priority, low scores raise it
+    let simModifier = 0;
+    if (sim.ultimo != null) {
+      if (sim.ultimo >= 75) {
+        simModifier = -12;
+      } else if (sim.ultimo < 70) {
+        simModifier = 8;
+      }
+    }
+    
+    // Subject Affinity: maps comfort level to priority scoring offsets
+    const affinity = getMateriaAffinity(materia.id);
+    const affinityModifier = { 1: 15, 2: 7, 3: 0, 4: -7, 5: -15 }[affinity] || 0;
+    
+    let priority = Math.round(weightScore + coverageScore + Math.max(0, Math.min(25, difficultyBase * 0.25)) + simModifier + affinityModifier);
+    
+    // CAP and FLOOR rules for subjects with <= 5 questions in the exam panel
+    const hasFewQuestions = meta.questoes != null && meta.questoes > 0 && meta.questoes <= 5;
+    if (hasFewQuestions) {
+      // Must be AT MOST Prioridade Média (capped at 54)
+      priority = Math.min(54, priority);
+      
+      // CANNOT drop into Prioridade Baixa (< 40) unless affinity is 5 (Domino bem)
+      if (affinity < 5) {
+        priority = Math.max(40, priority);
+      }
+    }
     return {
       materia,
       meta,
@@ -1182,19 +1713,46 @@ function buildDiagnostic() {
     };
   }).sort((a, b) => b.priority - a.priority);
 
+  // Align unit priorities with their parent subject's calculated priority for total consistency
+  const materiaPriorityMap = new Map(materiasRows.map(r => [String(r.materia.id), r.priority]));
+  units.forEach(unit => {
+    const sPriority = materiaPriorityMap.get(String(unit.materiaId)) || 50;
+    unit.priority = sPriority;
+  });
+
   const remainingUnits = units.filter(u => !u.done);
   const remainingMinutes = remainingUnits.reduce((acc, unit) => acc + (unit.estimateMinutes || unit.minutes || 0), 0);
   const remainingLoadPoints = remainingUnits.reduce((acc, unit) => acc + (unit.loadPoints || 0), 0);
   const weeklyHours = totalWeeklyHours(config);
   const weeklyMinutes = weeklyHours * 60;
   const advanceMinutes = Math.max(0, weeklyMinutes * (1 - (config.revisaoPct / 100) - (config.questoesPct / 100)));
-  const schedule = config.tipo === 'agendado' ? buildAgendadoSchedule(remainingUnits) : null;
+  const schedule = config.tipo === 'agendado' ? buildAgendadoSchedule(remainingUnits, materiasRows) : null;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const daysToFinish = schedule ? daysBetween(today, schedule.finishDate) : (advanceMinutes > 0 ? Math.ceil(remainingMinutes / (advanceMinutes / 7)) : null);
   const todayKeyName = JS_DAY_TO_KEY[new Date().getDay()];
   const todayMinutes = (Number(config.horas[todayKeyName]) || 0) * 60;
-  const alerts = units.filter(u => ['dificuldade', 'queda'].includes(u.signal.key)).length;
+  const alerts = units.filter(u => ['dificuldade', 'queda', 'abaixo_meta'].includes(u.signal.key)).length;
+
+  let historyStart = today;
+  if (config.agendadoStartDate) {
+    const parts = config.agendadoStartDate.split('-').map(Number);
+    if (parts.length === 3) {
+      historyStart = new Date(parts[0], parts[1] - 1, parts[2]);
+      historyStart.setHours(0, 0, 0, 0);
+    }
+  }
+  const simUnits = units.map(u => {
+    let simDone = u.done;
+    if (u.done && u.doneAt) {
+      if (u.doneAt >= dateKey(historyStart)) {
+        simDone = false;
+      }
+    }
+    return { ...u, done: simDone };
+  });
+  const simRemainingUnits = simUnits.filter(u => !u.done);
+  const historySchedule = config.tipo === 'agendado' ? buildAgendadoScheduleFromDate(simRemainingUnits, materiasRows, historyStart, today) : null;
 
   return {
     concurso,
@@ -1215,7 +1773,10 @@ function buildDiagnostic() {
     daysToFinish,
     todayKeyName,
     todayMinutes,
-    alerts
+    alerts,
+    historySchedule,
+    allSessions,
+    allQuestions
   };
 }
 
@@ -1239,7 +1800,7 @@ function applySidebar(concurso) {
     box.style.padding = '12px 12px 10px';
     box.innerHTML = ''
       + '<div style="display:flex;flex-direction:column;align-items:center;gap:6px">'
-      +   '<div style="font-size:12px;font-weight:700;color:var(--accent2);text-transform:uppercase;letter-spacing:1.5px">&#10022; PRE-EDITAL</div>'
+      +   '<div style="font-size:12px;font-weight:700;color:var(--accent2);text-transform:uppercase;letter-spacing:1.5px">&#10022; PRÉ-EDITAL</div>'
       +   '<div style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;color:var(--text3)">'
       +     rocket
       +     '<span style="color:var(--text)">coberto</span>'
@@ -1267,31 +1828,49 @@ function applySidebar(concurso) {
 
 function renderConfigUi() {
   const weekGrid = document.getElementById('weekGrid');
-  weekGrid.innerHTML = DAY_LABELS.map(day => `
-    <div class="day-box">
-      <div class="day-label">${day.label}</div>
-      <input class="hour-input" id="hour_${day.key}" type="number" min="0" max="18" step="0.25" value="${config.horas[day.key] ?? 0}">
-    </div>
-  `).join('');
-  document.getElementById('cfgRevisao').value = config.revisaoPct;
-  document.getElementById('cfgQuestoes').value = config.questoesPct;
-  document.getElementById('cfgTopico').value = config.minutosTopico;
-  document.getElementById('cfgSubtopico').value = config.minutosSubtopico;
-  const topicoField = document.getElementById('cfgTopico')?.closest('.field');
-  const subtopicoField = document.getElementById('cfgSubtopico')?.closest('.field');
-  if (topicoField) topicoField.style.display = config.tipo === 'agendado' ? 'none' : '';
-  if (subtopicoField) subtopicoField.style.display = config.tipo === 'agendado' ? 'none' : '';
+  if (weekGrid) {
+    weekGrid.innerHTML = DAY_LABELS.map(day => {
+      const val = Number(config.horas[day.key]) || 0;
+      const displayVal = val > 0 ? formatDecimalToHourStr(val) : "";
+      return `
+        <div class="day-box">
+          <div class="day-label">${day.label}</div>
+          <input class="hour-input" 
+                 id="hour_${day.key}" 
+                 type="text" 
+                 placeholder="ex: 2h30" 
+                 value="${displayVal}"
+                 onfocus="this.select()"
+                 onclick="this.select()"
+                 onblur="onConfigHourBlur(this, '${day.key}')"
+                 style="text-align: center;">
+        </div>
+      `;
+    }).join('');
+  }
 }
 
 function renderSetupWeekGrid() {
   return `
     <div class="week-grid">
-      ${DAY_LABELS.map(day => `
-        <div class="day-box">
-          <div class="day-label">${day.label}</div>
-          <input class="hour-input" id="setup_hour_${day.key}" type="number" min="0" max="18" step="0.25" value="${config.horas[day.key] ?? 0}">
-        </div>
-      `).join('')}
+      ${DAY_LABELS.map(day => {
+        const val = setupHoursModified ? (config.horas[day.key] ?? 0) : 0;
+        const displayVal = val > 0 ? formatDecimalToHourStr(val) : "";
+        return `
+          <div class="day-box">
+            <div class="day-label">${day.label}</div>
+            <input class="hour-input" 
+                   id="setup_hour_${day.key}" 
+                   type="text" 
+                   placeholder="ex: 2h30" 
+                   value="${displayVal}"
+                   onfocus="this.select()"
+                   onclick="this.select()"
+                   onblur="onSetupHourBlur(this)"
+                   style="text-align: center;">
+          </div>
+        `;
+      }).join('')}
     </div>
   `;
 }
@@ -1309,9 +1888,9 @@ function affinityOptions(value) {
 
 function renderSetupProgress(step) {
   const items = [
-    { n:1, label:'Passo 1', title:'Prioridades' },
-    { n:2, label:'Passo 2', title:'Disponibilidade' },
-    { n:3, label:'Passo 3', title:'Afinidade' }
+    { n:1, label:'Passo 1', title:'Afinidade' },
+    { n:2, label:'Passo 2', title:'Prioridades' },
+    { n:3, label:'Passo 3', title:'Disponibilidade' }
   ];
   return `
     <div class="setup-progress">
@@ -1330,22 +1909,26 @@ function renderAgendadoSetup() {
   if (!el) return;
   const step = clampNumber(config.agendadoSetupStep, 1, 3, 1);
   const focusRows = state.materias.slice()
-    .sort((a, b) => ((b.meta.share || 0) - (a.meta.share || 0)) || (b.priority - a.priority))
-    .slice(0, 6);
+    .sort((a, b) => ((b.meta.share || 0) - (a.meta.share || 0)) || (b.priority - a.priority));
   const focusHtml = focusRows.length ? focusRows.map(row => {
     const share = Math.round((row.meta.share || 0) * 100);
-    const meta = [
-      share ? share + '% do peso estimado' : 'peso igual',
-      formatTopicCount(row.totalUnits),
-      row.meta.questoes ? Math.round(row.meta.questoes) + ' questões no painel' : ''
-    ].filter(Boolean).join(' | ');
+    const shareText = share ? share + '% do peso estimado' : 'peso igual';
+    const topicsText = formatTopicCount(row.totalUnits);
+    const questionsText = row.meta.questoes
+      ? `<span class="q-highlight">${Math.round(row.meta.questoes)} ${Math.round(row.meta.questoes) === 1 ? 'questão' : 'questões'} | ${Number((row.meta.pontos || 0).toFixed(2)).toString().replace('.', ',')} pts no painel</span>`
+      : '';
+    const metaHtml = [
+      `<span>${escapeHtml(shareText)}</span>`,
+      `<span>${escapeHtml(topicsText)}</span>`,
+      questionsText
+    ].filter(Boolean).join(' <span class="meta-sep">|</span> ');
     return `
       <div class="focus-row">
         <div style="min-width:0">
           <div class="focus-name">${escapeHtml(row.materia.nome)}</div>
-          <div class="focus-meta">${escapeHtml(meta)}</div>
+          <div class="focus-meta">${metaHtml}</div>
         </div>
-        <div class="focus-score">${priorityTierLabel(row.priority)}</div>
+        <div class="focus-score ${priorityClass(row.priority)}">${priorityTierLabel(row.priority)}</div>
       </div>
     `;
   }).join('') : '<div class="empty">Configure matérias e painel de prova para uma leitura mais precisa.</div>';
@@ -1354,7 +1937,7 @@ function renderAgendadoSetup() {
     const current = getMateriaAffinity(row.materia.id);
     const meta = [
       formatTopicCount(row.totalUnits),
-      row.meta.questoes ? Math.round(row.meta.questoes) + ' questões' : 'sem questões no painel',
+      row.meta.questoes ? Math.round(row.meta.questoes) + ' quest. (' + Number((row.meta.pontos || 0).toFixed(2)).toString().replace('.', ',') + ' pts)' : 'sem questões no painel',
       row.general.resolvidas ? 'geral ' + pctText(row.general) : 'sem histórico'
     ].join(' | ');
     return `
@@ -1373,12 +1956,11 @@ function renderAgendadoSetup() {
     1: `
       <section class="setup-card setup-step-card">
         <div class="setup-card-head">
-          <div class="setup-card-title">Matérias que mais devem puxar o cronograma</div>
-          <div class="setup-card-sub">Primeiro, o Track mostra de onde veio a prioridade inicial.</div>
+          <div class="setup-card-title">Afinidade por matéria</div>
+          <div class="setup-card-sub">Ajuste o ${config.tipo === 'ciclo' ? 'ciclo de estudos' : 'cronograma'} ao seu nível real de conforto.</div>
         </div>
         <div class="setup-card-body">
-          <div class="setup-explain"><strong>Por que isso importa?</strong> Em concurso, nem toda matéria deve receber o mesmo tratamento. O calendário começa olhando peso no painel de prova, quantidade de tópicos do edital, questões registradas e desempenho. Assim, uma matéria muito cobrada não fica perdida no meio de assuntos menores.</div>
-          <div class="focus-list">${focusHtml}</div>
+          <div class="affinity-list">${affinityRows || '<div class="empty">Nenhuma matéria cadastrada.</div>'}</div>
         </div>
       </section>
       <div class="setup-actions">
@@ -1389,56 +1971,45 @@ function renderAgendadoSetup() {
     2: `
       <section class="setup-card setup-step-card">
         <div class="setup-card-head">
-          <div class="setup-card-title">Disponibilidade real</div>
-          <div class="setup-card-sub">Agora diga em quais dias existe espaço para o calendário trabalhar.</div>
+          <div class="setup-card-title">Matérias que mais devem ter foco</div>
+          <div class="setup-card-sub">Análise inicial com base no Painel da Prova e suas estatísticas de resolução de questões/simulados essas são as prioridades:</div>
         </div>
         <div class="setup-card-body">
-          <div class="setup-explain"><strong>Por que isso importa?</strong> As horas não fecham o edital sozinhas. Elas servem para limitar o quanto cabe em cada dia. Se você tem pouco tempo na terça, o Track coloca menos tópicos ali; se tem mais tempo no sábado, ele pode antecipar tópicos sem quebrar o ritmo.</div>
-          ${renderSetupWeekGrid()}
-          <div class="config-grid">
-            <div class="field">
-              <label for="setupRitmo">Ritmo de montagem</label>
-              <select id="setupRitmo" class="setup-select">
-                <option value="conservador" ${config.ritmo === 'conservador' ? 'selected' : ''}>Conservador</option>
-                <option value="equilibrado" ${config.ritmo === 'equilibrado' ? 'selected' : ''}>Equilibrado</option>
-                <option value="intensivo" ${config.ritmo === 'intensivo' ? 'selected' : ''}>Intensivo</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="setupQuestoes">Reserva questões (%)</label>
-              <input id="setupQuestoes" type="number" min="0" max="80" step="5" value="${config.questoesPct}">
-            </div>
-          </div>
+          <div class="focus-list">${focusHtml}</div>
         </div>
       </section>
       <div class="setup-actions">
         <button class="btn" type="button" onclick="voltarSetupAgendado()">Voltar</button>
-        <button class="btn primary" type="button" onclick="avancarSetupAgendado(3)">Salvar disponibilidade</button>
+        <button class="btn primary" type="button" onclick="avancarSetupAgendado(3)">Entendi, continuar</button>
       </div>
     `,
     3: `
       <section class="setup-card setup-step-card">
         <div class="setup-card-head">
-          <div class="setup-card-title">Afinidade por matéria</div>
-          <div class="setup-card-sub">Por último, ajuste o cronograma ao seu nível real de conforto.</div>
+          <div class="setup-card-title">Disponibilidade real</div>
+          <div class="setup-card-sub">Agora informe em quais dias e quanto tempo você tem disponível para estudar</div>
         </div>
         <div class="setup-card-body">
-          <div class="setup-explain"><strong>Por que isso importa?</strong> Duas pessoas com o mesmo edital não estudam do mesmo jeito. Se uma matéria é difícil para você, o Track aumenta tempo e recorrência. Se ela é fácil e tem pouco peso, ele reduz o espaço sem abandonar revisões e questões.</div>
-          <div class="affinity-list">${affinityRows || '<div class="empty">Nenhuma matéria cadastrada.</div>'}</div>
+          ${renderSetupWeekGrid()}
         </div>
       </section>
       <div class="setup-actions">
         <button class="btn" type="button" onclick="voltarSetupAgendado()">Voltar</button>
-        <button class="btn primary" type="button" onclick="salvarSetupAgendado()">Montar calendário</button>
+        <button class="btn primary" type="button" onclick="salvarSetupAgendado()">${config.tipo === 'ciclo' ? 'Gerar Ciclo de Estudos' : 'Montar calendário'}</button>
       </div>
     `
   };
 
+  const setupTitle = config.tipo === 'ciclo' ? 'Antes de gerar o Ciclo de Estudos' : 'Antes de montar o Cronograma Agendado';
+  const setupCopy = config.tipo === 'ciclo'
+    ? 'O Track Concursos monta o ciclo de estudos por tópicos do edital, usando suas respostas para entender as prioridades, tempo disponível para estudo diário e dificuldade real de cada matéria.'
+    : 'O Track Concursos monta o calendário por tópicos do edital, usando suas respostas para entender as prioridades, tempo disponível para estudo diário e dificuldade real de cada matéria.';
+
   el.innerHTML = `
     <div class="setup-shell">
       <div class="setup-hero">
-        <div class="setup-title">Antes de montar o Cronograma Agendado</div>
-        <div class="setup-copy">Vamos em partes. O Track monta o calendário por tópicos do edital, usando suas respostas para entender prioridade, capacidade diária e dificuldade real de cada matéria.</div>
+        <div class="setup-title">${escapeHtml(setupTitle)}</div>
+        <div class="setup-copy">${escapeHtml(setupCopy)}</div>
       </div>
       ${renderSetupProgress(step)}
       ${steps[step]}
@@ -1450,7 +2021,12 @@ function collectSetupHours() {
   const horas = {};
   DAY_LABELS.forEach(day => {
     const input = document.getElementById('setup_hour_' + day.key);
-    horas[day.key] = input ? clampNumber(input.value, 0, 18, 0) : (Number(config.horas[day.key]) || 0);
+    if (input) {
+      const parsed = parseHourStrToDecimal(input.value);
+      horas[day.key] = Math.max(0, Math.min(18, parsed));
+    } else {
+      horas[day.key] = Number(config.horas[day.key]) || 0;
+    }
   });
   return horas;
 }
@@ -1474,12 +2050,12 @@ function collectSetupAvailability() {
 function avancarSetupAgendado(nextStep) {
   const current = clampNumber(config.agendadoSetupStep, 1, 3, 1);
   const patch = {};
-  if (current === 2) Object.assign(patch, collectSetupAvailability());
-  if (current === 3) patch.materiaAfinidade = collectSetupAffinity();
+  if (current === 1) patch.materiaAfinidade = collectSetupAffinity();
+  if (current === 3) Object.assign(patch, collectSetupAvailability());
   config = {
     ...config,
     ...patch,
-    tipo: 'agendado',
+    tipo: config.tipo || 'agendado',
     agendadoSetupDone: false,
     agendadoSetupStep: clampNumber(nextStep, 1, 3, current + 1)
   };
@@ -1490,12 +2066,12 @@ function avancarSetupAgendado(nextStep) {
 function voltarSetupAgendado() {
   const current = clampNumber(config.agendadoSetupStep, 1, 3, 1);
   const patch = {};
-  if (current === 2) Object.assign(patch, collectSetupAvailability());
-  if (current === 3) patch.materiaAfinidade = collectSetupAffinity();
+  if (current === 1) patch.materiaAfinidade = collectSetupAffinity();
+  if (current === 3) Object.assign(patch, collectSetupAvailability());
   config = {
     ...config,
     ...patch,
-    tipo: 'agendado',
+    tipo: config.tipo || 'agendado',
     agendadoSetupDone: false,
     agendadoSetupStep: Math.max(1, current - 1)
   };
@@ -1504,22 +2080,55 @@ function voltarSetupAgendado() {
 }
 
 function salvarSetupAgendado() {
+  setupHoursModified = false;
   const materiaAfinidade = collectSetupAffinity();
+  const currentTipo = config.tipo || 'agendado';
   config = {
     ...config,
-    tipo: 'agendado',
+    tipo: currentTipo,
     agendadoSetupDone: true,
     agendadoSetupStep: 3,
     materiaAfinidade,
+    agendadoStartDate: dateKey(new Date()),
     ...collectSetupAvailability()
   };
   calendarMonthOffset = 0;
+  
+  if (currentTipo === 'ciclo') {
+    const cid = cId;
+    try {
+      const cycleKey = 'ct_ciclo_' + cid;
+      localStorage.removeItem(cycleKey);
+    } catch(e){}
+
+    if (typeof window.setViewMode === 'function') {
+      window.setViewMode('cycle');
+    } else {
+      localStorage.setItem('ct_crono_modo_' + cId, 'cycle');
+      localStorage.setItem('ct_crono_modo_global', 'cycle');
+    }
+
+    localStorage.setItem('ct_cronograma_inteligente_' + cId, JSON.stringify(config));
+    if (window.CTCycle && typeof window.CTCycle.getData === 'function') {
+      window.CTCycle.getData();
+    }
+  } else if (currentTipo === 'agendado') {
+    if (typeof window.setViewMode === 'function') {
+      window.setViewMode('weekly');
+    } else {
+      localStorage.setItem('ct_crono_modo_' + cId, 'weekly');
+      localStorage.setItem('ct_crono_modo_global', 'weekly');
+    }
+  }
+
   persistCronogramaConfig('cronograma-agendado-montado', { immediate: true });
-  showToast('Calendário montado com base no edital e no seu perfil.');
+  showToast(currentTipo === 'ciclo' ? 'Ciclo de estudos gerado com base no edital e perfil.' : 'Calendário montado com base no edital e no seu perfil.');
   render();
+  if (typeof window.renderCrono === 'function') window.renderCrono();
 }
 
 function voltarEscolhaCronograma() {
+  setupHoursModified = false;
   config = { ...config, tipo: '', agendadoSetupDone: false, agendadoSetupStep: 1 };
   persistCronogramaConfig('cronograma-voltar-escolha', { delay: 300 });
   render();
@@ -1533,6 +2142,13 @@ function renderPlanStrip() {
   const texto = isCiclo
     ? 'Siga rodadas de matérias até cobrir o edital. A estimativa usa suas horas semanais e os tópicos ainda não estudados.'
     : 'Agenda diária por tópicos, ponderando peso da matéria, afinidade e desempenho. As horas só definem o que cabe em cada dia.';
+  const cicloExplicacao = isCiclo ? `
+    <div style="font-size:12px;color:var(--text3);line-height:1.5;margin-top:10px;margin-bottom:8px;background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:10px;padding:12px;">
+      <span style="display:block;margin-bottom:6px;font-weight:800;color:var(--text2)">ℹ️ COMO FUNCIONAM OS MODOS DO CICLO:</span>
+      • <b>Sugerido pelo Track:</b> O Track Concursos analisa a prioridade de cada matéria e a sua carga horária semanal para dividir o tempo proporcionalmente (matérias de baixa prioridade recebem 0h30). Caso o tempo recomendado de uma matéria seja muito longo, a carga é dividida em sessões de no máximo 2h e espaçada no ciclo para intercalar os estudos de forma inteligente. No dashboard, o card atual do ciclo já exibirá um tópico sugerido do edital para acesso e estudo direto.<br>
+      • <b>Livre:</b> As matérias são inseridas sem metas de tempo ("a definir") e você personaliza livremente a carga horária de cada sessão do ciclo.
+    </div>
+  ` : '';
   const cicloToggle = isCiclo ? `
     <div class="cycle-toggle">
       <button type="button" class="${config.cicloModo !== 'livre' ? 'active' : ''}" onclick="setCicloModo('sugerido')">Sugerido pelo Track</button>
@@ -1544,6 +2160,7 @@ function renderPlanStrip() {
       <div class="plan-label">Formato escolhido</div>
       <div class="plan-title">${titulo}</div>
       <div class="plan-copy">${texto}</div>
+      ${cicloExplicacao}
       ${cicloToggle}
     </div>
     <button class="btn" type="button" onclick="alterarTipoCronograma()">Alterar formato</button>
@@ -1554,21 +2171,114 @@ function renderSummary() {
   const dias = state.daysToFinish;
   document.getElementById('sumEstimate').textContent = dias == null ? '-' : dias + ' dias';
   const finishDate = dias != null ? new Date(Date.now() + dias * 86400000) : null;
-  document.getElementById('sumEstimateNote').textContent = dias == null
-    ? 'Defina horas semanais para calcular.'
-    : (config.tipo === 'agendado' ? 'Fechamento estimado pelo calendário em ' : 'Conclusão estimada em ') + formatDateBR(finishDate) + '.';
+  const avgHours = state.weeklyStudyDays ? (state.weeklyHours / state.weeklyStudyDays) : 0;
+  const recTopics = Math.round(avgHours) || 5;
+
+  const concurso = CT.getConcurso(cId);
+  const hasProvaDate = concurso && concurso.dataProva;
+  let isPostEdital = false;
+  let daysUntilProva = null;
+  if (hasProvaDate) {
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    const provaDate = new Date(concurso.dataProva);
+    provaDate.setHours(0,0,0,0);
+    daysUntilProva = Math.ceil((provaDate.getTime() - today.getTime()) / 86400000);
+    if (daysUntilProva >= 0) {
+      isPostEdital = true;
+    }
+  }
+
+  // Dynamically highlight completion estimate card based on exam schedule risk
+  const estimateCard = document.getElementById('sumEstimate')?.parentElement;
+  if (estimateCard) {
+    estimateCard.className = 'summary-card green'; // Default reset
+  }
+
+  let estimateNoteText = '';
+  let weeklyNoteText = '';
+
+  if (isPostEdital && dias != null) {
+    const daysForRevision = daysUntilProva - dias;
+    const formattedProvaDate = formatDateBR(new Date(concurso.dataProva));
+    
+    if (daysForRevision > 0) {
+      estimateNoteText = `Sua estimativa de conclusão é de ${dias} dias. Sobrarão ${daysForRevision} dias para revisão pesada e simulados até o dia da prova (${formattedProvaDate})!`;
+      if (estimateCard) {
+        if (daysForRevision >= 15) {
+          estimateCard.className = 'summary-card green';
+        } else {
+          estimateCard.className = 'summary-card yellow';
+        }
+      }
+    } else if (daysForRevision === 0) {
+      estimateNoteText = `Estimativa de conclusão em ${dias} dias, exatamente na data da prova (${formattedProvaDate})! Aumente um pouco as horas semanais para ter dias de revisão.`;
+      if (estimateCard) estimateCard.className = 'summary-card yellow';
+    } else {
+      estimateNoteText = `⚠️ Atenção: Faltam ${daysUntilProva} dias para a prova, mas são necessários ${dias} dias para cobrir o edital. Atraso de ${Math.abs(daysForRevision)} dias para revisão.`;
+      if (estimateCard) estimateCard.className = 'summary-card red';
+    }
+    
+    // Custom post-edital study rhythm advice with safe margin limits
+    let margin = 10;
+    if (daysUntilProva > 60) margin = 30;
+    else if (daysUntilProva > 30) margin = 15;
+    else if (daysUntilProva <= 10) margin = 0;
+    
+    const targetDays = Math.max(1, daysUntilProva - margin);
+    const neededTopicsPerDay = Math.ceil(state.remainingUnits / targetDays);
+    
+    if (neededTopicsPerDay <= 0) {
+      weeklyNoteText = `Edital já concluído! Foco total em revisões e simulados até a prova em ${formattedProvaDate}.`;
+    } else if (neededTopicsPerDay <= 4) {
+      weeklyNoteText = `Sugestão pós-edital: ${neededTopicsPerDay} ${neededTopicsPerDay === 1 ? 'tópico/dia' : 'tópicos/dia'} para fechar 100% com ${margin} dias de folga para revisão.`;
+    } else {
+      weeklyNoteText = `Meta pós-edital: seria necessário ${neededTopicsPerDay} tópicos/dia para folga de ${margin} dias. Sugerimos focar no máximo em 3 a 4 tópicos/dia para manter a qualidade.`;
+    }
+  } else {
+    // Standard pre-edital copy
+    estimateNoteText = dias == null
+      ? 'Defina horas semanais para calcular.'
+      : (config.tipo === 'agendado' ? 'Fechamento estimado pelo calendário em ' + formatDateBR(finishDate) + '. Atualizado automaticamente conforme você finaliza tópicos.' : 'Conclusão estimada em ' + formatDateBR(finishDate) + '.');
+      
+    weeklyNoteText = config.tipo === 'agendado'
+      ? `Com base na sua meta de carga horária semanal recomendamos ${recTopics} tópicos por dia com 1h para cada.`
+      : formatMinutes(state.advanceMinutes) + ' livres para avanço do edital.';
+  }
+
+  document.getElementById('sumEstimateNote').textContent = estimateNoteText;
+  
   document.getElementById('sumWeekly').textContent = config.tipo === 'agendado'
-    ? formatTopicRate(state.avgUnitsPerStudyDay || 0)
+    ? recTopics + ' ' + (recTopics === 1 ? 'tópico/dia' : 'tópicos/dia')
     : formatHours(state.weeklyHours);
-  document.getElementById('sumWeeklyNote').textContent = config.tipo === 'agendado'
-    ? state.weeklyStudyDays + ' dias de estudo/semana; as horas só limitam o pacote de cada dia.'
-    : formatMinutes(state.advanceMinutes) + ' livres para avanço do edital.';
+    
+  document.getElementById('sumWeeklyNote').textContent = weeklyNoteText;
+  
   document.getElementById('sumRemaining').textContent = state.remainingUnits + '/' + state.totalUnits;
   document.getElementById('sumRemainingNote').textContent = config.tipo === 'agendado'
     ? formatTopicCount(state.remainingUnits) + ' ainda abertos, ponderados por peso e afinidade.'
     : formatMinutes(state.remainingMinutes) + ' estimados para cobrir o restante.';
-  document.getElementById('sumAlerts').textContent = String(state.alerts);
-  document.getElementById('sumAlertsNote').textContent = state.alerts ? 'Tópicos com queda ou desempenho baixo.' : 'Nenhum alerta forte até agora.';
+  const criticalAlertsCount = state.units.filter(u => ['dificuldade', 'queda'].includes(u.signal.key)).length;
+  const customAlertsCount = state.units.filter(u => u.signal.key === 'abaixo_meta').length;
+  const totalAlertsCount = criticalAlertsCount + customAlertsCount;
+
+  document.getElementById('sumAlerts').textContent = String(totalAlertsCount);
+  
+  const alertsCard = document.getElementById('focusAlertsCard');
+  if (alertsCard) {
+    if (criticalAlertsCount > 0) {
+      alertsCard.className = 'summary-card red clickable';
+      document.getElementById('sumAlertsNote').textContent = 'Tópicos com queda ou desempenho crítico.';
+    } else if (customAlertsCount > 0) {
+      alertsCard.className = 'summary-card yellow clickable';
+      document.getElementById('sumAlertsNote').textContent = 'Tópicos abaixo da meta de desempenho.';
+    } else {
+      alertsCard.className = 'summary-card green clickable';
+      document.getElementById('sumAlertsNote').textContent = 'Nenhum alerta de foco no momento.';
+    }
+  } else {
+    document.getElementById('sumAlertsNote').textContent = totalAlertsCount ? 'Tópicos com queda ou desempenho baixo.' : 'Nenhum alerta forte até agora.';
+  }
 }
 
 function changeCalendarMonth(delta) {
@@ -1621,21 +2331,102 @@ function renderCalendar() {
     const dayKey = JS_DAY_TO_KEY[date.getDay()];
     const hours = Number(config.horas[dayKey]) || 0;
     const scheduled = scheduleMap.get(key);
-    const items = scheduled?.items || [];
+    
+    const isPast = (key < todayKey);
+    let items = [];
+    
+    if (isPast) {
+      const isBeforeStart = config.agendadoStartDate && (key < config.agendadoStartDate);
+      if (isBeforeStart) {
+        items = [];
+      } else {
+        const histDay = state.historySchedule ? (state.historySchedule.days || []).find(d => d.key === key) : null;
+        const histItems = histDay ? histDay.items : [];
+        
+        const histMapped = histItems.map(item => {
+          const realUnit = state.units.find(u => u.id === item.id);
+          const doneOnDay = realUnit && realUnit.done && realUnit.doneAt === key;
+          
+          const hasSession = state.allSessions.some(s => {
+            const sDate = getEntryDateKey(s);
+            const matches = item.subtopId
+              ? (String(s.subtopId || s.subtopicoId || '') === String(item.subtopId))
+              : (String(s.topicoId || '') === String(item.topicoId) && !(s.subtopId || s.subtopicoId));
+            return sDate === key && matches;
+          });
+          const hasQuestions = state.allQuestions.some(q => {
+            const qDate = getEntryDateKey(q);
+            const matches = item.subtopId
+              ? (String(q.subtopId || q.subtopicoId || '') === String(item.subtopId))
+              : (String(q.topicoId || '') === String(item.topicoId) && !(q.subtopId || q.subtopicoId));
+            return qDate === key && matches;
+          });
+          const studied = hasSession || hasQuestions;
+
+          let status = 'not_studied';
+          let warning = 'Não estudado, continuará no próximo dia.';
+          if (doneOnDay) {
+            status = 'finalized';
+            warning = 'Tópico concluído!';
+          } else if (studied) {
+            status = 'studied_not_finalized';
+            warning = 'Tópico não finalizado, continuará no próximo dia de estudo.';
+          }
+          
+          return { ...item, pastOutcome: status, pastWarning: warning };
+        });
+        
+        const histIds = new Set(histItems.map(x => x.id));
+        const extraItems = state.units.filter(u => u.done && u.doneAt === key && !histIds.has(u.id)).map(u => {
+          return {
+            id: u.id,
+            materiaId: u.materiaId,
+            materiaNome: u.materiaNome,
+            topicoId: u.topicoId,
+            subtopId: u.subtopId,
+            topicoNome: u.topicoNome,
+            subtopicoNome: u.subtopicoNome,
+            nome: u.nome,
+            estimateMinutes: u.estimateMinutes || u.minutes || 0,
+            scheduleLane: 'core',
+            pastOutcome: 'extra_finalized',
+            pastWarning: 'Estudo Extra Concluído! 🔥'
+          };
+        });
+        
+        items = histMapped.concat(extraItems);
+      }
+    } else {
+      items = scheduled?.items || [];
+    }
+
     const className = [
       'calendar-day',
       key === todayKey ? 'today' : '',
       hours <= 0 ? 'off' : ''
     ].filter(Boolean).join(' ');
+    
     const itemsHtml = items.slice(0, 3).map(unit => {
-      const itemClass = ['calendar-item', calendarUnitClass(unit)].filter(Boolean);
+      let itemClass = ['calendar-item'];
+      let titleText = '';
+      if (unit.pastOutcome) {
+        titleText = unit.pastWarning;
+        if (unit.pastOutcome === 'finalized') itemClass.push('finalized-past');
+        else if (unit.pastOutcome === 'studied_not_finalized') itemClass.push('studied-past');
+        else if (unit.pastOutcome === 'not_studied') itemClass.push('unstudied-past');
+        else if (unit.pastOutcome === 'extra_finalized') itemClass.push('extra-past');
+      } else {
+        itemClass.push(calendarUnitClass(unit));
+      }
+      
       return `
-        <div class="${itemClass.join(' ')}">
+        <div class="${itemClass.join(' ')}" title="${escapeHtml(titleText || unitStudyName(unit))}">
           <div class="calendar-mat">${escapeHtml(unit.materiaNome)}</div>
           <div class="calendar-topic">${escapeHtml(unitStudyName(unit))}</div>
         </div>
       `;
     }).join('');
+    
     const more = items.length > 3 ? `<div class="calendar-more">+${formatTopicCount(items.length - 3)}</div>` : '';
     cells.push(`
       <div class="${className}" role="button" tabindex="0" onclick="openCalendarDay('${key}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCalendarDay('${key}')}">
@@ -1652,28 +2443,97 @@ function renderCalendar() {
 
 function calendarUnitClass(unit) {
   if (!unit) return '';
-  if (unit.scheduleLane === 'support') return 'support';
-  if (['dificuldade', 'queda'].includes(unit.signal?.key)) return 'warning';
   if (unit.priority >= 70) return 'important';
+  if (unit.priority >= 55) return 'warning';
+  if (unit.priority >= 40) return 'support';
   return '';
 }
 
 function openCalendarDay(dayKey) {
-  if (!state || !state.schedule) return;
+  if (!state) return;
   const modal = document.getElementById('dayModal');
   const title = document.getElementById('dayModalTitle');
   const sub = document.getElementById('dayModalSub');
   const body = document.getElementById('dayModalBody');
   if (!modal || !title || !sub || !body) return;
-  const day = (state.schedule.days || []).find(item => item.key === dayKey);
+  
+  const todayKey = dateKey(new Date());
+  const isPast = (dayKey < todayKey);
+  let items = [];
+  
+  if (isPast) {
+    const isBeforeStart = config.agendadoStartDate && (dayKey < config.agendadoStartDate);
+    if (isBeforeStart) {
+      items = [];
+    } else {
+      const histDay = state.historySchedule ? (state.historySchedule.days || []).find(d => d.key === dayKey) : null;
+      const histItems = histDay ? histDay.items : [];
+      
+      const histMapped = histItems.map(item => {
+        const realUnit = state.units.find(u => u.id === item.id);
+        const doneOnDay = realUnit && realUnit.done && realUnit.doneAt === dayKey;
+        
+        const hasSession = state.allSessions.some(s => {
+          const sDate = getEntryDateKey(s);
+          const matches = item.subtopId
+            ? (String(s.subtopId || s.subtopicoId || '') === String(item.subtopId))
+            : (String(s.topicoId || '') === String(item.topicoId) && !(s.subtopId || s.subtopicoId));
+          return sDate === dayKey && matches;
+        });
+        const hasQuestions = state.allQuestions.some(q => {
+          const qDate = getEntryDateKey(q);
+          const matches = item.subtopId
+            ? (String(q.subtopId || q.subtopicoId || '') === String(item.subtopId))
+            : (String(q.topicoId || '') === String(item.topicoId) && !(q.subtopId || q.subtopicoId));
+          return qDate === dayKey && matches;
+        });
+        const studied = hasSession || hasQuestions;
+
+        let status = 'not_studied';
+        let warning = 'Não estudado, continuará no próximo dia.';
+        if (doneOnDay) {
+          status = 'finalized';
+          warning = 'Tópico concluído!';
+        } else if (studied) {
+          status = 'studied_not_finalized';
+          warning = 'Tópico não finalizado, continuará no próximo dia de estudo.';
+        }
+        
+        return { ...item, pastOutcome: status, pastWarning: warning };
+      });
+      
+      const histIds = new Set(histItems.map(x => x.id));
+      const extraItems = state.units.filter(u => u.done && u.doneAt === dayKey && !histIds.has(u.id)).map(u => {
+        return {
+          id: u.id,
+          materiaId: u.materiaId,
+          materiaNome: u.materiaNome,
+          topicoId: u.topicoId,
+          subtopId: u.subtopId,
+          topicoNome: u.topicoNome,
+          subtopicoNome: u.subtopicoNome,
+          nome: u.nome,
+          estimateMinutes: u.estimateMinutes || u.minutes || 0,
+          scheduleLane: 'core',
+          pastOutcome: 'extra_finalized',
+          pastWarning: 'Estudo Extra Concluído! 🔥'
+        };
+      });
+      
+      items = histMapped.concat(extraItems);
+    }
+  } else {
+    const day = (state.schedule?.days || []).find(item => item.key === dayKey);
+    items = day?.items || [];
+  }
+
   const parts = String(dayKey || '').split('-').map(Number);
   const date = parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]) : null;
   const dayName = date && !Number.isNaN(date.getTime())
     ? date.toLocaleDateString('pt-BR', { weekday:'long', day:'2-digit', month:'long' })
     : 'Detalhes do dia';
   const jsDayKey = date && !Number.isNaN(date.getTime()) ? JS_DAY_TO_KEY[date.getDay()] : '';
-  const hours = day ? day.hours : (Number(config.horas[jsDayKey]) || 0);
-  const items = day?.items || [];
+  const hours = !isPast && (state.schedule?.days || []).find(item => item.key === dayKey) ? (state.schedule?.days || []).find(item => item.key === dayKey).hours : (Number(config.horas[jsDayKey]) || 0);
   const supportCount = items.filter(unit => unit.scheduleLane === 'support').length;
 
   title.textContent = dayName.charAt(0).toUpperCase() + dayName.slice(1);
@@ -1689,12 +2549,26 @@ function openCalendarDay(dayKey) {
     body.innerHTML = `
       <div class="day-detail-list">
         ${items.map(unit => {
-          const cls = calendarUnitClass(unit);
-          const meta = [
-            formatMinutes(unit.estimateMinutes || unit.minutes || 0) + ' estimados',
-            priorityTierLabel(unit.priority),
-            unit.scheduleLane === 'support' ? 'rotação de constância' : 'núcleo de maior peso'
-          ].join(' | ');
+          const cls = unit.pastOutcome
+            ? (unit.pastOutcome === 'finalized' ? 'finalized-past' : unit.pastOutcome === 'studied_not_finalized' ? 'studied-past' : unit.pastOutcome === 'not_studied' ? 'unstudied-past' : 'extra-past')
+            : calendarUnitClass(unit);
+          let pastMessageHtml = '';
+          if (unit.pastOutcome) {
+            let color = 'var(--text3)';
+            if (unit.pastOutcome === 'finalized') color = 'var(--green)';
+            else if (unit.pastOutcome === 'studied_not_finalized') color = 'var(--orange)';
+            else if (unit.pastOutcome === 'not_studied') color = 'var(--red)';
+            else if (unit.pastOutcome === 'extra_finalized') color = '#ffd700';
+            
+            pastMessageHtml = `<div style="margin-top: 6px; font-size: 11px; font-weight: 700; color: ${color};">${escapeHtml(unit.pastWarning)}</div>`;
+          }
+          const metaHtml = [
+            escapeHtml(formatMinutes(unit.estimateMinutes || unit.minutes || 0) + ' estimados'),
+            `<span class="${priorityClass(unit.priority)}" style="font-weight:900;text-transform:uppercase;letter-spacing:.5px">${escapeHtml(priorityTierLabel(unit.priority))}</span>`,
+            escapeHtml(unit.scheduleLane === 'support' ? 'rotação de constância' : 'núcleo de maior peso')
+          ].join(' <span class="meta-sep">|</span> ');
+          
+          const pillsHtml = (unit.recent && unit.general && unit.signal) ? statPills(unit) : '';
           return `
             <div class="day-detail-item ${cls}">
               <div class="day-detail-top">
@@ -1702,10 +2576,11 @@ function openCalendarDay(dayKey) {
                   <div class="day-detail-mat">${escapeHtml(unit.materiaNome)}</div>
                   <div class="day-detail-topic">${escapeHtml(unitStudyName(unit))}</div>
                 </div>
-                <div class="day-detail-badge">${unit.scheduleLane === 'support' ? 'rotação' : 'prioridade'}</div>
+                <div class="day-detail-badge">${unit.pastOutcome === 'extra_finalized' ? 'extra' : (unit.scheduleLane === 'support' ? 'rotação' : 'prioridade')}</div>
               </div>
-              <div class="day-detail-meta">${escapeHtml(meta)}</div>
-              ${statPills(unit)}
+              <div class="day-detail-meta">${metaHtml}</div>
+              ${pastMessageHtml}
+              ${pillsHtml}
             </div>
           `;
         }).join('')}
@@ -1821,7 +2696,7 @@ function renderMateriaList() {
   list.innerHTML = state.materias.slice(0, 8).map(row => {
     const metaParts = [
       row.totalUnits ? row.doneUnits + '/' + row.totalUnits + ' tópicos do edital' : 'sem tópicos',
-      row.meta.questoes ? Math.round(row.meta.questoes) + ' questões no painel' : (state.painel.hasPanel ? 'sem peso no painel' : 'peso igual'),
+      row.meta.questoes ? Math.round(row.meta.questoes) + ' quest. (' + Number((row.meta.pontos || 0).toFixed(2)).toString().replace('.', ',') + ' pts) no painel' : (state.painel.hasPanel ? 'sem peso no painel' : 'peso igual'),
       row.sim.ultimo != null ? 'simulado: ' + row.sim.ultimo + '%' : ''
     ].filter(Boolean).join(' | ');
     return `
@@ -1830,11 +2705,11 @@ function renderMateriaList() {
           <div style="min-width:0">
             <div class="row-title">${escapeHtml(row.materia.nome)}</div>
             <div class="row-meta">${escapeHtml(metaParts)}</div>
-            <div class="bar"><div class="bar-fill" style="width:${Math.max(3, row.coveragePct)}%"></div></div>
+            <div class="bar"><div class="bar-fill" style="width:${row.coveragePct}%"></div></div>
             ${statPills(row)}
           </div>
           <div class="priority-score">
-            <div class="score-value">${priorityTierLabel(row.priority)}</div>
+            <div class="score-value ${priorityClass(row.priority)}">${priorityTierLabel(row.priority)}</div>
             <div class="score-label">faixa</div>
           </div>
         </summary>
@@ -1848,75 +2723,67 @@ function renderMateriaList() {
 
 function renderTopicList() {
   const list = document.getElementById('topicList');
-  const rows = state.units.filter(u => !u.done || ['dificuldade', 'queda', 'recuperacao'].includes(u.signal.key)).slice(0, 10);
-  if (!rows.length) {
-    list.innerHTML = '<div class="empty">Nenhum foco crítico detectado. O próximo passo é manter revisões e questões.</div>';
+  const alerts = [];
+  
+  // 1. Check simulado alerts for subjects
+  state.materias.forEach(row => {
+    if (row.sim.ultimo != null && row.sim.ultimo < 70) {
+      alerts.push({
+        tipo: 'simulado',
+        materiaNome: row.materia.nome,
+        nome: 'Desempenho Geral',
+        detalhe: `Rendimento baixo no último simulado (${row.sim.ultimo}%).`,
+        priorityText: 'Revisão Urgente',
+        priorityClass: 'priority-maxima',
+        row: row
+      });
+    }
+  });
+
+  // 2. Check low performance alerts for individual topics
+  state.units.forEach(unit => {
+    if (unit.signal.key === 'dificuldade' || unit.signal.key === 'queda' || unit.signal.key === 'abaixo_meta') {
+      const isBelowMeta = unit.signal.key === 'abaixo_meta';
+      alerts.push({
+        tipo: 'topico',
+        materiaNome: unit.materiaNome,
+        nome: unitStudyName(unit),
+        detalhe: unit.signal.key === 'queda'
+          ? `Rendimento em queda nas últimas questões: ${unit.recent.pct}% de acertos contra ${unit.general.pct}% geral.`
+          : (isBelowMeta
+              ? `Rendimento abaixo da sua meta: ${unit.recent.pct}% de acertos nas últimas ${unit.recent.resolvidas} questões (meta: ${config.focusAlertsCustomGoal}%).`
+              : `Rendimento crítico: ${unit.recent.pct}% de acertos nas últimas ${unit.recent.resolvidas} questões (crítico: abaixo de 65%).`),
+        priorityText: isBelowMeta ? 'Abaixo da Meta' : 'Revisão Máxima',
+        priorityClass: isBelowMeta ? 'gold' : 'priority-maxima',
+        unit: unit
+      });
+    }
+  });
+
+  if (!alerts.length) {
+    list.innerHTML = '<div class="empty">Nenhum alerta de rendimento detectado no momento. Continue fazendo questões e simulados para gerar histórico.</div>';
     return;
   }
-  list.innerHTML = rows.map(unit => {
-    const details = [
-      unit.done ? 'já estudado' : 'não coberto',
-      unit.general.resolvidas ? 'geral ' + pctText(unit.general) : 'sem questões',
-      unit.recent.resolvidas ? 'últimas ' + unit.recent.resolvidas + ' ' + pctText(unit.recent) : '',
-      unit.seconds ? formatMinutes(unit.seconds / 60) + ' estudados' : ''
-    ].filter(Boolean).join(' | ');
+
+  list.innerHTML = alerts.map(alert => {
+    const pillHtml = alert.unit ? statPills(alert.unit) : '';
     return `
       <div class="topic-card">
         <div class="topic-top">
           <div style="min-width:0">
-            <div class="topic-mat">${escapeHtml(unit.materiaNome)}</div>
-            <div class="topic-name">${escapeHtml(unitStudyName(unit))}</div>
+            <div class="topic-mat">${escapeHtml(alert.materiaNome)}</div>
+            <div class="topic-name">${escapeHtml(alert.nome)}</div>
           </div>
-          <div class="topic-score">${priorityTierLabel(unit.priority)}</div>
+          <div class="topic-score ${alert.priorityClass}">${alert.priorityText}</div>
         </div>
-        <div class="row-meta">${escapeHtml(details)}</div>
-        ${statPills(unit)}
+        <div class="row-meta" style="margin-top: 4px; color: var(--text3); font-size: 11px;">${escapeHtml(alert.detalhe)}</div>
+        ${pillHtml}
       </div>
     `;
   }).join('');
 }
 
-function firstOrNull(list) {
-  return list && list.length ? list[0] : null;
-}
 
-function renderTodayPlan() {
-  const grid = document.getElementById('todayGrid');
-  const day = DAY_LABELS.find(item => item.key === state.todayKeyName);
-  document.getElementById('todaySub').textContent = state.todayMinutes
-    ? (day ? day.label : 'Hoje') + ' tem ' + formatMinutes(state.todayMinutes) + ' configurados.'
-    : 'Hoje está sem horas configuradas.';
-
-  if (!state.todayMinutes) {
-    grid.innerHTML = '<div class="empty" style="grid-column:1/-1">Defina horas para hoje na disponibilidade semanal.</div>';
-    return;
-  }
-
-  const revMin = Math.round(state.todayMinutes * (config.revisaoPct / 100));
-  const qMin = Math.round(state.todayMinutes * (config.questoesPct / 100));
-  const advanceMin = Math.max(0, Math.round(state.todayMinutes - revMin - qMin));
-  const advance = firstOrNull(state.units.filter(u => !u.done));
-  const questions = firstOrNull(state.units.filter(u => ['dificuldade', 'queda', 'recuperacao'].includes(u.signal.key)));
-  const review = firstOrNull(state.units.filter(u => u.done && ['dificuldade', 'queda', 'recuperacao', 'dominando'].includes(u.signal.key)));
-  const advanceKind = config.tipo === 'ciclo'
-    ? (config.cicloModo === 'livre' ? 'Ciclo livre' : 'Ciclo sugerido')
-    : 'Bloco agendado';
-
-  const cards = [
-    { kind:advanceKind, min:advanceMin, unit:advance, empty:'Escolha o próximo tópico não coberto.' },
-    { kind:'Questões', min:qMin, unit:questions, empty:'Use questões para medir evolução recente.' },
-    { kind:'Revisão', min:revMin, unit:review, empty:'Faça revisão curta ou flashcards de manutenção.' }
-  ];
-
-  grid.innerHTML = cards.map(card => `
-    <div class="today-card">
-      <div class="today-kind">${escapeHtml(card.kind)} • ${formatMinutes(card.min)}</div>
-      <div class="today-title">${card.unit ? escapeHtml(unitStudyName(card.unit)) : escapeHtml(card.empty)}</div>
-      <div class="today-meta">${card.unit ? escapeHtml(card.unit.materiaNome + ' | ' + (card.unit.done ? 'reforço' : 'conteúdo novo')) : 'Sugestão flexível conforme sua sessão real.'}</div>
-      ${card.unit ? statPills(card.unit) : ''}
-    </div>
-  `).join('');
-}
 
 function renderInsights() {
   const box = document.getElementById('insightBox');
@@ -1956,6 +2823,26 @@ function render() {
   config = config || loadConfig();
   const concurso = CT.getConcurso(cId);
   applySidebar(concurso);
+
+  const materias = CT.getMaterias(cId) || [];
+  if (materias.length === 0) {
+    document.getElementById('emptyState').style.display = '';
+    document.getElementById('appContent').style.display = 'none';
+    document.getElementById('onboardingContent').style.display = 'none';
+    document.getElementById('setupContent').style.display = 'none';
+    document.getElementById('headerActions').style.display = 'none';
+    
+    const emptyStateEl = document.getElementById('emptyState');
+    if (emptyStateEl) {
+      emptyStateEl.innerHTML = '<div style="padding: 40px; text-align: center; color: var(--text3); font-size: 15px; font-weight: 500; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; max-width: 600px; margin: 0 auto; min-height: 70vh;">' +
+        '<span style="font-size: 48px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15));">⚠️</span>' +
+        '<h2 style="color: var(--text); font-weight: 800; font-size: 20px; margin: 0;">Nenhuma matéria cadastrada neste concurso</h2>' +
+        '<p style="font-size: 13px; color: var(--text2); line-height: 1.6; max-width: 420px; margin: 0;">O Cronograma Inteligente e o Ciclo de Estudos precisam de matérias cadastradas para realizar o mapeamento. Por favor, adicione matérias manualmente ou importe o edital completo antes de prosseguir!</p>' +
+        '<button class="btn primary" onclick="location.href=\'cadastro_edital.html\'" style="margin-top: 10px; padding: 10px 24px; font-weight: 700; border-radius: 8px;">Adicionar Matérias no Edital</button>' +
+        '</div>';
+    }
+    return;
+  }
   if (!config.tipo) {
     document.getElementById('emptyState').style.display = 'none';
     document.getElementById('appContent').style.display = 'none';
@@ -1968,16 +2855,17 @@ function render() {
     return;
   }
   state = buildDiagnostic();
-  if (config.tipo === 'agendado' && !config.agendadoSetupDone) {
+  if ((config.tipo === 'agendado' || config.tipo === 'ciclo') && !config.agendadoSetupDone) {
     document.getElementById('emptyState').style.display = 'none';
     document.getElementById('appContent').style.display = 'none';
     document.getElementById('onboardingContent').style.display = 'none';
     document.getElementById('setupContent').style.display = '';
     document.getElementById('headerActions').style.display = 'none';
     renderAgendadoSetup();
+    const actionText = config.tipo === 'ciclo' ? 'montar o ciclo de estudos' : 'montar o calendário';
     document.getElementById('pageSub').textContent = concurso
-      ? (concurso.nome || 'Concurso') + ' | responda o perfil para montar o calendário'
-      : 'Responda o perfil para montar o calendário.';
+      ? (concurso.nome || 'Concurso') + ' | responda o perfil para ' + actionText
+      : 'Responda o perfil para ' + actionText + '.';
     return;
   }
   document.getElementById('emptyState').style.display = 'none';
@@ -1986,16 +2874,25 @@ function render() {
   document.getElementById('appContent').style.display = '';
   document.getElementById('headerActions').style.display = '';
   renderConfigUi();
+  const btnReo = document.getElementById('btnReorganizar');
+  if (btnReo) {
+    btnReo.textContent = config.tipo === 'ciclo' ? 'Reorganizar Ciclo' : 'Reorganizar Cronograma';
+  }
   renderPlanStrip();
   renderSummary();
   renderCalendar();
-  renderTodayPlan();
   renderMateriaList();
   renderTopicList();
   renderInsights();
-  document.getElementById('pageSub').textContent = state.concurso
-    ? (state.concurso.nome || 'Concurso') + ' | ' + (state.painel.hasPanel ? 'painel de prova considerado' : 'sem painel de prova configurado')
-    : 'Diagnóstico do edital, prioridade de estudo e estimativa de cobertura.';
+  if (config.tipo === 'agendado') {
+    document.getElementById('pageSub').textContent = 'Cronograma diário de estudos. O calendário é atualizado automaticamente ao adiantar tópicos, registrar sessões de estudo e simulados. Se você não conseguir finalizar um tópico marcado para o dia de hoje, ele será empurrado para o próximo dia onde você estudará a matéria em questão.';
+  } else if (config.tipo === 'ciclo') {
+    document.getElementById('pageSub').textContent = 'Ciclo de estudos inteligente. O ciclo distribui a carga horária de forma proporcional à relevância de cada matéria, intercalando as sessões para otimizar o espaçamento e a memorização.';
+  } else {
+    document.getElementById('pageSub').textContent = state.concurso
+      ? (state.concurso.nome || 'Concurso') + ' | ' + (state.painel.hasPanel ? 'painel de prova considerado' : 'sem painel de prova configurado')
+      : 'Diagnóstico do edital, prioridade de estudo e estimativa de cobertura.';
+  }
 }
 
 config = loadConfig();
@@ -2006,7 +2903,120 @@ window.addEventListener('storage', event => {
   config = loadConfig();
   render();
 });
+
+window.closeCalendarDay = closeCalendarDay;
+
+function openFocusAlertsModal() {
+  const modal = document.getElementById('focusAlertsModal');
+  if (!modal) return;
+  
+  const chk = document.getElementById('chkFocusAlertCustom');
+  const num = document.getElementById('numFocusCustomGoal');
+  
+  if (chk && num) {
+    chk.checked = !!config.focusAlertsCustomEnabled;
+    num.value = config.focusAlertsCustomGoal || 80;
+    toggleFocusCustomOption();
+  }
+  
+  modal.classList.add('visible');
+  modal.setAttribute('aria-hidden', 'false');
+}
+
+function closeFocusAlertsModal(e) {
+  const modal = document.getElementById('focusAlertsModal');
+  if (!modal) return;
+  modal.classList.remove('visible');
+  modal.setAttribute('aria-hidden', 'true');
+}
+
+function toggleFocusCustomOption() {
+  const chk = document.getElementById('chkFocusAlertCustom');
+  const divGoal = document.getElementById('divFocusCustomGoal');
+  const num = document.getElementById('numFocusCustomGoal');
+  
+  if (chk && divGoal && num) {
+    if (chk.checked) {
+      divGoal.style.opacity = '1';
+      divGoal.style.pointerEvents = 'auto';
+      num.disabled = false;
+    } else {
+      divGoal.style.opacity = '0.5';
+      divGoal.style.pointerEvents = 'none';
+      num.disabled = true;
+    }
+  }
+}
+
+function validateFocusCustomGoal(input) {
+  if (!input) return;
+  let val = parseInt(input.value, 10);
+  if (isNaN(val)) return;
+  if (val < 65) input.value = 65;
+  if (val > 99) input.value = 99;
+}
+
+function saveFocusAlertsConfig() {
+  const chk = document.getElementById('chkFocusAlertCustom');
+  const num = document.getElementById('numFocusCustomGoal');
+  
+  if (chk && num) {
+    let goal = parseInt(num.value, 10);
+    if (isNaN(goal) || goal < 65) goal = 80;
+    if (goal > 99) goal = 99;
+    
+    config.focusAlertsCustomEnabled = chk.checked;
+    config.focusAlertsCustomGoal = goal;
+    
+    persistCronogramaConfig('focus-alerts-config', { immediate: true });
+    
+    showToast('Configurações de alerta de foco atualizadas com sucesso!');
+    closeFocusAlertsModal();
+    render();
+  }
+}
+
+window.openFocusAlertsModal = openFocusAlertsModal;
+window.closeFocusAlertsModal = closeFocusAlertsModal;
+window.toggleFocusCustomOption = toggleFocusCustomOption;
+window.validateFocusCustomGoal = validateFocusCustomGoal;
+window.saveFocusAlertsConfig = saveFocusAlertsConfig;
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const modal = document.getElementById('dayModal');
+    if (modal && modal.classList.contains('visible')) {
+      closeCalendarDay();
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    const focusModal = document.getElementById('focusAlertsModal');
+    if (focusModal && focusModal.classList.contains('visible')) {
+      closeFocusAlertsModal();
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }
+}, true);
+
+window.addEventListener('mouseup', e => {
+  if (e.button === 3) {
+    const modal = document.getElementById('dayModal');
+    if (modal && modal.classList.contains('visible')) {
+      closeCalendarDay();
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    const focusModal = document.getElementById('focusAlertsModal');
+    if (focusModal && focusModal.classList.contains('visible')) {
+      closeFocusAlertsModal();
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }
+}, true);
 </script>
+<script src="crono-cycle.js"></script>
 <script src="nav.js"></script>
 </body>
 </html>

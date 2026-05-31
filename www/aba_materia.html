@@ -713,6 +713,33 @@ document.addEventListener('DOMContentLoaded', () => {
   updateProgresso();
   aplicarFocoRevisao();
   ensureAjusteHistoryHost();
+
+  // Handle auto-expansion of topic/subtopic when navigated from Dashboard
+  setTimeout(() => {
+    const expandTopicoId = sessionStorage.getItem('ct_expand_topico');
+    const expandSubtopicoId = sessionStorage.getItem('ct_expand_subtopico');
+    
+    if (expandTopicoId) {
+      sessionStorage.removeItem('ct_expand_topico');
+      toggleTopico('tc_' + expandTopicoId);
+      
+      if (expandSubtopicoId) {
+        sessionStorage.removeItem('ct_expand_subtopico');
+        setTimeout(() => {
+          toggleSub('sc_' + expandSubtopicoId);
+          const subEl = document.getElementById('sc_' + expandSubtopicoId);
+          if (subEl) {
+            subEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 150);
+      } else {
+        const topEl = document.getElementById('tc_' + expandTopicoId);
+        if (topEl) {
+          topEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
+  }, 250);
 });
 
 // <CT_DEV_TOOLS_ABA_MATERIA_FUNCTIONS>

@@ -608,6 +608,12 @@ _get(key) {
           </div>
           <div class="ct-alert-body">
             <p class="ct-alert-message" id="ct-alert-message"></p>
+            ${options.checkboxLabel ? `
+              <div class="ct-alert-checkbox-wrap" style="display:flex; align-items:center; gap:8px; margin-top:12px; margin-bottom:4px; font-size:12px; color:var(--text2,#8b90a8); cursor:pointer;">
+                <input type="checkbox" id="ct-alert-checkbox" style="accent-color:var(--accent,#4f8ef7); cursor:pointer;">
+                <label for="ct-alert-checkbox" style="cursor:pointer; user-select:none;">${options.checkboxLabel}</label>
+              </div>
+            ` : ''}
             <div class="ct-alert-footer">
               <button class="ct-alert-cancel" type="button"></button>
               <button class="ct-alert-ok ${danger ? 'danger' : ''}" type="button"></button>
@@ -618,8 +624,14 @@ _get(key) {
 
       const finish = value => {
         document.removeEventListener('keydown', onKeyDown, true);
+        const checkbox = overlay.querySelector('#ct-alert-checkbox');
+        const isChecked = checkbox ? checkbox.checked : false;
         overlay.remove();
-        resolve(value);
+        if (options.onConfirmWithCheckbox) {
+          resolve({ confirmed: value, checked: isChecked });
+        } else {
+          resolve(value);
+        }
       };
 
       const onKeyDown = event => {
@@ -3549,7 +3561,7 @@ _get(key) {
       if (c.preEdital) {
         ctx.font = '800 12px Inter, Arial, sans-serif';
         ctx.fillStyle = '#8d73ff';
-        ctx.fillText('PRE-EDITAL', W - 20, 61);
+        ctx.fillText('PRÉ-EDITAL', W - 20, 61);
         ctx.font = '800 12px Inter, Arial, sans-serif';
         ctx.fillStyle = '#d7def1';
         ctx.fillText('🚀 coberto x' + (c.coberto || 0), W - 20, 79);
@@ -3701,7 +3713,7 @@ _get(key) {
     if (c.preEdital) {
       ctx.font = '800 24px Inter, Arial, sans-serif';
       ctx.fillStyle = '#8d73ff';
-      ctx.fillText('PRE-EDITAL', W - 40, 122);
+      ctx.fillText('PRÉ-EDITAL', W - 40, 122);
       ctx.font = '800 24px Inter, Arial, sans-serif';
       ctx.fillStyle = '#d7def1';
       ctx.fillText('🚀 coberto x' + (c.coberto || 0), W - 40, 158);

@@ -232,6 +232,17 @@
     <div class="filtro-row" id="filtroRow"></div>
   </div>
 
+  <!-- ALERTA DE RENDIMENTO (NOVO) -->
+  <div id="secRendimentoAlerts" style="display:none; margin-bottom:28px">
+    <div style="background:rgba(245,90,90,0.06); border:1px dashed var(--red); border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:12px;">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="font-size:18px;">⚠️</span>
+        <div style="font-size:14px; font-weight:800; color:var(--red); text-transform:uppercase; letter-spacing:0.5px;">Atenção: Rendimento Baixo em Questões</div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;" id="rendimentoAlertsList"></div>
+    </div>
+  </div>
+
   <!-- SUMÁRIO -->
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px">
     <div style="background:rgba(245,90,90,0.08);border:1px solid rgba(245,90,90,0.2);border-radius:12px;padding:16px 20px;text-align:center">
@@ -539,6 +550,117 @@ function render() {
       .sort((a,b)=>a.data.localeCompare(b.data))
       .map(r => cardRevisao(r,'futura')).join('');
   } else secFt.style.display = 'none';
+
+  // Chamar novo alerta de rendimento no topo
+  renderRendimentoAlerts();
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function renderRendimentoAlerts() {
+  var container = document.getElementById('secRendimentoAlerts');
+  var list = document.getElementById('rendimentoAlertsList');
+  if (!container || !list) return;
+
+  var cId = sessionStorage.getItem('ct_concurso_ativo');
+  if (!cId) {
+    container.style.display = 'none';
+    return;
+  }
+
+  var materias = CT.getMaterias(cId) || [];
+  var allQuestions = CT.getQuestoes({ concursoId: cId }) || [];
+
+  var alerts = [];
+
+  materias.forEach(function (materia) {
+    var topicos = CT.getTopicos(materia.id) || [];
+    topicos.forEach(function (topico) {
+      var subs = CT.getSubtopicos(topico.id) || [];
+      if (subs.length) {
+        subs.forEach(function (sub) {
+          var qs = allQuestions.filter(function (q) {
+            return String(q.subtopId || q.subtopicoId || '') === String(sub.id);
+          });
+          var general = CT.calcStats(qs);
+          var recent = calcRecent(qs, 30);
+          var resolvidas = recent.resolvidas || general.resolvidas || 0;
+          var pct = recent.pct != null ? recent.pct : (general.pct != null ? general.pct : null);
+          if (resolvidas >= 5 && pct != null && pct <= 65) {
+            alerts.push({
+              materiaNome: materia.nome,
+              nome: sub.nome || 'Subtópico',
+              detalhe: 'Rendimento baixo em questões: ' + pct + '% de acertos nas últimas ' + resolvidas + ' questões.',
+              pct: pct,
+              alvoId: sub.id
+            });
+          }
+        });
+      } else {
+        var qs = allQuestions.filter(function (q) {
+          return String(q.topicoId || '') === String(topico.id) && !(q.subtopId || q.subtopicoId);
+        });
+        var general = CT.calcStats(qs);
+        var recent = calcRecent(qs, 30);
+        var resolvidas = recent.resolvidas || general.resolvidas || 0;
+        var pct = recent.pct != null ? recent.pct : (general.pct != null ? general.pct : null);
+        if (resolvidas >= 5 && pct != null && pct <= 65) {
+          alerts.push({
+            materiaNome: materia.nome,
+            nome: topico.nome || 'Tópico',
+            detalhe: 'Rendimento baixo em questões: ' + pct + '% de acertos nas últimas ' + resolvidas + ' questões.',
+            pct: pct,
+            alvoId: topico.id
+          });
+        }
+      }
+    });
+  });
+
+  function calcRecent(qs, limit) {
+    var sorted = qs.slice().sort(function (a, b) {
+      var da = a.horaInicio || a.createdAt || a.updatedAt || '';
+      var db = b.horaInicio || b.createdAt || b.updatedAt || '';
+      return db.localeCompare(da);
+    });
+    var take = sorted.slice(0, limit);
+    var resolvidas = 0, acertos = 0;
+    take.forEach(function (q) {
+      resolvidas += Number(q.resolvidas) || 0;
+      acertos += Number(q.acertos) || 0;
+    });
+    var pct = resolvidas > 0 ? Math.round((acertos / resolvidas) * 100) : null;
+    return { resolvidas: resolvidas, pct: pct };
+  }
+
+  if (!alerts.length) {
+    container.style.display = 'none';
+    return;
+  }
+
+  container.style.display = '';
+  list.innerHTML = alerts.map(function (alert) {
+    var jsId = alert.alvoId.replace(/'/g, "\\'");
+    return '<div style="background:var(--bg2); border:1px solid var(--border); border-radius:10px; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px;">'
+      + '  <div style="min-width:0; flex:1; text-align:left;">'
+      + '    <div style="font-size:11px; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:0.5px;">' + escapeHtml(alert.materiaNome) + '</div>'
+      + '    <div style="font-size:14px; font-weight:700; color:var(--text); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(alert.nome) + '</div>'
+      + '    <div style="font-size:12px; color:var(--text3); margin-top:4px;">' + escapeHtml(alert.detalhe) + '</div>'
+      + '  </div>'
+      + '  <div style="display:flex; align-items:center; gap:12px; flex-shrink:0;">'
+      + '    <span class="pct-badge r" style="font-family:var(--mono); font-size:12px; font-weight:700; padding:4px 8px; border-radius:5px; background:rgba(245,90,90,0.15); color:var(--red);">' + alert.pct + '%</span>'
+      + '    <button onclick="abrirAlvoRevisao(event,\'' + jsId + '\')" class="btn-revisar" style="padding:6px 12px; border-radius:7px; border:none; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-family:var(--sans); font-size:12px; font-weight:700; cursor:pointer;">Revisar</button>'
+      + '  </div>'
+      + '</div>';
+  }).join('');
 }
 
 function abrirPopupRevisao(topicoId) {

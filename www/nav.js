@@ -553,6 +553,16 @@
       return true;
     }
 
+    const dayModal = document.getElementById('dayModal');
+    if (dayModal && dayModal.classList.contains('visible')) {
+      if (typeof window.closeCalendarDay === 'function') window.closeCalendarDay();
+      else {
+        dayModal.classList.remove('visible');
+        dayModal.setAttribute('aria-hidden', 'true');
+      }
+      return true;
+    }
+
     if (removeElementById('flashModalOverlay')) return true;
     if (removeElementById('tcUpdateOverlay')) return true;
     if (removeElementById('modalAddMatDash')) return true;
@@ -728,5 +738,15 @@
       if (modalCrono) modalCrono.remove();
     }
   });
+
+  // Global mouse back button shortcut to close modals/popups
+  window.addEventListener('mouseup', e => {
+    if (e.button === 3) {
+      if (closeTopAppSurface()) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }
+  }, true);
 
 })();

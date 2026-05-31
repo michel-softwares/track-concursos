@@ -281,6 +281,7 @@
       if (state.freeRunning) state.freeSeconds += elapsed;
       if (state.pomoRunning) state.pomoElapsed += elapsed;
     }
+    state.lastTick = Date.now();
   }
 
   // ─── BUILD HTML ───────────────────────────────────────
@@ -1301,8 +1302,14 @@
   }
 
   function tickFree() {
-    state.freeSeconds++;
-    state.lastTick = Date.now();
+    const now = Date.now();
+    const elapsed = state.lastTick ? Math.floor((now - state.lastTick) / 1000) : 1;
+    if (elapsed > 0) {
+      state.freeSeconds += elapsed;
+      state.lastTick = state.lastTick ? state.lastTick + (elapsed * 1000) : now;
+    } else {
+      return;
+    }
     if (state.cyclePreset && state.freeRunning && state.freeSeconds >= state.cyclePreset.startRemaining && !state.cyclePreset.soundPlayed) {
       state.cyclePreset.soundPlayed = true;
       playTimerChime('countdown');
@@ -1488,8 +1495,14 @@
   }
 
   function tickPomo() {
-    state.pomoElapsed++;
-    state.lastTick = Date.now();
+    const now = Date.now();
+    const elapsed = state.lastTick ? Math.floor((now - state.lastTick) / 1000) : 1;
+    if (elapsed > 0) {
+      state.pomoElapsed += elapsed;
+      state.lastTick = state.lastTick ? state.lastTick + (elapsed * 1000) : now;
+    } else {
+      return;
+    }
     if (state.pomoElapsed >= state.pomoTotal) { nextPomoFase(); return; }
     updatePomoDisplay();
     saveState();

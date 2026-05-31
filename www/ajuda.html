@@ -250,6 +250,232 @@
   input[type="number"]::-webkit-outer-spin-button,
   input[type="number"]::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; appearance: none; }
   input[type="number"] { -moz-appearance:textfield; appearance: textfield; }
+
+  /* GitHub Star Button Clone */
+  .gh-btn-container {
+    display: inline-flex;
+    align-items: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 14px;
+    cursor: pointer;
+    user-select: none;
+    vertical-align: middle;
+    text-decoration: none;
+    margin-left: 4px;
+  }
+  .gh-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    color: #24292e;
+    background-color: #eff3f6;
+    background-image: linear-gradient(-180deg, #fafbfc 0%, #eff3f6 90%);
+    border: 1px solid rgba(27,31,35,0.2);
+    border-radius: 4px;
+    height: 22px;
+    transition: background-color 0.2s, border-color 0.2s;
+  }
+  .gh-btn:hover {
+    background-color: #e6ebf1;
+    background-image: linear-gradient(-180deg, #f0f3f6 0%, #e6ebf1 90%);
+    border-color: rgba(27,31,35,0.35);
+  }
+  .gh-icon {
+    fill: #24292e;
+    margin-top: 1px;
+  }
+  .gh-count {
+    position: relative;
+    display: inline-block;
+    padding: 3px 6px;
+    margin-left: 6px;
+    color: #24292e;
+    background-color: #ffffff;
+    border: 1px solid rgba(27,31,35,0.2);
+    border-radius: 4px;
+    font-weight: 600;
+    height: 22px;
+    line-height: 14px;
+  }
+  .gh-count:hover {
+    color: #0366d6;
+  }
+  /* Tiny arrow pointer on the left of the counter */
+  .gh-count::before, .gh-count::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-block;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    pointer-events: none;
+  }
+  .gh-count::before {
+    left: -5px;
+    border-width: 4px 4px 4px 0;
+    border-color: transparent rgba(27,31,35,0.2) transparent transparent;
+  }
+  .gh-count::after {
+    left: -4px;
+    border-width: 4px 4px 4px 0;
+    border-color: transparent #ffffff transparent transparent;
+  }
+
+  /* Grid de guias na aba Ajuda - Glassmorphic e Premium (Estilo do Site) */
+  .guides-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-bottom: 28px;
+    width: 100%;
+  }
+  .guide-card {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.035)), var(--bg2);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 22px;
+    padding: 22px;
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.24);
+    backdrop-filter: blur(16px);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .guide-card:hover {
+    border-color: rgba(79, 142, 247, 0.45);
+    transform: translateY(-2px);
+    box-shadow: 0 24px 60px rgba(79, 142, 247, 0.08);
+  }
+  .guide-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .guide-card-icon {
+    font-size: 22px;
+    color: var(--cyan);
+    margin-top: 1px;
+  }
+  .guide-card-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.2px;
+  }
+  .guide-card-desc {
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 18px;
+    line-height: 1.6;
+  }
+  .guide-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .guide-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: rgba(4, 8, 18, 0.45);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 14px;
+    padding: 12px 16px;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .guide-item.pronto {
+    cursor: pointer;
+    background: rgba(79, 142, 247, 0.03);
+    border-color: rgba(79, 142, 247, 0.16);
+  }
+  .guide-item.pronto:hover {
+    background: rgba(79, 142, 247, 0.08);
+    border-color: var(--accent);
+    transform: translateX(4px);
+  }
+  .guide-item.em-breve {
+    opacity: 0.55;
+    cursor: not-allowed;
+    background: rgba(255, 255, 255, 0.01);
+    border-color: rgba(255, 255, 255, 0.04);
+  }
+  .guide-item-title-wrapper {
+    flex: 1;
+    min-width: 0;
+  }
+  .guide-item-title {
+    font-size: 13px;
+    font-weight: 750;
+    color: var(--text2);
+    margin-bottom: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .guide-item-desc {
+    font-size: 11.5px;
+    color: var(--text3);
+    line-height: 1.5;
+  }
+  .guide-status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    line-height: 1;
+    flex-shrink: 0;
+    border: 1px solid;
+  }
+  .guide-status-badge.pronto {
+    color: var(--green);
+    border-color: rgba(51, 209, 122, 0.35);
+    background: rgba(51, 209, 122, 0.1);
+  }
+  .guide-status-badge.em-breve {
+    color: var(--orange);
+    border-color: rgba(248, 211, 74, 0.35);
+    background: rgba(248, 211, 74, 0.1);
+  }
+
+  /* Modo Claro overrides para os guias */
+  :root[data-theme="light"] .guide-card {
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.01), rgba(0, 0, 0, 0.03)), rgba(255, 255, 255, 0.88);
+    border-color: rgba(31, 95, 209, 0.15);
+    box-shadow: 0 10px 30px rgba(31, 95, 209, 0.04);
+  }
+  :root[data-theme="light"] .guide-card:hover {
+    border-color: rgba(31, 95, 209, 0.4);
+    box-shadow: 0 16px 45px rgba(31, 95, 209, 0.08);
+  }
+  :root[data-theme="light"] .guide-card-title {
+    color: #1a202c;
+  }
+  :root[data-theme="light"] .guide-item {
+    background: rgba(0, 0, 0, 0.02);
+    border-color: rgba(31, 95, 209, 0.08);
+  }
+  :root[data-theme="light"] .guide-item.pronto {
+    background: rgba(31, 95, 209, 0.02);
+    border-color: rgba(31, 95, 209, 0.12);
+  }
+  :root[data-theme="light"] .guide-item.pronto:hover {
+    background: rgba(31, 95, 209, 0.06);
+    border-color: var(--accent);
+  }
+  :root[data-theme="light"] .guide-item.em-breve {
+    background: rgba(0, 0, 0, 0.01);
+    border-color: rgba(0, 0, 0, 0.03);
+  }
 </style>
 <link rel="stylesheet" href="theme.css">
 </head>
@@ -301,14 +527,26 @@
         <img src="assets/logo-oficial-track-concursos.png?v=1.0.5" alt="Track Concursos">
       </div>
       <div class="dev-info">
-        <div class="dev-name">Track Concursos <span class="dev-badge" style="color:var(--accent);border-color:rgba(79,142,247,0.3)">v1.0.5</span></div>
+        <div class="dev-name" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          Track Concursos 
+          <div class="gh-btn-container" onclick="event.stopPropagation(); window.open('https://github.com/michel-softwares/track-concursos','_blank','noopener')">
+            <div class="gh-btn">
+              <svg class="gh-icon" viewBox="0 0 16 16" width="12" height="12" style="margin-right: 3px; vertical-align: text-bottom;">
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+              </svg>
+              <span>Star</span>
+            </div>
+            <div class="gh-count" id="github-stars-badge">
+              26
+            </div>
+          </div>
+        </div>
         <div class="dev-tagline">
-          Software desenvolvido para uso gratuito com intuito de auxiliar o usuário a organizar seus estudos para qualquer concurso, analisar suas atividades de estudo de forma inteligente e registrar o histórico de todos os seus concursos já realizados.<br>
-          Para sua segurança, baixe o programa e futuras atualizações pela página oficial do projeto no GitHub.<br>
-          Informações detalhadas sobre o projeto no GitHub.<br>
+          Esse software é um projeto gratuito para uso pessoal. É muito importante que apoie o projeto dando uma estrela no GitHub.<br>
+          Para sua segurança, baixe o programa e futuras atualizações pela página oficial do Projeto no GitHub ou no site <a href="https://track-concursos.github.io" target="_blank" onclick="event.stopPropagation(); window.open('https://track-concursos.github.io','_blank','noopener')" style="color:var(--accent);text-decoration:none;font-weight:600">track-concursos.github.io</a>.<br>
           Todos os dados são armazenados localmente.
         </div>
-        <div class="dev-badges">
+        <div class="dev-badges" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span class="dev-badge" style="color:var(--accent2);border-color:rgba(124,92,252,0.3)">powered by Antigravity Gemini</span>
           <a class="release-note-card" href="release-notes-v1.0.5.html" onclick="event.stopPropagation()">Notas da atualização v1.0.5</a>
         </div>
@@ -332,86 +570,17 @@
     <a href="#" class="contact-card" onclick="copyPixKey(event)">
       <div class="contact-icon">☕</div>
       <div>
-        <div class="contact-title">Buy Me a <s>Coffee</s> Claude tokens</div>
-        <div class="contact-sub" style="font-size:11px">Esse programa foi criado com auxílio de IA, se gostou e foi útil para você, considere me apoiar em atualizações ou outros projetos, como uma versão mobile!<br><strong style="color:var(--text)">Chave PIX: michelaraujo100@gmail.com (clique para copiar)</strong></div>
+        <div class="contact-title">Buy Me <s>a Coffee</s> Claude tokens</div>
+        <div class="contact-sub" style="font-size:11px">Esse software foi criado com auxílio de IA, se gostou e foi útil para você, considere me apoiar financeiramente para expandir a aplicação para outras plataformas como Mobile e Web!<br><strong style="color:var(--text)">Chave PIX: michelaraujo100@gmail.com (clique para copiar)</strong></div>
       </div>
     </a>
   </div>
 
-  <div class="offer-card">
-    <div class="offer-head">
-      <div>
-        <div class="offer-badge">✨ Edital Premium Pronto</div>
-        <div class="offer-title">Receba um edital inteiro de sua escolha já configurado no Track Concursos</div>
-        <div class="offer-sub">Se você quiser ganhar tempo, posso personalizar um pré-edital ou pós-edital de sua escolha e entregar já estruturado dentro do seu app. Com as principais informações sobre o concurso organizadas para você começar a estudar imediatamente.</div>
-      </div>
-      <div class="offer-highlight">
-        <div class="offer-highlight-label">Sob encomenda</div>
-        <div class="offer-highlight-value">Edital pronto, organizado e configurado por mim</div>
-      </div>
-    </div>
-
-    <div class="offer-grid">
-      <div class="offer-item">
-        <div class="offer-item-title">Conteúdo programático completo</div>
-        <div class="offer-item-text">Matérias e tópicos já cadastrados conforme o edital que você escolher.</div>
-      </div>
-      <div class="offer-item">
-        <div class="offer-item-title">Planejamento inicial sugerido</div>
-        <div class="offer-item-text">Sugestão de cronograma de estudos para você sair do zero mais rápido.</div>
-      </div>
-      <div class="offer-item">
-        <div class="offer-item-title">Questões e Simulados preparados</div>
-        <div class="offer-item-text">Cadernos de Questões para cada tópico vinculados e simulados iniciais já criados no app. *é preciso ter uma assinatura ATIVA no Tec Concurso para acessá-los*</div>
-      </div>
-    </div>
-
-    <div class="offer-actions">
-      <a class="offer-btn whatsapp" href="https://api.whatsapp.com/send?phone=5589981383459&text=Ol%C3%A1,%20estou%20interessado%20em%20um%20Edital%20Premium%20para%20o%20Track%20Concursos" target="_blank" rel="noopener noreferrer">
-        <span>💬</span>
-        <span>WhatsApp: +55 89 98138-3459</span>
-      </a>
-      <a class="offer-btn email" href="#" onclick="copyEmailAddress(event)">
-        <span>📧</span>
-        <span>E-mail: michel.araujo.py@gmail.com</span>
-      </a>
-    </div>
-
-    <div class="offer-note">Editais Prontos são pagos, feitos e revisados por mim de acordo com seus objetivos.</div>
-  </div>
-
-  <!-- DICAS DE USO -->
-  <div class="tips-section">
-    <div class="tips-title">💡 Como tirar o máximo do Track Concursos</div>
-
-    <div style="font-size:14px;font-weight:700;color:var(--text);margin:24px 0 12px;border-bottom:1px solid var(--border);padding-bottom:8px">1. 🎯 Criando seu Foco de Concurso ou registrando concursos já realizados</div>
-    <div class="tip-row" style="border-bottom:none">
-      <div class="tip-text">Para começar, vá em <strong>Meus Concursos</strong> e clique em <strong>+ Cadastrar Novo Concurso</strong>. Ali você pode criar um novo foco de estudo, escolher entre <strong>pré-edital</strong>, <strong>pós-edital</strong> ou <strong>concurso já realizado</strong>, preencher os dados principais e montar o conteúdo programático. Você poderá preencher o conteúdo programático manualmente ou carregar todos os tópicos automaticamente com o auxílio do <strong>PROMPT</strong> e de uma ferramenta de inteligência artificial (recomendo o Gemini).</div>
-    </div>
-
-    <div style="font-size:14px;font-weight:700;color:var(--text);margin:24px 0 12px;border-bottom:1px solid var(--border);padding-bottom:8px">2. 🔄 Ciclo de Estudos x Cronograma Semanal</div>
-    <div class="tip-row" style="border-bottom:none">
-      <div class="tip-text">No <strong>Dashboard</strong>, você escolhe a rotina de estudos que melhor combina com sua realidade. O <strong>Ciclo de Estudos</strong> é mais flexível para quem tem uma rotina diária imprevisível. Ele segue uma sequência contínua de matérias com metas de tempo: você só avança para a próxima matéria da fila quando terminar sua meta de horas da matéria atual. Já o <strong>Cronograma Semanal</strong> funciona melhor para quem prefere organizar o estudo por dias fixos da semana.</div>
-    </div>
-
-    <div style="font-size:14px;font-weight:700;color:var(--text);margin:24px 0 12px;border-bottom:1px solid var(--border);padding-bottom:8px">3. 🚀 Como funciona o Pré-edital e cobertura de edital</div>
-    <div class="tip-row" style="border-bottom:none">
-      <div class="tip-text">Quando você marca <strong>100% dos tópicos de um edital como "Estudados"</strong>, o app detecta isso e emite um aviso para zerar o progresso, sem perder o histórico de questões ou horas, somando <strong>+1 na sua cobertura de edital</strong>. É uma ferramenta ideal para a fase de pré-edital, em que o objetivo é bater o edital múltiplas vezes. Após bater o edital uma vez, recomendo fortemente analisar seus gráficos para ver em quais matérias você tem mais facilidade e em quais tem mais dificuldade. Por isso, é importante sempre resolver questões e registrá-las nos tópicos. Com base nessa análise, você pode definir um novo ciclo de estudos para cobrir seus pontos fracos ou dar maior ênfase aos conteúdos que mais caem no seu concurso.</div>
-    </div>
-
-    <div style="font-size:14px;font-weight:700;color:var(--text);margin:24px 0 12px;border-bottom:1px solid var(--border);padding-bottom:8px">4. ⏱️ Sessões Manuais e Pomodoro</div>
-    <div class="tip-row" style="border-bottom:none">
-      <div class="tip-text">O <strong>Cronômetro Inteligente</strong> tem abas de Pomodoro Clássico e Cronômetro Livre. Ao iniciar uma sessão de estudo por meio do cronômetro presente no seu <strong>Ciclo de Estudos</strong>, o timer deduz automaticamente a carga planejada do seu ciclo. Você não precisa cumprir 100% da meta de uma vez: se tiver uma meta de 2h no seu ciclo e conseguir estudar apenas 1h no cronômetro, poderá parar, registrar e, quando retornar aos estudos, o cronômetro marcará automaticamente o tempo restante. Para lançamentos manuais ou simplesmente para finalizar o estudo da matéria atual do ciclo, clique no ícone "📝" e registre as horas estudadas e/ou as questões.</div>
-    </div>
-
-    <div style="font-size:14px;font-weight:700;color:var(--text);margin:24px 0 12px;border-bottom:1px solid var(--border);padding-bottom:8px">5. 🔗 Fusão entre Pré e Pós-Edital</div>
-    <div class="tip-row" style="border-bottom:none">
-      <div class="tip-text">Se você estudou o mesmo concurso no pré-edital e depois no pós-edital, pode usar a função de <strong>Fusão de Concursos</strong> no final, após o dia da prova, para unir sua jornada de estudo do pré ao pós-edital. Assim, o app preserva as estatísticas de estudo do pré-edital e do pós-edital do mesmo concurso, facilitando análises futuras dos gráficos: o que você mais estudou, onde teve mais dificuldade, o total de horas de estudo, as questões feitas etc. Tudo isso ficará disponível no card do concurso em <strong>Concursos Realizados</strong>, na aba <strong>Meus Concursos</strong>.</div>
-    </div>
-
-    <div style="font-size:14px;font-weight:700;color:var(--text);margin:24px 0 12px;border-bottom:1px solid var(--border);padding-bottom:8px">6. 📊 Simulados e Revisões</div>
-    <div class="tip-row" style="border-bottom:none">
-      <div class="tip-text">A opção de marcar <strong>Revisões</strong> aparece ao concluir um tópico, ou seja, ao marcá-lo como "Estudado", e elas são gerenciadas na aba Revisões (Atrasadas, Hoje, Futuras).<br><br>A aba <strong>Simulados</strong> mostra estatísticas e gráficos importantes, então é crucial que você crie simulados bem elaborados, faça-os e registre seu progresso.<br><br><strong>NÃO TENHA MEDO DE FAZER SIMULADOS.</strong> Mesmo no início dos estudos, quando você provavelmente ainda terá uma porcentagem baixa de acertos, é importante realizá-los e registrar seus resultados. Os gráficos vão mostrar sua evolução, e você perceberá seu progresso nos estudos por meio deles. Monte simulados precisos, preferencialmente com a mesma banca, sem fugir do que o edital pede. Utilize plataformas como <strong>TEC CONCURSOS</strong> para criar simulados ou busque simulados gratuitos na internet.</div>
+  <!-- DICAS DE USO (GUIAS DINÂMICOS) -->
+  <div class="tips-section" style="background: transparent; border: none; padding: 0; box-shadow: none;">
+    <div class="tips-title" style="font-size: 18px; margin-bottom: 20px;">💡 Como tirar o máximo do Track Concursos</div>
+    <div class="guides-grid" id="guidesGrid">
+      <div style="text-align: center; padding: 30px; color: var(--text3); font-size: 13px;">Carregando guias de uso...</div>
     </div>
   </div>
 
@@ -494,6 +663,197 @@ function copyPixKey(event) {
     'michelaraujo100@gmail.com pronta para colar.'
   );
 }
+// ── CARREGAR ESTRELAS DO GITHUB ──────────
+(async function fetchGitHubStars() {
+  const badge = document.getElementById('github-stars-badge');
+  if (!badge) return;
+  try {
+    const res = await fetch('https://api.github.io/repos/michel-softwares/track-concursos', {
+      headers: { 'Accept': 'application/vnd.github.v3+json' }
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const stars = data.stargazers_count;
+      if (typeof stars === 'number') {
+        badge.textContent = stars;
+      }
+    }
+  } catch (e) {
+    console.warn('Erro ao carregar estrelas do GitHub:', e);
+  }
+})();
+// ── CARREGAR E RENDERIZAR GUIAS DINÂMICOS ──
+(async function initGuides() {
+  const container = document.getElementById('guidesGrid');
+  if (!container) return;
+
+  const categoryIcons = {
+    'Instalação': '📥',
+    'Primeiros passos': '🎓',
+    'Organização de estudos': '📚',
+    'Recursos avançados': '✨'
+  };
+
+  const fallbackGuides = {
+    guideGroups: [
+      {
+        title: 'Instalação',
+        description: 'Requisitos e instalação',
+        guides: [
+          { title: 'Windows 10 e 11: Requisitos e link para download', slug: 'requisitos-instalacao', status: 'Pronto' },
+        ],
+      },
+      {
+        title: 'Primeiros passos',
+        description: 'Criando ou importando seu primeiro card de Concurso.',
+        guides: [
+          { title: 'Cadastrando seu pré ou pós-edital', slug: 'instalacao', status: 'Em breve' },
+          { title: 'Baixando e Importando um Edital Premium', slug: 'primeiro-concurso', status: 'Pronto' },
+        ],
+      },
+      {
+        title: 'Organização de estudos',
+        description: 'Use progresso, questões e simulados para tomar decisões melhores.',
+        guides: [
+          { title: 'Como registrar horas e questões manualmente', slug: 'questoes', status: 'Em breve' },
+          { title: 'Como preencher o Painel da Prova', slug: 'taxa-acertos', status: 'Em breve' },
+          { title: 'Como configurar um Ciclo de Estudos', slug: 'simulados', status: 'Em breve' },
+        ],
+      },
+      {
+        title: 'Recursos avançados',
+        description: 'Espaço para guias futuros sobre ferramentas, automações e prompts com IA.',
+        guides: [
+          { title: 'Como verticalizar automaticamente um edital com auxílio de uma IA', slug: 'links-sugeridos', status: 'Em breve' },
+          { title: 'Como exportar um Edital feito por você', slug: 'catalogos-drive', status: 'Em breve' },
+          { title: 'Linkar automaticamente todos os seus livros PDFs nos tópicos', slug: 'revisao', status: 'Em breve' },
+          { title: 'Adicionar matérias extras com auxílio de IA', slug: 'materias-extras-ia', status: 'Em breve' },
+        ],
+      },
+    ],
+    guideDetails: {
+      'requisitos-instalacao': {
+        category: 'Instalacao',
+        title: 'Requisitos e link para download',
+        description: 'Veja o que você precisa para instalar o Track Concursos e onde baixar a versão mais recente do aplicativo.',
+      },
+      'primeiro-concurso': {
+        category: 'Primeiros passos',
+        title: 'Importando um Edital Premium',
+        description: 'Saiba como baixar Editais Premium do site e importá-los no Track Concursos.',
+      }
+    }
+  };
+
+  function render(data) {
+    if (!data || !data.guideGroups) return;
+    container.innerHTML = '';
+    
+    data.guideGroups.forEach(group => {
+      // Pula a seção de instalação já que o usuário está visualizando pelo próprio app instalado
+      if (group.title === 'Instalação') return;
+
+      const card = document.createElement('div');
+      card.className = 'guide-card';
+      
+      const icon = categoryIcons[group.title] || '💡';
+      
+      let guidesHtml = '';
+      if (group.guides && group.guides.length > 0) {
+        group.guides.forEach(g => {
+          const isPronto = g.status === 'Pronto';
+          const details = data.guideDetails && data.guideDetails[g.slug];
+          const desc = details ? details.description : 'Guia explicativo sobre este recurso.';
+          
+          if (isPronto) {
+            guidesHtml += `
+              <a class="guide-item pronto" href="#" onclick="event.preventDefault(); event.stopPropagation(); window.open('https://track-concursos.github.io/#/guias?guia=${g.slug}','_blank','noopener')">
+                <div class="guide-item-title-wrapper">
+                  <div class="guide-item-title">${g.title}</div>
+                  <div class="guide-item-desc">${desc}</div>
+                </div>
+                <span class="guide-status-badge pronto">Pronto</span>
+              </a>
+            `;
+          } else {
+            guidesHtml += `
+              <div class="guide-item em-breve">
+                <div class="guide-item-title-wrapper">
+                  <div class="guide-item-title" style="color: var(--text3);">${g.title}</div>
+                  <div class="guide-item-desc">Disponível em breve nas próximas atualizações.</div>
+                </div>
+                <span class="guide-status-badge em-breve">Em breve</span>
+              </div>
+            `;
+          }
+        });
+      } else {
+        guidesHtml = '<div style="font-size: 12px; color: var(--text3); padding: 10px 0;">Nenhum guia disponível.</div>';
+      }
+
+      card.innerHTML = `
+        <div class="guide-card-header">
+          <span class="guide-card-icon">${icon}</span>
+          <span class="guide-card-title">${group.title}</span>
+        </div>
+        <div class="guide-card-desc">${group.description}</div>
+        <div class="guide-list">
+          ${guidesHtml}
+        </div>
+      `;
+      
+      container.appendChild(card);
+    });
+  }
+
+  // Primeiro renderiza os dados locais de fallback de forma instantânea
+  render(fallbackGuides);
+
+  // Tentativa de sincronização em tempo real (primeiro workspace local, depois GitHub)
+  async function syncGuides() {
+    // 1. Tentar ler do workspace de desenvolvimento local
+    try {
+      const resLocal = await fetch('file:///C:/Users/miche/Desktop/Site%20Track%20Concurso/track-concursos.github.io/src/data/guides.js');
+      if (resLocal.ok) {
+        const text = await resLocal.text();
+        if (text && text.includes('guideGroups')) {
+          processAndRender(text);
+          console.log('Guias sincronizados com sucesso a partir do workspace local.');
+          return;
+        }
+      }
+    } catch (e) {
+      // Falha esperada quando executado fora do ambiente de desenvolvimento local
+    }
+
+    // 2. Tentar ler do repositório oficial no GitHub
+    try {
+      const resOnline = await fetch('https://raw.githubusercontent.com/Track-Concursos/track-concursos.github.io/main/src/data/guides.js');
+      if (resOnline.ok) {
+        const text = await resOnline.text();
+        processAndRender(text);
+        console.log('Guias sincronizados com sucesso a partir do GitHub.');
+      }
+    } catch (e) {
+      console.warn('Erro ao sincronizar com GitHub, mantendo fallback local:', e);
+    }
+  }
+
+  function processAndRender(jsContent) {
+    const cleanText = jsContent
+      .replace(/import\s+[\s\S]*?\s+from\s+['"].*?['"];?/g, '')
+      .replace(/\bexport\s+/g, '')
+      .replace(/icon:\s*[a-zA-Z0-9]+,/g, '')
+      .replace(/icon:\s*[a-zA-Z0-9]+/g, '');
+    
+    const dynamicData = new Function(cleanText + "\nreturn { guideGroups, guideDetails };")();
+    if (dynamicData && dynamicData.guideGroups) {
+      render(dynamicData);
+    }
+  }
+
+  syncGuides();
+})();
 // ── SIDEBAR CONCURSO ─────────────────────
 (function() {
   const cId = sessionStorage.getItem('ct_concurso_ativo');
