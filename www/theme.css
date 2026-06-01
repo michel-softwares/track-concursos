@@ -141,6 +141,39 @@ body {
   transition: background-color 0.18s ease, color 0.18s ease;
 }
 
+.sidebar {
+  height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.sidebar > :not(.modal-overlay) {
+  flex-shrink: 0;
+}
+
+.sidebar .nav {
+  flex: 1 0 auto !important;
+}
+
+@supports (height: 100dvh) {
+  .sidebar {
+    height: 100dvh;
+  }
+}
+
+@media (max-width: 820px) {
+  .sidebar {
+    height: auto;
+    overflow: visible;
+  }
+
+  .sidebar .nav {
+    flex: none !important;
+  }
+}
+
 ::selection {
   background: var(--selection-bg);
   color: var(--selection-text);

@@ -60,6 +60,7 @@
 - Persistência da configuração do Cronograma Inteligente ao reabrir o app.
 - Card lateral do Cronograma Inteligente agora exibe corretamente concursos pré-edital com cobertura.
 - Versão retornada para `1.0.5` após teste do aviso de atualização.
+- Sidebar da Dashboard agora tem rolagem vertical em telas com pouca altura, mantendo menu, autoria e card do concurso acessiveis.
 - Atualização da biblioteca premium agora força nova leitura dos detalhes `.txt`.
 - Cards premium deixam de abrir pré-selecionados e passam a manter altura uniforme na grade.
 - Detalhes expandidos do card premium não aumentam mais a altura dos cards vizinhos.

@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.0.5] - 2026-05-27
+## [1.0.5] - 2026-06-01
 
 ### Added
 - Página inteira de Editais Premium, acessada pelo botão `Editais Premium` em Meus Concursos.
@@ -42,11 +42,12 @@
 - Atalho de cronômetro livre passou a usar ícone de cronômetro em vez de play.
 - Estado de tópico `Estudando` para sessões iniciadas, mas ainda não finalizadas.
 - Pergunta ao salvar sessão: concluir tópico ou continuar depois.
-- Opção `Sim, concluir tópico` fica pré-selecionada quando a pergunta de conclusão aparece no cronômetro.
+- Opção `Sim, concluir tópico` fica pré-selecionada quando a pergunta de conclusão aparece no cronometro.
 - Estatísticas de fim de Ciclo de Estudos com carga estudada, meta, comparativos e tópicos para focar/lapidar.
 - Histórico de ciclos preparado para análises futuras.
 - Nova forma de subir de faixa ao concluir o edital.
 - Registro de jornada até a Faixa Preta, preparando base para análises e Hall da Fama no futuro.
+- Novo container estilizado **"Desempenho em questões"** (`.q-perf-box`) agrupando tags flutuantes como aproveitamento geral e das últimas questões.
 
 ### Changed
 - `QUEST` virou `Caderno de Questões`.
@@ -77,8 +78,18 @@
 - Cards premium agora usam o nome da pasta como fallback quando o catálogo vier sem título/órgão.
 - Ícone da Faixa Preta recebeu contorno/brilho para aparecer melhor no modo escuro.
 - Mensagem da Faixa Preta alterada para `Você atingiu a graduação máxima. Parabéns pela disciplina!`.
+- Rótulo de alerta `"Revisão Máxima"` renomeado para `"Revisão Sugerida"`.
+- Painel de insights renomeado para `"Análise do Track Concursos"`.
+- Nomenclatura de ritmo alterada de `"tópicos/dia"` para `"tópicos/dia de estudo"` para diferenciar ritmo de dias corridos.
+- Unificação das métricas de simulação e do calendário principal em tempo real no modal de ritmo de estudos.
 
 ### Fixed
+- **Isolamento de WebView2 UDF**: Corrigido o bug crítico de perda de dados movendo a pasta de dados do WebView2 para um subdiretório exclusivo (`webview_cache/EBWebView`), blindando as pastas `profiles/` e `backups/` de deleções automáticas de inicialização do motor de renderização.
+- **Deadlock do Calendário**: Corrigida a restrição lógica consecutiva que causava deadlock e deixava tópicos pendentes fora do calendário. O streak agora atualiza corretamente em todos os dias de estudo ativo válidos.
+- **Badge de Revisões**: Centralizado o cálculo e a atualização em tempo real de notificações de revisões pendentes no menu lateral para consistência entre as abas.
+- **Ordem de Carregamento**: Ajustada a ordem de importação de scripts nas abas secundárias para que `data.js` execute antes de `nav.js`, mantendo as notificações de flashcards sincronizadas.
+- **Ícone de Ajuda**: Corrigido o emoji da aba Ajuda em `cronograma_inteligente.html` para `❓`.
+- Sidebar da Dashboard agora tem rolagem vertical em telas com pouca altura, mantendo menu, autoria e card do concurso acessiveis.
 - Correção de caracteres quebrados em cards e estatísticas do ciclo.
 - Organização das caixas de estatísticas opcionais lado a lado.
 - Remoção de campos opcionais que não fariam sentido no popup de sessão.
@@ -99,6 +110,7 @@
 - Tag `Atualizado` removida dos cards premium para reduzir ruído visual.
 - Indicadores `Editais` e `Filtrados` no topo da vitrine premium deixaram de esticar junto da caixa de importação manual.
 - CTA de solicitação reposicionado abaixo dos indicadores `Editais` e `Filtrados` para aproveitar melhor a área do topo.
+- Tags de nível da vitrine premium agora são normalizadas para `Nível Fundamental`, `Nível Médio` e `Nível Superior`, inclusive quando o catálogo/cache vier com caracteres quebrados.tais` e `Filtrados` para aproveitar melhor a área do topo.
 - Tags de nível da vitrine premium agora são normalizadas para `Nível Fundamental`, `Nível Médio` e `Nível Superior`, inclusive quando o catálogo/cache vier com caracteres quebrados.
 
 ### Planned

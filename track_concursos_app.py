@@ -1297,6 +1297,21 @@ class Api:
             return {'ok': False, 'motivo': str(exc)}
 
 
+def _migrate_webview_udf():
+    try:
+        old_udf = os.path.join(INSTALL_DIR, 'EBWebView')
+        new_udf = os.path.join(DATA_DIR, 'webview_cache', 'EBWebView')
+        
+        if os.path.exists(old_udf) and not os.path.exists(new_udf):
+            import shutil
+            print(f'[Track Concursos] Migrando pasta de dados do WebView2 de {old_udf} para {new_udf}...')
+            os.makedirs(os.path.dirname(new_udf), exist_ok=True)
+            shutil.copytree(old_udf, new_udf, dirs_exist_ok=True)
+            print('[Track Concursos] Migração do WebView2 concluída com sucesso.')
+    except Exception as e:
+        print(f'[Track Concursos] Erro ao migrar pasta de dados do WebView2: {e}')
+
+
 def main():
     global _window
     _window = webview.create_window(
@@ -1311,7 +1326,8 @@ def main():
     )
     _window.events.loaded += on_loaded
     _window.events.closing += on_closing
-    webview.start(debug=False)
+    _migrate_webview_udf()
+    webview.start(debug=False, storage_path=os.path.join(DATA_DIR, 'webview_cache'))
 
 
 if __name__ == '__main__':

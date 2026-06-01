@@ -25,6 +25,21 @@
   let latestRelease = null;
   let releaseCheckStarted = false;
 
+  function ensureSidebarScrollStyles() {
+    if (document.getElementById('tc-sidebar-scroll-style')) return;
+
+    const style = document.createElement('style');
+    style.id = 'tc-sidebar-scroll-style';
+    style.textContent = `
+      .sidebar{height:100vh;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+      .sidebar>:not(.modal-overlay){flex-shrink:0}
+      .sidebar .nav{flex:1 0 auto!important}
+      @supports (height:100dvh){.sidebar{height:100dvh}}
+      @media (max-width:820px){.sidebar{height:auto;overflow:visible}.sidebar .nav{flex:none!important}}
+    `;
+    document.head.appendChild(style);
+  }
+
   function todayKey() {
     if (window.CT && typeof CT._today === 'function') return CT._today();
     return new Date().toISOString().slice(0, 10);
@@ -316,6 +331,34 @@
     badge.style.display = due > 0 ? 'inline-flex' : 'none';
   }
 
+  function updateRevisoesBadge() {
+    const b = document.getElementById('revBadge');
+    if (!b) return;
+    if (!window.CT || typeof CT.classificarRevisoes !== 'function') {
+      b.style.display = 'none';
+      return;
+    }
+
+    const cId = sessionStorage.getItem('ct_concurso_ativo');
+    const rev = CT.classificarRevisoes();
+    if (rev) {
+      const urgentes = [...(rev.atrasadas || []), ...(rev.hoje || [])].filter(r => {
+        if (typeof CT.getContextoRevisao !== 'function') return true;
+        const ctx = CT.getContextoRevisao(r);
+        return ctx && ctx.concursoId === cId;
+      }).length;
+      b.textContent = urgentes > 0 ? urgentes : '0';
+      b.style.display = urgentes > 0 ? '' : 'none';
+    } else {
+      b.style.display = 'none';
+    }
+  }
+
+  function updateAllBadges() {
+    updateFlashcardsBadge();
+    updateRevisoesBadge();
+  }
+
   function ensureFlashcardsNavItem() {
     ensureFlashcardsNavStyles();
 
@@ -474,6 +517,7 @@
     const cId = sessionStorage.getItem('ct_concurso_ativo');
     const c = concurso || (window.CT && cId ? CT.getConcurso(cId) : null);
     renderSidebarConcursoMeta(c);
+    if (typeof updateAllBadges === 'function') updateAllBadges();
   }
 
   function openConcursoOptions(e) {
@@ -661,6 +705,7 @@
     });
   }
 
+  ensureSidebarScrollStyles();
   injectVersionCheck();
   checkLatestRelease();
   window.addEventListener('pywebviewready', checkLatestReleaseWithApi);
@@ -668,13 +713,21 @@
   ensureFlashcardsNavItem();
   ensureSidebarConcursoClickable();
   refreshSidebarConcursoInfo();
-  window.CT_renderSidebarConcursoInfo = refreshSidebarConcursoInfo;
+  window.CT_renderSidebarConcursoInfo = () => {
+    refreshSidebarConcursoInfo();
+    updateAllBadges();
+  };
   installSoftBackNavigation();
   // <CT_DEV_TOOLS_NAV>
   if (window.CT && typeof CT.applyDevToolsVisibility === 'function') CT.applyDevToolsVisibility();
   // </CT_DEV_TOOLS_NAV>
   window.addEventListener('load', openPendingConcursoOptions);
-  window.addEventListener('load', () => refreshSidebarConcursoInfo());
+  window.addEventListener('load', () => {
+    refreshSidebarConcursoInfo();
+    updateAllBadges();
+  });
+  document.addEventListener('DOMContentLoaded', updateAllBadges);
+  window.addEventListener('ct-data-updated', updateAllBadges);
 
   // Adiciona navegação em todos os .nav-item que tiverem data-nav
   document.querySelectorAll('.nav-item[data-nav]').forEach(item => {

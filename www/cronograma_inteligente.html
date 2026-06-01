@@ -191,6 +191,9 @@
   .pill.green{color:var(--green);background:rgba(62,207,142,.08);border-color:rgba(62,207,142,.18)}
   .pill.yellow{color:var(--yellow);background:rgba(255,215,0,.08);border-color:rgba(255,215,0,.16)}
   .pill.red{color:var(--red);background:rgba(245,90,90,.08);border-color:rgba(245,90,90,.16)}
+  .q-perf-box{background:rgba(255,255,255,.015);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-top:8px}
+  .q-perf-title{font-size:9px;font-weight:900;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px}
+  .q-perf-box .pill-row{margin-top:0}
   .priority-list{display:flex;flex-direction:column;gap:9px}
   .mat-card{border:1px solid var(--border);border-radius:10px;background:var(--bg3);overflow:hidden}
   .mat-card[open]{border-color:rgba(79,142,247,.36);background:rgba(26,30,42,.92)}
@@ -401,7 +404,7 @@
     <div class="nav-item" onclick="location.href='revisoes.html'" style="cursor:pointer"><span class="icon">🔁</span> Revisões <span class="nav-badge" id="revBadge" style="display:none">0</span></div>
     <div class="nav-item" onclick="location.href='historico.html'" style="cursor:pointer"><span class="icon">📈</span> Métricas</div>
     <div class="nav-item" onclick="location.href='simulados.html'" style="cursor:pointer"><span class="icon">🏆</span> Simulados</div>
-    <div class="nav-item" onclick="location.href='ajuda.html'" style="cursor:pointer"><span class="icon">?</span> Ajuda</div>
+    <div class="nav-item" onclick="location.href='ajuda.html'" style="cursor:pointer"><span class="icon">❓</span> Ajuda</div>
   </nav>
   <div style="margin:0 12px 8px;text-align:center">
     <a href="ajuda.html" style="text-decoration:none">
@@ -464,7 +467,7 @@
               <div class="choice-point"><span>✓</span><div>Recalcula a estimativa de cobertura do edital quando você adianta tópicos ou atrasa.</div></div>
               <div class="choice-point"><span>✓</span><div>Bom para quem tem uma rotina de estudos diária com agenda fechada.</div></div>
               <div class="choice-point"><span>✓</span><div>Caso não consiga estudar em um dia, o calendário é reorganizado e os tópicos atrasados são jogados para o dia seguinte. Ao estudar tópicos extras, o calendário também é atualizado.</div></div>
-              <div class="choice-point"><span>✓</span><div>Analisa os tópicos, com base na importância deles, em quais você está tendo mais dificuldade na resolução de questões e simulados e sugere um foco maior em revisões.</div></div>
+              <div class="choice-point"><span>✓</span><div>Analisa seu desempenho na resolução de questões recentes e sugere tópicos para revisão de teoria caso esteja com um desempenho muito abaixo.</div></div>
             </div>
           </button>
           <button class="choice-card" type="button" onclick="escolherTipoCronograma('ciclo')">
@@ -478,7 +481,7 @@
               <div class="choice-point"><span>✓</span><div>O Track Concursos sugere um ciclo com base na sua dificuldade e peso das matérias e você pode decidir organizar como quiser.</div></div>
               <div class="choice-point"><span>✓</span><div>Também calcula quando o edital deve ser finalizado 100%.</div></div>
               <div class="choice-point"><span>✓</span><div>Sugere tópicos para estudar.</div></div>
-              <div class="choice-point"><span>✓</span><div>Analisa os tópicos, com base na importância deles, em quais você está tendo mais dificuldade na resolução de questões e simulados e sugere um foco maior em revisões.</div></div>
+              <div class="choice-point"><span>✓</span><div>Analisa seu desempenho na resolução de questões recentes e sugere tópicos para revisão de teoria caso esteja com um desempenho muito abaixo.</div></div>
             </div>
           </button>
         </div>
@@ -492,12 +495,12 @@
     <div class="plan-strip" id="planStrip"></div>
 
     <div class="summary-grid">
-      <div class="summary-card green">
+      <div class="summary-card green clickable" id="estimateCard" onclick="openEstimateSimModal()" title="Clique para ver o cálculo e simular novos ritmos" style="cursor: pointer;">
         <div class="summary-label">Estimativa de fechamento de edital</div>
         <div class="summary-value" id="sumEstimate">-</div>
         <div class="summary-note" id="sumEstimateNote">-</div>
       </div>
-      <div class="summary-card">
+      <div class="summary-card clickable" id="rhythmCard" onclick="openRhythmConfigModal()" title="Clique para ver o cálculo e editar o tempo por tópico" style="cursor: pointer;">
         <div class="summary-label">Ritmo de Estudo</div>
         <div class="summary-value" id="sumWeekly">-</div>
         <div class="summary-note" id="sumWeeklyNote">-</div>
@@ -576,7 +579,7 @@
         <section class="card">
           <div class="card-head">
             <div>
-              <div class="card-title">Leitura do Track</div>
+              <div class="card-title">Análise do Track Concursos</div>
               <div class="card-sub">Resumo automático do momento atual.</div>
             </div>
           </div>
@@ -654,6 +657,158 @@
       <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; border-top: 1px solid var(--border); padding-top: 14px;">
         <button class="btn" type="button" onclick="closeFocusAlertsModal()">Cancelar</button>
         <button class="btn primary" type="button" onclick="saveFocusAlertsConfig()">Salvar Configurações</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="day-modal" id="estimateSimModal" aria-hidden="true" onclick="closeEstimateSimModal(event)">
+  <div class="day-panel" role="dialog" aria-modal="true" aria-labelledby="estimateSimModalTitle" onclick="event.stopPropagation()" style="width: min(560px, 100%);">
+    <div class="day-panel-head">
+      <div>
+        <div class="day-panel-title" id="estimateSimModalTitle">Estimativa de Fechamento de Edital</div>
+        <div class="day-panel-sub">Entenda o cálculo e simule novos cenários para os seus estudos.</div>
+      </div>
+      <button class="day-close" type="button" aria-label="Fechar" onclick="closeEstimateSimModal()">×</button>
+    </div>
+    <div class="day-panel-body" style="padding: 20px; display: flex; flex-direction: column; gap: 16px;">
+      
+      <!-- Seção Explicativa -->
+      <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 12px; padding: 16px; line-height: 1.6; font-size: 13px; color: var(--text2);">
+        <div style="font-weight: 900; color: var(--text); font-size: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+          <span>📊</span> Como calculamos o seu fechamento?
+        </div>
+        <div id="estimateExplanationContent" style="display: flex; flex-direction: column; gap: 8px;">
+          <!-- Será preenchido dinamicamente via JS -->
+        </div>
+      </div>
+      
+      <!-- Seção de Simulador Interativo -->
+      <div style="background: linear-gradient(180deg, rgba(79, 142, 247, 0.08), rgba(124, 92, 252, 0.04)); border: 1px solid rgba(79, 142, 247, 0.22); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 14px;">
+        <div style="font-weight: 900; color: var(--text); font-size: 14px; display: flex; align-items: center; gap: 6px;">
+          <span>🎯</span> Simulador Interativo de Ritmo
+        </div>
+        <div style="font-size: 12.5px; color: var(--text3); line-height: 1.4;">
+          Escolha quantos tópicos você planeja finalizar por dia de estudo ou arraste para simular o tempo de fechamento.
+        </div>
+        
+        <!-- Controles do simulador -->
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 4px;">
+          <!-- Slider e Input de valor -->
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+            <span style="font-size: 13px; color: var(--text2); font-weight: 700;">Tópicos por dia de estudo:</span>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <input type="number" id="simTopicsInput" min="1" max="15" step="1" value="3" style="width: 54px; height: 32px; text-align: center; border-radius: 8px; border: 1px solid var(--border2); background: var(--bg2); color: var(--accent); font-weight: 800; font-size: 14px; outline: none;" oninput="updateSimFromInput(this.value)">
+              <span style="font-size: 12px; color: var(--text3); font-weight: 600;">tópicos</span>
+            </div>
+          </div>
+          <input type="range" id="simTopicsSlider" min="1" max="15" step="1" value="3" style="width: 100%; height: 6px; border-radius: 999px; background: var(--bg2); outline: none; cursor: pointer; accent-color: var(--accent);" oninput="updateSimFromSlider(this.value)">
+        </div>
+
+        <!-- Opções rápidas -->
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px;">
+          <button type="button" class="btn" style="padding: 6px 12px; font-size: 11.5px; min-height: auto;" onclick="setSimTopics(1)">1 Tópico/dia de estudo</button>
+          <button type="button" class="btn" style="padding: 6px 12px; font-size: 11.5px; min-height: auto;" onclick="setSimTopics(2)">2 Tópicos/dia de estudo</button>
+          <button type="button" class="btn" style="padding: 6px 12px; font-size: 11.5px; min-height: auto;" onclick="setSimTopics(3)">3 Tópicos/dia de estudo</button>
+          <button type="button" class="btn" style="padding: 6px 12px; font-size: 11.5px; min-height: auto;" onclick="setSimTopics(5)">5 Tópicos/dia de estudo</button>
+          <button type="button" class="btn" style="padding: 6px 12px; font-size: 11.5px; min-height: auto;" onclick="setSimTopics(8)">8 Tópicos/dia de estudo</button>
+        </div>
+
+        <!-- Resultados da Simulação -->
+        <div style="margin-top: 6px; border-top: 1px dashed rgba(255,255,255,0.08); padding-top: 12px; display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <span style="font-size: 12.5px; color: var(--text3);">Dias de estudo necessários:</span>
+            <strong id="simStudyDaysResult" style="font-size: 15px; color: var(--text); font-weight: 800;">-</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <span style="font-size: 12.5px; color: var(--text3);">Tempo total no calendário:</span>
+            <strong id="simCalendarDaysResult" style="font-size: 18px; color: var(--green); font-weight: 900;">-</strong>
+          </div>
+          <div id="simFinishDateResult" style="font-size: 11.5px; color: var(--text3); text-align: right; font-style: italic;">
+            <!-- Data estimada -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Alerta de Comparação com data da Prova (se houver data cadastrada) -->
+      <div id="simProvaComparisonBox" style="display:none; border-radius: 8px; padding: 12px; font-size: 12.5px; line-height: 1.45;">
+        <!-- Mensagem de aviso em relação à data da prova -->
+      </div>
+      
+      <!-- Footer Action -->
+      <div style="display: flex; justify-content: flex-end; margin-top: 6px; border-top: 1px solid var(--border); padding-top: 14px;">
+        <button class="btn primary" type="button" onclick="closeEstimateSimModal()">Entendi</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="day-modal" id="rhythmConfigModal" aria-hidden="true" onclick="closeRhythmConfigModal(event)">
+  <div class="day-panel" role="dialog" aria-modal="true" aria-labelledby="rhythmConfigModalTitle" onclick="event.stopPropagation()" style="width: min(520px, 100%);">
+    <div class="day-panel-head">
+      <div>
+        <div class="day-panel-title" id="rhythmConfigModalTitle">Personalizar Tempo por Tópico</div>
+        <div class="day-panel-sub">Defina quanto tempo você costuma levar para estudar cada tópico do edital.</div>
+      </div>
+      <button class="day-close" type="button" aria-label="Fechar" onclick="closeRhythmConfigModal()">×</button>
+    </div>
+    <div class="day-panel-body" style="padding: 20px; display: flex; flex-direction: column; gap: 16px;">
+      
+      <!-- Explicação -->
+      <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 12px; padding: 14px; line-height: 1.5; font-size: 13.5px; color: var(--text2);">
+        💡 <strong>Como funciona o cálculo do Ritmo?</strong><br>
+        O seu <strong>Ritmo de Estudo</strong> (média de tópicos por dia) e a <strong>Estimativa de Fechamento</strong> dependem de duas coisas:
+        <ul style="margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px;">
+          <li>A sua grade horária semanal (atualmente <strong><span id="rhythmWeeklyHoursVal">-</span>h semanais</strong>).</li>
+          <li>O tempo médio estimado para finalizar cada tópico do edital.</li>
+        </ul>
+      </div>
+
+      <!-- Controles de Configuração de Tempo -->
+      <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 4px;">
+        
+        <!-- Tempo do Tópico -->
+        <div style="background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 14px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px;">
+            <strong style="font-size: 13px; color: var(--text);">Tempo Médio por Tópico:</strong>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <input type="number" id="inputMinutosTopico" min="15" max="300" step="5" style="width: 60px; height: 32px; text-align: center; border-radius: 8px; border: 1px solid var(--border2); background: var(--bg2); color: var(--accent); font-weight: 800; font-size: 14px; outline: none;" oninput="updateRhythmSimFromInput(this.value)">
+              <span style="font-size: 12px; color: var(--text3); font-weight: 600;">min</span>
+            </div>
+          </div>
+          <input type="range" id="sliderMinutosTopico" min="15" max="240" step="5" style="width: 100%; height: 6px; border-radius: 999px; background: var(--bg2); outline: none; cursor: pointer; accent-color: var(--accent);" oninput="updateRhythmSimFromSlider(this.value)">
+          <div style="font-size: 11px; color: var(--text3); margin-top: 6px; font-style: italic;">Sugestão padrão do Track: 60 minutos (1h).</div>
+        </div>
+
+      </div>
+
+      <!-- Preview de Impacto -->
+      <div style="background: rgba(79, 142, 247, 0.05); border: 1px solid rgba(79, 142, 247, 0.2); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+        <div style="font-weight: 800; font-size: 12.5px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px;">⚡ Visualização do Impacto em Tempo Real</div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 13px;">
+          <span style="color: var(--text3);">Novo Ritmo Médio:</span>
+          <strong id="previewRhythmPace" style="color: var(--text); font-weight: 800;">-</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 13px;">
+          <span style="color: var(--text3);">Dias de estudo necessários:</span>
+          <strong id="previewRhythmStudyDays" style="color: var(--text); font-weight: 800;">-</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 13px;">
+          <span style="color: var(--text3);">Tempo total no calendário:</span>
+          <strong id="previewRhythmFinish" style="color: var(--green); font-weight: 900; font-size: 16px;">-</strong>
+        </div>
+        <div id="previewRhythmFinishDate" style="font-size: 11.5px; color: var(--text3); text-align: right; font-style: italic; margin-top: 2px;">
+          <!-- Data estimada -->
+        </div>
+      </div>
+
+      <!-- Rodapé de Ações -->
+      <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--border); padding-top: 14px; margin-top: 4px;">
+        <button class="btn" type="button" onclick="closeRhythmConfigModal()">Cancelar</button>
+        <button class="btn primary" type="button" onclick="saveRhythmConfig()">Salvar e Reorganizar</button>
       </div>
 
     </div>
@@ -936,7 +1091,7 @@ function formatTopicCount(value) {
 
 function formatTopicRate(value) {
   const n = roundedCount(value);
-  return n + ' ' + (n === 1 ? 'tópico/dia' : 'tópicos/dia');
+  return n + ' ' + (n === 1 ? 'tópico/dia de estudo' : 'tópicos/dia de estudo');
 }
 
 function priorityTierLabel(value) {
@@ -1225,11 +1380,11 @@ function estimateUnitMinutes(unit, meta, maxShare, historicalAvg = 60) {
   const rhythmMultiplier = config.ritmo === 'conservador' ? 1.12 : (config.ritmo === 'intensivo' ? .9 : 1);
   const trendBonus = ['dificuldade', 'queda'].includes(unit.signal?.key) ? 10 : 0;
   const typeBonus = unit.tipo === 'materia' ? 8 : (unit.tipo === 'topico' ? 4 : 0);
-  const scaleFactor = historicalAvg / 60;
+  const scaleFactor = (config.minutosTopico || 60) / 60;
   const scaledBase = 24 * scaleFactor;
   const scaledRelevance = 42 * scaleFactor;
   const raw = (scaledBase + (relevance * scaledRelevance) + trendBonus + typeBonus) * affinityMultiplier * rhythmMultiplier;
-  return Math.round(Math.max(20, Math.min(120, raw)));
+  return Math.round(Math.max(20, Math.min(300, raw)));
 }
 
 function dateKey(date) {
@@ -1376,16 +1531,17 @@ function buildAgendadoScheduleFromDate(remainingUnits, materiasRows, historyStar
     
     if (items.length) {
       days.push({ date, key: dateKey(date), dayKey, hours, items });
-      (materiasRows || []).forEach(row => {
-        const id = String(row.materia.id);
-        if (usedMateria.has(id)) {
-          consecutiveDaysByMateria.set(id, (consecutiveDaysByMateria.get(id) || 0) + 1);
-        } else {
-          consecutiveDaysByMateria.set(id, 0);
-        }
-      });
       studyDayIndex += 1;
     }
+    
+    (materiasRows || []).forEach(row => {
+      const id = String(row.materia.id);
+      if (usedMateria.has(id)) {
+        consecutiveDaysByMateria.set(id, (consecutiveDaysByMateria.get(id) || 0) + 1);
+      } else {
+        consecutiveDaysByMateria.set(id, 0);
+      }
+    });
   }
   return { days };
 }
@@ -1527,19 +1683,18 @@ function buildAgendadoSchedule(remainingUnits, materiasRows) {
     
     if (items.length) {
       days.push({ date, key: dateKey(date), dayKey, hours, items });
-      
-      // Update consecutive study days streaks
-      (materiasRows || []).forEach(row => {
-        const id = String(row.materia.id);
-        if (usedMateria.has(id)) {
-          consecutiveDaysByMateria.set(id, (consecutiveDaysByMateria.get(id) || 0) + 1);
-        } else {
-          consecutiveDaysByMateria.set(id, 0);
-        }
-      });
-      
       studyDayIndex += 1;
     }
+    
+    // Update consecutive study days streaks
+    (materiasRows || []).forEach(row => {
+      const id = String(row.materia.id);
+      if (usedMateria.has(id)) {
+        consecutiveDaysByMateria.set(id, (consecutiveDaysByMateria.get(id) || 0) + 1);
+      } else {
+        consecutiveDaysByMateria.set(id, 0);
+      }
+    });
   }
   
   const scheduledUnits = days.reduce((acc, day) => acc + day.items.length, 0);
@@ -1776,7 +1931,10 @@ function buildDiagnostic() {
     alerts,
     historySchedule,
     allSessions,
-    allQuestions
+    allQuestions,
+    maxShare,
+    historicalAvg,
+    painelMap: painel.map
   };
 }
 
@@ -2231,9 +2389,9 @@ function renderSummary() {
     if (neededTopicsPerDay <= 0) {
       weeklyNoteText = `Edital já concluído! Foco total em revisões e simulados até a prova em ${formattedProvaDate}.`;
     } else if (neededTopicsPerDay <= 4) {
-      weeklyNoteText = `Sugestão pós-edital: ${neededTopicsPerDay} ${neededTopicsPerDay === 1 ? 'tópico/dia' : 'tópicos/dia'} para fechar 100% com ${margin} dias de folga para revisão.`;
+      weeklyNoteText = `Sugestão pós-edital: ${neededTopicsPerDay} ${neededTopicsPerDay === 1 ? 'tópico/dia de estudo' : 'tópicos/dia de estudo'} para fechar 100% com ${margin} dias de folga para revisão.`;
     } else {
-      weeklyNoteText = `Meta pós-edital: seria necessário ${neededTopicsPerDay} tópicos/dia para folga de ${margin} dias. Sugerimos focar no máximo em 3 a 4 tópicos/dia para manter a qualidade.`;
+      weeklyNoteText = `Meta pós-edital: seria necessário ${neededTopicsPerDay} tópicos/dia de estudo para folga de ${margin} dias. Sugerimos focar no máximo em 3 a 4 tópicos/dia de estudo para manter a qualidade.`;
     }
   } else {
     // Standard pre-edital copy
@@ -2242,14 +2400,14 @@ function renderSummary() {
       : (config.tipo === 'agendado' ? 'Fechamento estimado pelo calendário em ' + formatDateBR(finishDate) + '. Atualizado automaticamente conforme você finaliza tópicos.' : 'Conclusão estimada em ' + formatDateBR(finishDate) + '.');
       
     weeklyNoteText = config.tipo === 'agendado'
-      ? `Com base na sua meta de carga horária semanal recomendamos ${recTopics} tópicos por dia com 1h para cada.`
+      ? `Ritmo real planejado no calendário com base nas suas horas de estudo e peso das matérias.`
       : formatMinutes(state.advanceMinutes) + ' livres para avanço do edital.';
   }
 
   document.getElementById('sumEstimateNote').textContent = estimateNoteText;
   
   document.getElementById('sumWeekly').textContent = config.tipo === 'agendado'
-    ? recTopics + ' ' + (recTopics === 1 ? 'tópico/dia' : 'tópicos/dia')
+    ? (state.avgUnitsPerStudyDay || 0).toFixed(1) + ' tópicos/dia de estudo'
     : formatHours(state.weeklyHours);
     
   document.getElementById('sumWeeklyNote').textContent = weeklyNoteText;
@@ -2539,8 +2697,7 @@ function openCalendarDay(dayKey) {
   title.textContent = dayName.charAt(0).toUpperCase() + dayName.slice(1);
   sub.textContent = [
     hours ? formatHours(hours) + ' configuradas' : 'dia sem estudo configurado',
-    items.length ? formatTopicCount(items.length) : 'nenhum tópico agendado',
-    supportCount ? formatTopicCount(supportCount) + ' de rotação/constância' : ''
+    items.length ? formatTopicCount(items.length) : 'nenhum tópico agendado'
   ].filter(Boolean).join(' | ');
 
   if (!items.length) {
@@ -2562,11 +2719,7 @@ function openCalendarDay(dayKey) {
             
             pastMessageHtml = `<div style="margin-top: 6px; font-size: 11px; font-weight: 700; color: ${color};">${escapeHtml(unit.pastWarning)}</div>`;
           }
-          const metaHtml = [
-            escapeHtml(formatMinutes(unit.estimateMinutes || unit.minutes || 0) + ' estimados'),
-            `<span class="${priorityClass(unit.priority)}" style="font-weight:900;text-transform:uppercase;letter-spacing:.5px">${escapeHtml(priorityTierLabel(unit.priority))}</span>`,
-            escapeHtml(unit.scheduleLane === 'support' ? 'rotação de constância' : 'núcleo de maior peso')
-          ].join(' <span class="meta-sep">|</span> ');
+          const metaHtml = `<span class="${priorityClass(unit.priority)}" style="font-weight:900;text-transform:uppercase;letter-spacing:.5px">${escapeHtml(priorityTierLabel(unit.priority))}</span>`;
           
           const pillsHtml = (unit.recent && unit.general && unit.signal) ? statPills(unit) : '';
           return `
@@ -2576,7 +2729,6 @@ function openCalendarDay(dayKey) {
                   <div class="day-detail-mat">${escapeHtml(unit.materiaNome)}</div>
                   <div class="day-detail-topic">${escapeHtml(unitStudyName(unit))}</div>
                 </div>
-                <div class="day-detail-badge">${unit.pastOutcome === 'extra_finalized' ? 'extra' : (unit.scheduleLane === 'support' ? 'rotação' : 'prioridade')}</div>
               </div>
               <div class="day-detail-meta">${metaHtml}</div>
               ${pastMessageHtml}
@@ -2614,10 +2766,13 @@ function statPills(row) {
   const recentLabel = row.recent.resolvidas ? 'Últimas ' + row.recent.resolvidas + ': ' + pctText(row.recent) : 'Sem recentes';
   const generalLabel = row.general.resolvidas ? 'Geral: ' + pctText(row.general) : 'Sem questões';
   const cls = row.signal.className === 'warning' ? 'red' : row.signal.className === 'drop' ? 'yellow' : row.signal.className === 'recovery' || row.signal.className === 'dominate' ? 'green' : '';
-  return '<div class="pill-row">'
+  return '<div class="q-perf-box">'
+    + '<div class="q-perf-title">Desempenho em questões</div>'
+    + '<div class="pill-row">'
     + '<span class="pill">' + escapeHtml(generalLabel) + '</span>'
     + '<span class="pill ' + cls + '">' + escapeHtml(recentLabel) + '</span>'
     + '<span class="signal ' + row.signal.className + '">' + escapeHtml(row.signal.label) + '</span>'
+    + '</div>'
     + '</div>';
 }
 
@@ -2753,7 +2908,7 @@ function renderTopicList() {
           : (isBelowMeta
               ? `Rendimento abaixo da sua meta: ${unit.recent.pct}% de acertos nas últimas ${unit.recent.resolvidas} questões (meta: ${config.focusAlertsCustomGoal}%).`
               : `Rendimento crítico: ${unit.recent.pct}% de acertos nas últimas ${unit.recent.resolvidas} questões (crítico: abaixo de 65%).`),
-        priorityText: isBelowMeta ? 'Abaixo da Meta' : 'Revisão Máxima',
+        priorityText: isBelowMeta ? 'Abaixo da Meta' : 'Revisão Sugerida',
         priorityClass: isBelowMeta ? 'gold' : 'priority-maxima',
         unit: unit
       });
@@ -2798,7 +2953,7 @@ function renderInsights() {
     parts.push('<strong>' + escapeHtml(unitStudyName(recovery)) + '</strong> mostra recuperação: mantenha questões para consolidar a evolução recente.');
   }
   if (warning) {
-    parts.push('<strong>' + escapeHtml(unitStudyName(warning)) + '</strong> merece atenção antes de avançar demais em assuntos mais confortáveis.');
+    parts.push('<strong>[' + escapeHtml(unitStudyName(warning).toLowerCase()) + ']</strong> Seu desempenho nas últimas questões está muito abaixo, revise o tópico e faça uma nova bateria de questões.');
   }
   if (state.daysToFinish != null && state.concurso && CT.diasRestantes(state.concurso) != null) {
     const diasProva = CT.diasRestantes(state.concurso);
@@ -2976,11 +3131,329 @@ function saveFocusAlertsConfig() {
   }
 }
 
+function openEstimateSimModal() {
+  const modal = document.getElementById('estimateSimModal');
+  if (!modal) return;
+  
+  const avgHours = state.weeklyStudyDays ? (state.weeklyHours / state.weeklyStudyDays) : 0;
+  const calendarPace = state.avgUnitsPerStudyDay || 0;
+  const currentPace = Math.round(calendarPace) || 3;
+  
+  const input = document.getElementById('simTopicsInput');
+  const slider = document.getElementById('simTopicsSlider');
+  if (input && slider) {
+    input.value = currentPace;
+    slider.value = currentPace;
+  }
+  
+  const explanation = document.getElementById('estimateExplanationContent');
+  if (explanation) {
+    const isCiclo = config.tipo === 'ciclo';
+    const totalEstudados = state.totalUnits - state.remainingUnits;
+    const pConcluido = state.totalUnits ? Math.round((totalEstudados / state.totalUnits) * 100) : 0;
+    
+    let html = `
+      <div><strong>Edital total:</strong> ${state.totalUnits} tópicos e subtópicos.</div>
+      <div><strong>Já concluídos:</strong> ${totalEstudados} tópicos (${pConcluido}% concluído).</div>
+      <div><strong>Restantes:</strong> ${state.remainingUnits} tópicos pendentes.</div>
+    `;
+    
+    if (isCiclo) {
+      html += `
+        <div style="margin-top: 6px;">Atualmente você está no modo <strong>Ciclo de Estudos</strong>, planejando estudar <strong>${state.weeklyHours} horas por semana</strong>.</div>
+        <div>Com base no tempo médio por tópico configurado (${config.minutosTopico} min por tópico principal), calculamos o tempo necessário de <strong>${state.daysToFinish} dias</strong> de avanço contínuo.</div>
+      `;
+    } else {
+      html += `
+        <div style="margin-top: 6px;">Com base nas suas horas semanais configuradas, você estuda <strong>${state.weeklyStudyDays} dias por semana</strong> (média de <strong>${avgHours.toFixed(1)}h/dia</strong>).</div>
+        <div>Neste ritmo real distribuído pelo calendário (média de <strong>${calendarPace.toFixed(1)}</strong> tópicos por dia de estudo), o cronograma estima concluir os ${state.remainingUnits} tópicos restantes em exatamente <strong>${state.daysToFinish} dias</strong> de calendário.</div>
+      `;
+    }
+    explanation.innerHTML = html;
+  }
+  
+  runSimulation();
+  
+  modal.classList.add('visible');
+  modal.setAttribute('aria-hidden', 'false');
+}
+
+function closeEstimateSimModal(e) {
+  const modal = document.getElementById('estimateSimModal');
+  if (!modal) return;
+  modal.classList.remove('visible');
+  modal.setAttribute('aria-hidden', 'true');
+}
+
+function updateSimFromSlider(val) {
+  const input = document.getElementById('simTopicsInput');
+  if (input) input.value = val;
+  runSimulation();
+}
+
+function updateSimFromInput(val) {
+  let num = parseInt(val, 10);
+  if (isNaN(num) || num < 1) num = 1;
+  if (num > 15) num = 15;
+  
+  const slider = document.getElementById('simTopicsSlider');
+  if (slider) slider.value = num;
+  runSimulation();
+}
+
+function setSimTopics(val) {
+  const input = document.getElementById('simTopicsInput');
+  const slider = document.getElementById('simTopicsSlider');
+  if (input) input.value = val;
+  if (slider) slider.value = val;
+  runSimulation();
+}
+
+function runSimulation() {
+  const input = document.getElementById('simTopicsInput');
+  if (!input) return;
+  
+  const topicsPerStudyDay = parseInt(input.value, 10) || 3;
+  const remaining = state.remainingUnits;
+  const studyDaysPerWeek = state.weeklyStudyDays;
+  
+  let studyDaysNeeded = 0;
+  let calendarDaysNeeded = 0;
+  
+  if (studyDaysPerWeek > 0) {
+    studyDaysNeeded = Math.ceil(remaining / topicsPerStudyDay);
+    const weeksNeeded = studyDaysNeeded / studyDaysPerWeek;
+    calendarDaysNeeded = Math.ceil(weeksNeeded * 7);
+  } else {
+    calendarDaysNeeded = Math.ceil(remaining / topicsPerStudyDay);
+    studyDaysNeeded = calendarDaysNeeded;
+  }
+  
+  document.getElementById('simStudyDaysResult').textContent = studyDaysNeeded + (studyDaysNeeded === 1 ? ' dia de estudo' : ' dias de estudo');
+  document.getElementById('simCalendarDaysResult').textContent = calendarDaysNeeded + (calendarDaysNeeded === 1 ? ' dia' : ' dias');
+  
+  const finishDate = new Date(Date.now() + calendarDaysNeeded * 86400000);
+  document.getElementById('simFinishDateResult').innerHTML = `Fechamento simulado para o dia <strong>${formatDateBR(finishDate)}</strong>`;
+  
+  const compBox = document.getElementById('simProvaComparisonBox');
+  if (compBox) {
+    const concurso = CT.getConcurso(cId);
+    if (concurso && concurso.dataProva) {
+      const today = new Date();
+      today.setHours(0,0,0,0);
+      const provaDate = new Date(concurso.dataProva);
+      provaDate.setHours(0,0,0,0);
+      const daysUntilProva = Math.ceil((provaDate.getTime() - today.getTime()) / 86400000);
+      
+      if (daysUntilProva >= 0) {
+        compBox.style.display = 'block';
+        if (calendarDaysNeeded <= daysUntilProva) {
+          const margin = daysUntilProva - calendarDaysNeeded;
+          compBox.style.background = 'rgba(62,207,142,0.08)';
+          compBox.style.border = '1px solid rgba(62,207,142,0.18)';
+          compBox.style.color = 'var(--green)';
+          compBox.innerHTML = `✅ <strong>Ritmo Seguro!</strong> Você concluirá o edital com <strong>${margin} dias de folga</strong> antes do dia da prova (${formatDateBR(provaDate)}). Tempo ideal para revisar e fazer simulados.`;
+        } else {
+          const deficit = calendarDaysNeeded - daysUntilProva;
+          compBox.style.background = 'rgba(245,90,90,0.08)';
+          compBox.style.border = '1px solid rgba(245,90,90,0.18)';
+          compBox.style.color = 'var(--red)';
+          compBox.innerHTML = `⚠️ <strong>Ritmo Crítico!</strong> Você fechará o edital com <strong>${deficit} dias de atraso</strong> em relação ao dia da prova (${formatDateBR(provaDate)}). É altamente recomendado aumentar a quantidade de tópicos por dia de estudo.`;
+        }
+      } else {
+        compBox.style.display = 'none';
+      }
+    } else {
+      compBox.style.display = 'none';
+    }
+  }
+}
+
+function openRhythmConfigModal() {
+  const modal = document.getElementById('rhythmConfigModal');
+  if (!modal) return;
+  
+  const weeklyHoursVal = document.getElementById('rhythmWeeklyHoursVal');
+  if (weeklyHoursVal) weeklyHoursVal.textContent = state.weeklyHours || 0;
+  
+  const minTopico = config.minutosTopico || 60;
+  
+  const inputTop = document.getElementById('inputMinutosTopico');
+  const sliderTop = document.getElementById('sliderMinutosTopico');
+  if (inputTop) inputTop.value = minTopico;
+  if (sliderTop) sliderTop.value = minTopico;
+  
+  runRhythmSimulation();
+  
+  modal.classList.add('visible');
+  modal.setAttribute('aria-hidden', 'false');
+}
+
+function closeRhythmConfigModal() {
+  const modal = document.getElementById('rhythmConfigModal');
+  if (!modal) return;
+  modal.classList.remove('visible');
+  modal.setAttribute('aria-hidden', 'true');
+}
+
+function updateRhythmSimFromSlider(val) {
+  const input = document.getElementById('inputMinutosTopico');
+  if (input) input.value = val;
+  runRhythmSimulation();
+}
+
+function updateRhythmSimFromInput(val) {
+  let num = parseInt(val, 10);
+  if (isNaN(num) || num < 15) num = 15;
+  if (num > 300) num = 300;
+  const slider = document.getElementById('sliderMinutosTopico');
+  if (slider) slider.value = num;
+  runRhythmSimulation();
+}
+
+function runRhythmSimulation() {
+  const inputTop = document.getElementById('inputMinutosTopico');
+  if (!inputTop) return;
+  
+  const tMin = parseInt(inputTop.value, 10) || 60;
+  
+  const remainingUnits = state.units.filter(u => !u.done);
+  const remainingCount = remainingUnits.length;
+  
+  let calendarDaysNeeded = 0;
+  let studyDaysNeeded = 0;
+  let simulatedPace = 0;
+  let simulatedFinishDate = null;
+  
+  if (state.weeklyHours > 0 && remainingCount > 0) {
+    if (config.tipo === 'agendado') {
+      // High-fidelity day-by-day calendar simulation preview!
+      // 1. Temporarily override topic time config
+      const oldTop = config.minutosTopico;
+      const oldSub = config.minutosSubtopico;
+      config.minutosTopico = tMin;
+      config.minutosSubtopico = tMin;
+      
+      // 2. Clone and recalculate estimateMinutes and priorities under this simulated tMin
+      const maxShare = state.maxShare || 0.01;
+      const historicalAvg = state.historicalAvg || 60;
+      const painelMap = state.painelMap || new Map();
+      
+      const previewUnits = remainingUnits.map(u => {
+        const cloned = { ...u };
+        const meta = painelMap.get(String(cloned.materiaId)) || { share: 0 };
+        cloned.estimateMinutes = estimateUnitMinutes(cloned, meta, maxShare, historicalAvg);
+        cloned.loadPoints = cloned.estimateMinutes / 45;
+        cloned.minutes = cloned.estimateMinutes;
+        
+        // Recalculate priority under new scaled times
+        const weightScore = ((meta.share || 0) / maxShare) * 34;
+        const difficultyBase = cloned.recent.resolvidas >= 8 ? (100 - (cloned.recent.pct || 0)) : (cloned.general.pct != null ? 100 - cloned.general.pct : 45);
+        const difficultyScore = Math.max(0, Math.min(28, difficultyBase * 0.28));
+        const coverageScore = cloned.done ? 0 : 24;
+        const trendScore = ['dificuldade', 'queda'].includes(cloned.signal.key) ? 12 : (cloned.signal.key === 'recuperacao' ? 5 : 0);
+        cloned.priority = Math.round(weightScore + difficultyScore + coverageScore + trendScore);
+        
+        return cloned;
+      });
+      
+      // Align unit priorities with materias priorities
+      const materiasRows = state.materias || [];
+      const materiaPriorityMap = new Map(materiasRows.map(r => [String(r.materia.id), r.priority]));
+      previewUnits.forEach(unit => {
+        const sPriority = materiaPriorityMap.get(String(unit.materiaId)) || 50;
+        unit.priority = sPriority;
+      });
+      
+      // 3. Build the preview schedule
+      const previewSchedule = buildAgendadoSchedule(previewUnits, materiasRows);
+      
+      // 4. Restore original config
+      config.minutosTopico = oldTop;
+      config.minutosSubtopico = oldSub;
+      
+      if (previewSchedule && previewSchedule.days && previewSchedule.days.length) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        calendarDaysNeeded = daysBetween(today, previewSchedule.finishDate);
+        studyDaysNeeded = previewSchedule.studyDaysUsed;
+        simulatedPace = previewSchedule.avgUnitsPerStudyDay;
+        simulatedFinishDate = previewSchedule.finishDate;
+      }
+    } else {
+      // Standard linear cycle projection
+      const newRemainingMinutes = remainingCount * tMin;
+      const weeklyMinutes = state.weeklyHours * 60;
+      const weeksNeeded = newRemainingMinutes / weeklyMinutes;
+      calendarDaysNeeded = Math.ceil(weeksNeeded * 7);
+      studyDaysNeeded = state.weeklyStudyDays > 0 ? Math.ceil(weeksNeeded * state.weeklyStudyDays) : calendarDaysNeeded;
+      
+      if (state.weeklyStudyDays > 0) {
+        simulatedPace = studyDaysNeeded > 0 ? (remainingCount / studyDaysNeeded) : 0;
+      } else {
+        simulatedPace = calendarDaysNeeded > 0 ? (remainingCount / calendarDaysNeeded) : 0;
+      }
+      simulatedFinishDate = new Date(Date.now() + calendarDaysNeeded * 86400000);
+    }
+  }
+  
+  const previewPaceEl = document.getElementById('previewRhythmPace');
+  const previewStudyDaysEl = document.getElementById('previewRhythmStudyDays');
+  const previewFinishEl = document.getElementById('previewRhythmFinish');
+  const previewFinishDateEl = document.getElementById('previewRhythmFinishDate');
+  
+  if (previewPaceEl) {
+    previewPaceEl.textContent = simulatedPace > 0 ? simulatedPace.toFixed(1) + ' tópicos/dia de estudo' : '0 tópicos/dia de estudo';
+  }
+  if (previewStudyDaysEl) {
+    previewStudyDaysEl.textContent = studyDaysNeeded > 0 ? studyDaysNeeded + ' dias de estudo' : '-';
+  }
+  if (previewFinishEl) {
+    previewFinishEl.textContent = calendarDaysNeeded > 0 ? calendarDaysNeeded + ' dias' : '-';
+  }
+  if (previewFinishDateEl) {
+    previewFinishDateEl.innerHTML = simulatedFinishDate ? `Fechamento simulado para o dia <strong>${formatDateBR(simulatedFinishDate)}</strong>` : '';
+  }
+}
+
+function saveRhythmConfig() {
+  const inputTop = document.getElementById('inputMinutosTopico');
+  if (inputTop) {
+    let tMin = parseInt(inputTop.value, 10);
+    if (isNaN(tMin) || tMin < 15) tMin = 60;
+    
+    // Set both variables to same level
+    config.minutosTopico = tMin;
+    config.minutosSubtopico = tMin;
+    
+    persistCronogramaConfig('cronograma-ritmo-config', { immediate: true });
+    
+    showToast('Tempos de estudo por tópico atualizados! Reorganizando cronograma...');
+    closeRhythmConfigModal();
+    
+    reorganizarCronograma();
+  }
+}
+
 window.openFocusAlertsModal = openFocusAlertsModal;
 window.closeFocusAlertsModal = closeFocusAlertsModal;
 window.toggleFocusCustomOption = toggleFocusCustomOption;
 window.validateFocusCustomGoal = validateFocusCustomGoal;
 window.saveFocusAlertsConfig = saveFocusAlertsConfig;
+
+window.openEstimateSimModal = openEstimateSimModal;
+window.closeEstimateSimModal = closeEstimateSimModal;
+window.updateSimFromSlider = updateSimFromSlider;
+window.updateSimFromInput = updateSimFromInput;
+window.setSimTopics = setSimTopics;
+window.runSimulation = runSimulation;
+
+window.openRhythmConfigModal = openRhythmConfigModal;
+window.closeRhythmConfigModal = closeRhythmConfigModal;
+window.updateRhythmSimFromSlider = updateRhythmSimFromSlider;
+window.updateRhythmSimFromInput = updateRhythmSimFromInput;
+window.runRhythmSimulation = runRhythmSimulation;
+window.saveRhythmConfig = saveRhythmConfig;
 
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
@@ -2993,6 +3466,18 @@ window.addEventListener('keydown', e => {
     const focusModal = document.getElementById('focusAlertsModal');
     if (focusModal && focusModal.classList.contains('visible')) {
       closeFocusAlertsModal();
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    const estModal = document.getElementById('estimateSimModal');
+    if (estModal && estModal.classList.contains('visible')) {
+      closeEstimateSimModal();
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    const rhythmModal = document.getElementById('rhythmConfigModal');
+    if (rhythmModal && rhythmModal.classList.contains('visible')) {
+      closeRhythmConfigModal();
       e.preventDefault();
       e.stopPropagation();
     }
@@ -3010,6 +3495,18 @@ window.addEventListener('mouseup', e => {
     const focusModal = document.getElementById('focusAlertsModal');
     if (focusModal && focusModal.classList.contains('visible')) {
       closeFocusAlertsModal();
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    const estModal = document.getElementById('estimateSimModal');
+    if (estModal && estModal.classList.contains('visible')) {
+      closeEstimateSimModal();
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    const rhythmModal = document.getElementById('rhythmConfigModal');
+    if (rhythmModal && rhythmModal.classList.contains('visible')) {
+      closeRhythmConfigModal();
       e.preventDefault();
       e.stopPropagation();
     }

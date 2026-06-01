@@ -52,40 +52,56 @@
       <div>
         <span class="badge">v1.0.5</span>
         <h1>Notas da atualizacao</h1>
-        <p class="lead">Atualizacao focada em estabilidade, ciclo de estudos e nova regra de progresso por dias seguidos.</p>
+        <p class="lead">Uma das maiores atualizações do Track Concursos, focada em Editais Premium, Cronograma Inteligente Agendado, Gerenciador de Materiais Avançado, Métricas de Sessões e Estabilidade do Sistema.</p>
       </div>
     </div>
 
     <section class="card">
-      <h2>Meus Concursos</h2>
+      <h2>🏆 Editais Premium & Biblioteca Online</h2>
       <ul>
-        <li>Os cards passam a exibir <code>Materias</code> e <code>Topicos</code>, somando topicos e subtopicos.</li>
+        <li><b>Biblioteca Sincronizada:</b> Nova vitrine de Editais Premium integrada diretamente com o catálogo online do GitHub.</li>
+        <li><b>Instalação em 1 Clique:</b> Baixe o edital premium desejado e o Track cria automaticamente toda a estrutura verticalizada no seu perfil.</li>
+        <li><b>Filtros e Ordenação:</b> Busque por cargo, banca ou nível, e ordene os editais premium pelo salário (da maior para a menor remuneração).</li>
+        <li><b>Importação Manual Inteligente:</b> Nova caixa compacta no topo que aceita arrastar e soltar (drag & drop) arquivos `.json` de editais.</li>
+        <li><b>Ficha de Detalhes Premium:</b> Cards expansíveis dentro da vitrine para visualizar remuneração, vagas, taxa de inscrição, data e estrutura da prova diretamente do arquivo descritivo.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>📅 Cronograma Inteligente (Modo Agendado)</h2>
+      <ul>
+        <li><b>Planejador por Rotina:</b> Nova aba de Cronograma Inteligente que permite configurar suas horas diárias de estudo por dia da semana (meta de carga horária semanal).</li>
+        <li><b>Calendário Interativo:</b> Calendário dinâmico com cards de tópicos agendados. Clique em qualquer dia para abrir um popup detalhado dos estudos daquela data.</li>
+        <li><b>Algoritmo de Rotação Avançado:</b> Distribuição automatizada de matérias respeitando prioridades, pesos e limite inteligente de dias seguidos estudando a mesma disciplina.</li>
+        <li><b>Simulador de Ritmo em Tempo Real:</b> Slider dinâmico dentro das configurações que executa uma simulação real de agendamento instantaneamente para prever os dias de estudo e data exata de fechamento.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>📚 Gerenciador de Materiais de Estudo</h2>
+      <ul>
+        <li><b>Links Inteligentes:</b> Vincule Cadernos de Questões, Videoaulas e PDFs diretamente a tópicos e subtópicos específicos.</li>
+        <li><b>Estilização e Identidade Visual:</b> Logos integrados e ampliados com reconhecimento automático de plataformas (coruja do <i>Estratégia Concursos</i>, logo do <i>Qconcursos</i> e logo do <i>YouTube</i>).</li>
+        <li><b>Edição Fluida:</b> Edição de nomes em linha com salvamento automático, exclusão simplificada e reordenação intuitiva por arrastar e soltar (drag & drop).</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>⏱️ Métricas de Sessões & Carga de Estudos</h2>
+      <ul>
+        <li><b>Carga Opcional Avançada:</b> Registre páginas lidas de PDFs/Livros e minutos assistidos de Videoaulas ao finalizar sessões de estudo.</li>
+        <li><b>Integração do Cronômetro:</b> Cronômetro livre e regressivo integrados que identificam tópicos já concluídos e automatizam a pergunta de encerramento do estudo.</li>
+        <li><b>Estatísticas de Ciclo:</b> Comparativos visuais e relatórios de desempenho refinados ao concluir ciclos de estudos.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Meus Concursos & Dashboard</h2>
+      <ul>
+        <li>Os cards de concursos na página inicial passam a exibir a contagem unificada de <code>Materias</code> e <code>Topicos</code> (somando tópicos e subtópicos).</li>
         <li>A exportacao visual do card acompanha a mesma regra de contagem.</li>
-      </ul>
-    </section>
-
-    <section class="card">
-      <h2>Ciclo de estudos</h2>
-      <ul>
-        <li>Adicionada acao para inserir todas as materias no ciclo em ordem aleatoria.</li>
-        <li>A acao nao preenche tempo de estudo automaticamente, mantendo o ajuste manual de carga.</li>
-        <li>Cronometro regressivo iniciado pelo ciclo ganhou opcao para limpar o estado do ciclo e voltar ao cronometro livre.</li>
-      </ul>
-    </section>
-
-    <section class="card">
-      <h2>Flashcards</h2>
-      <ul>
-        <li>Corrigida tela vazia em perfis com muitos baralhos.</li>
-        <li>Chaves de flashcards agora usam o armazenamento virtual do app, evitando falha por limite de <code>localStorage</code>.</li>
-      </ul>
-    </section>
-
-    <section class="card">
-      <h2>Simulados</h2>
-      <ul>
-        <li>Nota de corte agora pode ser salva como percentual ou como nota geral da prova objetiva em pontos.</li>
-        <li>Quando houver nota maxima objetiva, painel da prova ou simulados automaticos, o corte em pontos tambem aparece como linha comparavel no grafico.</li>
+        <li>Painel da Prova na Dashboard exibe quantidade de questões, pesos e regras de pontuação (inclusive modelos CESPE/CEBRASPE de forma adequada).</li>
+        <li>Menu lateral da Dashboard ganhou rolagem vertical em telas com pouca altura para manter todos os atalhos e o card do concurso acessiveis.</li>
       </ul>
     </section>
 
@@ -95,6 +111,15 @@
         <li>Faixas agora usam dias seguidos de estudo em vez de semanas seguidas.</li>
         <li>As metas antigas foram convertidas para dias, como 1 semana = 7 dias.</li>
         <li>Lancamentos retroativos de questoes recompoem a sequencia quando forem feitos em dias anteriores.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>🔒 Estabilidade do Sistema (Bugs Críticos Fixados)</h2>
+      <ul>
+        <li><b>Isolamento de WebView2 UDF:</b> Correção crítica que move o cache e dados temporários do navegador para um subdiretório isolado (<code>webview_cache/EBWebView</code>), blindando a pasta de perfis (<code>profiles/</code>) e backups do usuário contra limpezas na inicialização do app.</li>
+        <li><b>Prevenção de Estouro de Quota (localStorage):</b> Otimização extrema no tamanho dos baralhos virtuais de flashcards (redução de 99.96%), eliminando travamentos de salvamento.</li>
+        <li><b>Sincronização de Badges e Abas:</b> Centralização da contagem de revisões e flashcards pendentes em <code>nav.js</code>, garantindo que as notificações laterais fiquem sincronizadas ao navegar entre abas.</li>
       </ul>
     </section>
 
