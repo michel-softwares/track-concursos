@@ -241,8 +241,9 @@
   .summary-card.clickable:hover{transform:translateY(-2px);border-color:rgba(79,142,247,.45);box-shadow:0 8px 24px rgba(0,0,0,.2)}
   .toast{position:fixed;right:20px;bottom:20px;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;box-shadow:0 16px 40px rgba(0,0,0,.42);font-size:12px;font-weight:800;color:var(--text);z-index:9999;opacity:0;transform:translateY(8px);transition:all .18s}
   .toast.visible{opacity:1;transform:translateY(0)}
-  @media (max-width:1180px){.layout{grid-template-columns:1fr}.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.setup-grid{grid-template-columns:1fr}.calendar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-  @media (max-width:820px){.main{margin-left:0;padding:20px}.sidebar{position:static;width:auto}.week-grid,.today-grid,.mode-grid,.choice-grid{grid-template-columns:1fr}.summary-grid{grid-template-columns:1fr}.config-grid{grid-template-columns:1fr}.mat-summary{grid-template-columns:1fr}.priority-score{text-align:left}.choice-shell{min-height:0}.plan-strip{align-items:flex-start;flex-direction:column}.affinity-row{grid-template-columns:1fr}.calendar-grid{grid-template-columns:1fr}.calendar-day{min-height:auto}.calendar-weekday{display:none}.day-modal{padding:12px}.day-detail-top{flex-direction:column}.day-detail-badge{white-space:normal}}
+  @media (max-width:1180px){.layout{grid-template-columns:1fr}.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.setup-grid{grid-template-columns:1fr}}
+  @media (max-width:1320px),(max-height:760px){.main{padding:24px 20px}.page-title{font-size:22px}.calendar-card{overflow:hidden}.calendar-toolbar{gap:8px}.calendar-title{font-size:14px}.calendar-grid{grid-template-columns:repeat(7,minmax(118px,1fr))!important;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-gutter:stable}.calendar-weekday{display:block;font-size:9px;letter-spacing:.45px}.calendar-day{min-height:112px;padding:7px;gap:5px}.calendar-date{font-size:10px}.calendar-hours{font-size:9px}.calendar-items{gap:4px}.calendar-item{padding:5px 6px;border-radius:6px}.calendar-mat{font-size:8px;letter-spacing:.25px}.calendar-topic{font-size:10px;line-height:1.18;-webkit-line-clamp:2}.calendar-more{font-size:9px}.card-head{padding:13px 14px}.card-body{padding:13px 14px}.summary-grid{gap:10px;margin-bottom:14px}.summary-card{padding:13px}.summary-value{font-size:21px}.btn{padding:8px 10px}}
+  @media (max-width:820px){.main{margin-left:0;padding:20px}.sidebar{position:static;width:auto}.week-grid,.today-grid,.mode-grid,.choice-grid{grid-template-columns:1fr}.summary-grid{grid-template-columns:1fr}.config-grid{grid-template-columns:1fr}.mat-summary{grid-template-columns:1fr}.priority-score{text-align:left}.choice-shell{min-height:0}.plan-strip{align-items:flex-start;flex-direction:column}.affinity-row{grid-template-columns:1fr}.calendar-grid{grid-template-columns:1fr!important;overflow-x:visible}.calendar-day{min-height:auto}.calendar-weekday{display:none!important}.day-modal{padding:12px}.day-detail-top{flex-direction:column}.day-detail-badge{white-space:normal}}
   
   /* PAST CALENDAR OUTCOMES STYLE */
   .calendar-item.finalized-past {
@@ -1881,7 +1882,15 @@ function buildDiagnostic() {
   const weeklyHours = totalWeeklyHours(config);
   const weeklyMinutes = weeklyHours * 60;
   const advanceMinutes = Math.max(0, weeklyMinutes * (1 - (config.revisaoPct / 100) - (config.questoesPct / 100)));
+  const weeklyStudyDays = DAY_LABELS.filter(day => (Number(config.horas[day.key]) || 0) > 0).length;
   const schedule = config.tipo === 'agendado' ? buildAgendadoSchedule(remainingUnits, materiasRows) : null;
+  const paceSchedule = schedule || (config.tipo === 'ciclo' ? buildAgendadoSchedule(remainingUnits.map(unit => ({ ...unit })), materiasRows) : null);
+  const fallbackAvgUnitsPerStudyDay = (() => {
+    if (!remainingUnits.length || weeklyStudyDays <= 0 || weeklyMinutes <= 0 || remainingMinutes <= 0) return 0;
+    const averageStudyDayMinutes = weeklyMinutes / weeklyStudyDays;
+    const studyDaysNeeded = Math.ceil(remainingMinutes / averageStudyDayMinutes);
+    return studyDaysNeeded > 0 ? remainingUnits.length / studyDaysNeeded : 0;
+  })();
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const daysToFinish = schedule ? daysBetween(today, schedule.finishDate) : (advanceMinutes > 0 ? Math.ceil(remainingMinutes / (advanceMinutes / 7)) : null);
@@ -1923,8 +1932,8 @@ function buildDiagnostic() {
     weeklyMinutes,
     advanceMinutes,
     schedule,
-    avgUnitsPerStudyDay: schedule ? schedule.avgUnitsPerStudyDay : 0,
-    weeklyStudyDays: DAY_LABELS.filter(day => (Number(config.horas[day.key]) || 0) > 0).length,
+    avgUnitsPerStudyDay: paceSchedule && paceSchedule.avgUnitsPerStudyDay ? paceSchedule.avgUnitsPerStudyDay : fallbackAvgUnitsPerStudyDay,
+    weeklyStudyDays,
     daysToFinish,
     todayKeyName,
     todayMinutes,
@@ -2327,6 +2336,7 @@ function renderPlanStrip() {
 
 function renderSummary() {
   const dias = state.daysToFinish;
+  const usesTopicPace = config.tipo === 'agendado' || config.tipo === 'ciclo';
   document.getElementById('sumEstimate').textContent = dias == null ? '-' : dias + ' dias';
   const finishDate = dias != null ? new Date(Date.now() + dias * 86400000) : null;
   const avgHours = state.weeklyStudyDays ? (state.weeklyHours / state.weeklyStudyDays) : 0;
@@ -2401,12 +2411,14 @@ function renderSummary() {
       
     weeklyNoteText = config.tipo === 'agendado'
       ? `Ritmo real planejado no calendário com base nas suas horas de estudo e peso das matérias.`
-      : formatMinutes(state.advanceMinutes) + ' livres para avanço do edital.';
+      : (config.tipo === 'ciclo'
+        ? `Ritmo calculado pelo ciclo com base nos seus dias de estudo, tempo disponível e peso das matérias.`
+        : formatMinutes(state.advanceMinutes) + ' livres para avanço do edital.');
   }
 
   document.getElementById('sumEstimateNote').textContent = estimateNoteText;
   
-  document.getElementById('sumWeekly').textContent = config.tipo === 'agendado'
+  document.getElementById('sumWeekly').textContent = usesTopicPace
     ? (state.avgUnitsPerStudyDay || 0).toFixed(1) + ' tópicos/dia de estudo'
     : formatHours(state.weeklyHours);
     

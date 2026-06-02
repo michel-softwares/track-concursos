@@ -92,6 +92,9 @@ PROFILE_ARRAY_KEYS = (
     'questoes',
     'simulados',
     'revisoes',
+    'flashcard_decks',
+    'flashcards',
+    'flashcard_log',
 )
 PROFILE_OBJECT_KEYS = ('crono', 'logos')
 
@@ -100,6 +103,7 @@ GITHUB_REPO = 'michel-softwares/track-concursos'
 GITHUB_RELEASES_URL = f'https://github.com/{GITHUB_REPO}/releases/latest'
 
 _window = None
+_window_maximized_once = False
 _perfil_carregado = False
 _pode_fechar = False
 _salvamento_em_andamento = False
@@ -134,6 +138,9 @@ def _default_backup_payload():
         'questoes': [],
         'simulados': [],
         'revisoes': [],
+        'flashcard_decks': [],
+        'flashcards': [],
+        'flashcard_log': [],
         'crono': {},
         'logos': {},
     }
@@ -155,6 +162,9 @@ def _looks_like_profile_payload(data):
         'questoes',
         'simulados',
         'revisoes',
+        'flashcard_decks',
+        'flashcards',
+        'flashcard_log',
         'crono',
         'logos',
     )
@@ -166,6 +176,11 @@ def _normalize_backup_payload(data):
         return _default_backup_payload()
 
     normalized = dict(data)
+    if 'flashcard_decks' not in normalized and isinstance(normalized.get('flashcardDecks'), list):
+        normalized['flashcard_decks'] = normalized.get('flashcardDecks')
+    if 'flashcard_log' not in normalized and isinstance(normalized.get('flashcardLog'), list):
+        normalized['flashcard_log'] = normalized.get('flashcardLog')
+
     default_payload = _default_backup_payload()
     normalized['versao'] = normalized.get('versao') or default_payload['versao']
     normalized['exportadoEm'] = normalized.get('exportadoEm') or default_payload['exportadoEm']
@@ -829,6 +844,55 @@ def _clear_track_local_storage():
     _window.evaluate_js(script)
 
 
+def _merge_legacy_flashcards_from_webview(payload):
+    if not _window or not isinstance(payload, dict):
+        return payload, False
+
+    script = """
+    (() => {
+      const out = {};
+      ['ct_flashcard_decks', 'ct_flashcards', 'ct_flashcard_log'].forEach(key => {
+        try {
+          const value = localStorage.getItem(key);
+          if (value) out[key] = value;
+        } catch (e) {}
+      });
+      return out;
+    })();
+    """
+    try:
+        raw = _window.evaluate_js(script)
+    except Exception:
+        return payload, False
+
+    if not isinstance(raw, dict):
+        return payload, False
+
+    mapping = {
+        'ct_flashcard_decks': 'flashcard_decks',
+        'ct_flashcards': 'flashcards',
+        'ct_flashcard_log': 'flashcard_log',
+    }
+    merged = False
+    for storage_key, payload_key in mapping.items():
+        current = payload.get(payload_key)
+        if isinstance(current, list) and current:
+            continue
+
+        value = raw.get(storage_key)
+        if not value:
+            continue
+        try:
+            parsed = json.loads(value)
+        except Exception:
+            continue
+        if isinstance(parsed, list) and parsed:
+            payload[payload_key] = parsed
+            merged = True
+
+    return payload, merged
+
+
 def carregar_perfil_inicial():
     global _perfil_carregado
 
@@ -838,6 +902,10 @@ def carregar_perfil_inicial():
     try:
         manifest, profile_entry, paths = _ensure_profile_storage()
         payload = _load_profile_payload(paths)
+        payload, legacy_flashcards_merged = _merge_legacy_flashcards_from_webview(payload)
+        if legacy_flashcards_merged:
+            _persist_profile_payload(payload, 'migracao-flashcards-legado')
+            payload = _normalize_backup_payload(payload)
 
         _clear_track_local_storage()
         _restore_logos_from_payload(payload)
@@ -872,10 +940,14 @@ def carregar_perfil_inicial():
 
 
 def on_loaded():
+    global _window_maximized_once
+
     import threading
     import time
 
-    _window.maximize()
+    if not _window_maximized_once:
+        _window_maximized_once = True
+        _window.maximize()
 
     def delayed_load():
         time.sleep(0.8)

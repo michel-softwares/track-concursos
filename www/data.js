@@ -266,6 +266,7 @@ _get(key) {
     return [
       'ct_concursos', 'ct_materias', 'ct_topicos', 'ct_subtopicos',
       'ct_sessoes', 'ct_questoes', 'ct_simulados', 'ct_revisoes',
+      'ct_flashcard_decks', 'ct_flashcards', 'ct_flashcard_log',
       'ct_backup_nome', 'ct_profile_genero'
     ];
   },
@@ -306,6 +307,9 @@ _get(key) {
       questoes: this._get('ct_questoes'),
       simulados: this._get('ct_simulados'),
       revisoes: this._get('ct_revisoes'),
+      flashcard_decks: this._get('ct_flashcard_decks') || [],
+      flashcards: this._get('ct_flashcards') || [],
+      flashcard_log: this._get('ct_flashcard_log') || [],
       crono: this._collectAuxStorage(),
       logos: await this._collectBackupLogos(),
     };
@@ -3231,6 +3235,9 @@ _get(key) {
       this._set('ct_questoes',   data.questoes   || []);
       this._set('ct_simulados',  data.simulados  || []);
       this._set('ct_revisoes',   data.revisoes   || []);
+      this._set('ct_flashcard_decks', data.flashcard_decks || data.flashcardDecks || data.flashcardDecksV1 || []);
+      this._set('ct_flashcards', data.flashcards || data.flashcardCards || data.flashcard_cards || []);
+      this._set('ct_flashcard_log', data.flashcard_log || data.flashcardLog || []);
       // Restore cronograma keys
       if (data.crono && typeof data.crono === 'object') {
         Object.keys(data.crono).forEach(k => {

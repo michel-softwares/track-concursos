@@ -24,8 +24,22 @@
     }
   }
 
+  function notifyFlashcardsChanged(reason, detail) {
+    if (window.CT && typeof CT._emitDataUpdated === 'function') {
+      CT._emitDataUpdated(reason || 'flashcards:update', Object.assign({
+        concursoId: currentConcursoId()
+      }, detail || {}));
+    }
+    if (window.CT && typeof CT.queueAutoSave === 'function') {
+      CT.queueAutoSave(reason || 'flashcards:update', { delay: 700 });
+    }
+  }
+
   function write(key, value) {
     localStorage.setItem(key, JSON.stringify(value));
+    if (key === KEYS.decks || key === KEYS.cards || key === KEYS.log) {
+      notifyFlashcardsChanged('flashcards:save', { key: key });
+    }
   }
 
   function uid(prefix) {

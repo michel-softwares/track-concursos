@@ -1079,6 +1079,7 @@
     ensureCronoStyles();
     var grid = document.getElementById('cronoGrid');
     if (!grid) return;
+    grid.setAttribute('data-dashboard-mode', 'cycle');
     grid.innerHTML = '';
     var data = getCycleData();
     if (!data.items.length) {
@@ -1787,7 +1788,10 @@
       + '.smart-mat{font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}'
       + '.smart-topic{font-size:12px;font-weight:900;color:var(--text);line-height:1.28;margin-top:3px;}'
       + '.smart-meta{font-size:10px;color:var(--text3);line-height:1.35;margin-top:5px;}'
-      + '.smart-pills{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;}'
+      + '.smart-alert-pills{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;}'
+      + '.smart-question-box{margin-top:8px;border:1px solid var(--border);border-radius:8px;background:rgba(255,255,255,.025);padding:7px 8px;}'
+      + '.smart-question-title{font-size:8px;font-weight:900;text-transform:uppercase;letter-spacing:.7px;color:var(--text3);line-height:1.2;margin-bottom:5px;}'
+      + '.smart-pills{display:flex;gap:5px;flex-wrap:wrap;}'
       + '.smart-pill{font-size:9px;font-weight:900;border-radius:999px;padding:3px 7px;background:rgba(255,255,255,.06);color:var(--text2);border:1px solid rgba(255,255,255,.08);}'
       + '.smart-pill.overdue{background:rgba(245,90,90,0.16);color:var(--red);border-color:rgba(245,90,90,0.32);font-weight:900;}'
       + '.smart-pill.warning,.smart-pill.drop{background:rgba(245,90,90,.12);color:var(--red);border-color:rgba(245,90,90,.24);}'
@@ -2801,18 +2805,23 @@
   }
 
   function smartPillsHtml(unit) {
+    var alertPills = [];
     var pills = [];
     if (unit.overdue) {
-      pills.push({ label: 'Acumulado / Atrasado ⏳', cls: 'overdue' });
+      alertPills.push({ label: 'Acumulado / Atrasado ⏳', cls: 'overdue' });
     }
     if (unit.general && unit.general.resolvidas) pills.push({ label:'Geral: ' + smartPctText(unit.general), cls:'' });
     else pills.push({ label:'Sem questões', cls:'' });
     if (unit.recent && unit.recent.resolvidas) pills.push({ label:'Últimas ' + unit.recent.resolvidas + ': ' + smartPctText(unit.recent), cls:'' });
     else pills.push({ label:'Sem recentes', cls:'' });
     if (unit.signal) pills.push({ label:unit.signal.label, cls:unit.signal.className || '' });
-    return '<div class="smart-pills">' + pills.map(function (pill) {
+    var alertHtml = alertPills.length ? '<div class="smart-alert-pills">' + alertPills.map(function (pill) {
       return '<span class="smart-pill ' + escapeHtml(pill.cls) + '">' + escapeHtml(pill.label) + '</span>';
-    }).join('') + '</div>';
+    }).join('') + '</div>' : '';
+    var statsHtml = '<div class="smart-question-box"><div class="smart-question-title">Desempenho em questões</div><div class="smart-pills">' + pills.map(function (pill) {
+      return '<span class="smart-pill ' + escapeHtml(pill.cls) + '">' + escapeHtml(pill.label) + '</span>';
+    }).join('') + '</div></div>';
+    return alertHtml + statsHtml;
   }
 
   function openSmartScheduleTimer(unit) {
@@ -2849,6 +2858,7 @@
     ensureSmartScheduleStyles();
     var grid = document.getElementById('cronoGrid');
     if (!grid) return;
+    grid.setAttribute('data-dashboard-mode', 'smart');
     var cfg = getSmartAgendadoConfig();
     if (!cfg) return;
     var units = buildSmartUnits(cfg);
@@ -2902,7 +2912,7 @@
       contentDiv.innerHTML = ''
         + '<div class="smart-mat" style="text-decoration:none;">' + escapeHtml(unit.materiaNome || '') + '</div>'
         + '<div class="smart-topic" style="transition: color 0.15s; font-weight: 800;">' + escapeHtml(smartUnitStudyName(unit)) + '</div>'
-        + '<div class="smart-meta">' + escapeHtml(smartFormatMinutes(unit.estimateMinutes || unit.minutes || 0) + ' estimados | ' + smartPriorityTierLabel(unit.priority) + ' | ' + (unit.scheduleLane === 'support' ? 'rotação de constância' : 'núcleo de maior peso')) + '</div>'
+        + '<div class="smart-meta">' + escapeHtml(smartPriorityTierLabel(unit.priority)) + '</div>'
         + smartPillsHtml(unit);
 
       contentDiv.addEventListener('mouseover', function () {

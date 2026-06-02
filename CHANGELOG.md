@@ -90,6 +90,17 @@
 - **Ordem de Carregamento**: Ajustada a ordem de importação de scripts nas abas secundárias para que `data.js` execute antes de `nav.js`, mantendo as notificações de flashcards sincronizadas.
 - **Ícone de Ajuda**: Corrigido o emoji da aba Ajuda em `cronograma_inteligente.html` para `❓`.
 - Sidebar da Dashboard agora tem rolagem vertical em telas com pouca altura, mantendo menu, autoria e card do concurso acessiveis.
+- Dashboard ganhou modo compacto inteligente para telas pequenas, realocando cronograma/ciclo/estudos do dia acima das matérias e organizando o Painel da Prova em coluna única.
+- Calendário mensal do Cronograma Inteligente em modo agendado mantém os 7 dias alinhados em telas compactas, sem empilhar dias de forma irregular.
+- Métricas passam a empilhar os painéis principais em uma coluna em telas pequenas, dando mais espaço aos gráficos e listas.
+- Crédito `Desenvolvido por` no menu lateral alinha o logo Michel Softwares ao lado do texto.
+- Janela do app deixa de voltar automaticamente para tela cheia ao navegar entre abas depois que o usuário redimensiona o programa.
+- Logo Michel Softwares no crédito lateral foi ampliado em 50% mantendo o alinhamento ao lado do texto.
+- Atalho `Espaço` do cronômetro livre iniciado por tópico/subtópico agora pausa ou retoma o timer sem reiniciar a sessão.
+- Confirmações do cronômetro para descartar tempo e fechar timer em andamento voltaram a ter opção de nunca mais mostrar o aviso.
+- Cards de `Estudos de hoje` exibem apenas a prioridade e agrupam as estatísticas de questões em uma caixa própria.
+- Card lateral do concurso ganhou layout global fixo para manter logo, banca, cargo/salário e cobertura organizados em todas as abas, incluindo Ajuda.
+- Flashcards, baralhos e histórico de revisão agora entram no backup do perfil e preservam dados legados da 1.0.4 durante a migração.
 - Correção de caracteres quebrados em cards e estatísticas do ciclo.
 - Organização das caixas de estatísticas opcionais lado a lado.
 - Remoção de campos opcionais que não fariam sentido no popup de sessão.

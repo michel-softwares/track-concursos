@@ -157,6 +157,250 @@ body {
   flex: 1 0 auto !important;
 }
 
+.sidebar a[href="ajuda.html"] span[style*="accent2"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  flex-wrap: nowrap !important;
+  white-space: nowrap !important;
+  max-width: 100% !important;
+  font-size: 11px !important;
+  line-height: 1.1 !important;
+}
+
+.sidebar a[href="ajuda.html"] span[style*="accent2"] img[src*="logoMichelSoftwares"] {
+  height: 36px !important;
+  width: auto !important;
+  max-width: 117px !important;
+  object-fit: contain !important;
+  flex: 0 0 auto !important;
+  vertical-align: middle !important;
+}
+
+.sidebar > div[style*="text-align:center"] span[style*="accent2"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  flex-wrap: nowrap !important;
+  white-space: nowrap !important;
+  max-width: 100% !important;
+  font-size: 11px !important;
+  line-height: 1.1 !important;
+}
+
+.sidebar > div[style*="text-align:center"] span[style*="accent2"] img[src*="logoMichelSoftwares"] {
+  height: 36px !important;
+  width: auto !important;
+  max-width: 117px !important;
+  object-fit: contain !important;
+  flex: 0 0 auto !important;
+  vertical-align: middle !important;
+}
+
+.sidebar-concurso {
+  width: 190px !important;
+  min-width: 190px !important;
+  max-width: 190px !important;
+  margin: 0 10px 12px !important;
+  padding: 10px !important;
+  border-radius: 10px !important;
+  background: var(--bg3) !important;
+  border: 1px solid var(--border) !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+  flex: 0 0 auto !important;
+  font-family: var(--sans) !important;
+}
+
+.sidebar-concurso * {
+  box-sizing: border-box !important;
+}
+
+.sidebar-concurso .sidebar-concurso-head,
+.sidebar-concurso > div:first-child {
+  display: grid !important;
+  grid-template-columns: 48px minmax(0, 1fr) !important;
+  align-items: start !important;
+  gap: 8px !important;
+  margin: 0 0 8px !important;
+}
+
+.sidebar-concurso .sidebar-concurso-info,
+.sidebar-concurso > div:first-child > div:not(#sideLogoImg) {
+  min-width: 0 !important;
+  width: 100% !important;
+  text-align: left !important;
+  overflow: visible !important;
+}
+
+.sidebar-concurso #sideLogoImg {
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  flex: 0 0 48px !important;
+  border-radius: 10px !important;
+  font-size: 26px !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--bg2) !important;
+  border: 1px solid var(--border) !important;
+}
+
+.sidebar-concurso #sideLogoImg img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 10px !important;
+  display: block !important;
+}
+
+.sidebar-concurso .concurso-nome {
+  display: block !important;
+  width: 100% !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  font-size: 10.8px !important;
+  line-height: 1.16 !important;
+  font-weight: 900 !important;
+  color: var(--text) !important;
+  text-align: left !important;
+  margin: 0 0 3px !important;
+}
+
+.sidebar-concurso .concurso-banca {
+  display: block !important;
+  width: 100% !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  font-size: 10.2px !important;
+  line-height: 1.18 !important;
+  color: var(--text3) !important;
+  text-align: left !important;
+  margin: 0 !important;
+}
+
+.sidebar-concurso .concurso-cargo-salario {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 1px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 0 10px !important;
+  color: var(--text2) !important;
+  text-align: left !important;
+  font-size: 10.5px !important;
+  line-height: 1.15 !important;
+  overflow: visible !important;
+}
+
+.sidebar-concurso .concurso-cargo {
+  display: block !important;
+  width: 100% !important;
+  -webkit-line-clamp: unset !important;
+  -webkit-box-orient: initial !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  font-weight: 800 !important;
+  color: var(--text2) !important;
+}
+
+.sidebar-concurso .concurso-salario {
+  display: block !important;
+  width: 100% !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  font-weight: 800 !important;
+  color: var(--text) !important;
+}
+
+.sidebar-concurso .timer-box {
+  width: 100% !important;
+  background: var(--bg2) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 8px !important;
+  padding: 10px !important;
+  text-align: center !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+
+.sidebar-concurso .timer-box.pre-edital-mode {
+  padding: 12px 10px 10px !important;
+}
+
+.sidebar-concurso .pre-rocket-panel,
+.sidebar-concurso .timer-box > div[style*="flex-direction:column"] {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+}
+
+.sidebar-concurso .pre-rocket-kicker,
+.sidebar-concurso .timer-box > div[style*="flex-direction:column"] > div:first-child {
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  color: var(--accent2) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 1.8px !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
+}
+
+.sidebar-concurso .pre-rocket-row,
+.sidebar-concurso .timer-box > div[style*="flex-direction:column"] > div:last-child {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+}
+
+.sidebar-concurso .pre-rocket-shell,
+.sidebar-concurso .pre-rocket-shell img,
+.sidebar-concurso .timer-box img[src*="pre-edital"] {
+  width: 36px !important;
+  height: 36px !important;
+  object-fit: contain !important;
+  flex: 0 0 auto !important;
+}
+
+.sidebar-concurso .pre-rocket-count {
+  display: inline-flex !important;
+  align-items: baseline !important;
+  gap: 5px !important;
+  white-space: nowrap !important;
+  color: var(--text3) !important;
+}
+
+.sidebar-concurso .pre-rocket-count span {
+  color: var(--text) !important;
+}
+
+.sidebar-concurso .pre-rocket-count strong {
+  color: var(--accent2) !important;
+  font-weight: 900 !important;
+}
+
 @supports (height: 100dvh) {
   .sidebar {
     height: 100dvh;
@@ -167,6 +411,13 @@ body {
   .sidebar {
     height: auto;
     overflow: visible;
+  }
+
+  .sidebar-concurso {
+    width: calc(100% - 24px) !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 12px 12px !important;
   }
 
   .sidebar .nav {

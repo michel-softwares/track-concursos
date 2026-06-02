@@ -238,7 +238,42 @@
 
   // ─── STATE (persisted in sessionStorage) ──────────────
   const SS_KEY = 'ct_timer_state';
+  const TIMER_SKIP_DISCARD_CONFIRM_KEY = 'ct_timer_skip_discard_confirm';
+  const TIMER_SKIP_CLOSE_RUNNING_CONFIRM_KEY = 'ct_timer_skip_close_running_confirm';
   let state = loadState();
+
+  function timerConfirmSkipped(key) {
+    try {
+      return localStorage.getItem(key) === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function saveTimerConfirmSkip(key) {
+    try {
+      localStorage.setItem(key, '1');
+    } catch (e) { }
+  }
+
+  async function confirmTimerAction(key, message, options) {
+    if (timerConfirmSkipped(key)) return true;
+
+    if (!window.CT || typeof window.CT.confirm !== 'function') {
+      return window.confirm ? window.confirm(message) : false;
+    }
+
+    const result = await window.CT.confirm(message, {
+      ...(options || {}),
+      checkboxLabel: 'Nunca mais mostrar este aviso',
+      onConfirmWithCheckbox: true
+    });
+    const confirmed = result && typeof result === 'object' ? !!result.confirmed : !!result;
+    if (confirmed && result && typeof result === 'object' && result.checked) {
+      saveTimerConfirmSkip(key);
+    }
+    return confirmed;
+  }
 
   function loadState() {
     try {
@@ -856,18 +891,23 @@
     window.dispatchEvent(new CustomEvent('timer-cycle-cleared'));
   }
 
+  function discardPendingSession() {
+    const origem = modalPendingOrigem;
+    if (origem === 'pomodoro') {
+      state.pomoAccumulatedTime = 0;
+      saveState();
+    }
+    if (state.cyclePreset) clearCyclePresetState();
+    closeSessionModal();
+    if (origem === 'timer_livre') resetFree();
+  }
+
   $btnModalCancel.addEventListener('click', async function () {
-    if (await window.CT.confirm('Tem certeza que deseja descartar este tempo estudado? Ele não vai para suas métricas.', {
+    if (await confirmTimerAction(TIMER_SKIP_DISCARD_CONFIRM_KEY, 'Tem certeza que deseja descartar este tempo estudado? Ele não vai para suas métricas.', {
       title: 'Descartar tempo',
       confirmLabel: 'Descartar',
     })) {
-      if (modalPendingOrigem === 'pomodoro') {
-        state.pomoAccumulatedTime = 0;
-        saveState();
-      }
-      if (state.cyclePreset) clearCyclePresetState();
-      closeSessionModal();
-      if (modalPendingOrigem === 'timer_livre') resetFree();
+      discardPendingSession();
     }
   });
 
@@ -954,6 +994,34 @@
     updateFabVisibility();
   }
 
+  function timerPopupIsVisible() {
+    return panel && panel.style.display === 'block' && !panel.classList.contains('minimized');
+  }
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tag = String(target.tagName || '').toLowerCase();
+    return tag === 'input' || tag === 'textarea' || tag === 'select' || target.isContentEditable;
+  }
+
+  function handleTimerShortcut(event) {
+    if (!event || (event.key !== ' ' && event.key !== 'Spacebar')) return;
+    if (!timerPopupIsVisible()) return;
+    if ($modal && $modal.style.display === 'flex') return;
+    if ($soundModal && $soundModal.style.display === 'flex') return;
+    if (isTextEntryTarget(event.target)) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+
+    refreshState();
+    if (state.mode === 'pomo') togglePomo();
+    else toggleFree();
+  }
+
+  document.addEventListener('keydown', handleTimerShortcut, true);
+
   function minimizePopup() {
     state.minimized = true;
     panel.classList.add('minimized');
@@ -963,10 +1031,10 @@
 
   async function closePopup() {
     if (state.freeRunning || state.pomoRunning) {
-        if (!(await window.CT.confirm('Deseja encerrar o cronômetro? Se minimizar, o tempo continuará contando no botão flutuante.', {
-          title: 'Encerrar cronômetro',
-          confirmLabel: 'Encerrar',
-        }))) return;
+      if (!(await confirmTimerAction(TIMER_SKIP_CLOSE_RUNNING_CONFIRM_KEY, 'Deseja encerrar o cronômetro? Se minimizar, o tempo continuará contando no botão flutuante.', {
+        title: 'Encerrar cronômetro',
+        confirmLabel: 'Encerrar',
+      }))) return;
     }
     panel.style.display = 'none';
     state.open = false;
@@ -1028,6 +1096,9 @@
 
   function openFreeTimerPreset(target) {
     target = target || {};
+    if (document.activeElement && document.activeElement !== document.body && !panel.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
     clearInterval(freeInterval);
     state.mode = 'free';
     state.open = true;
@@ -1052,7 +1123,7 @@
     updateFabVisibility();
     if (target.autoStart) {
       setTimeout(function () {
-        if (!state.freeRunning) $btnPlay.click();
+        if (!state.freeRunning) toggleFree();
       }, 0);
     }
   }

@@ -24,6 +24,9 @@
 
   let latestRelease = null;
   let releaseCheckStarted = false;
+  let sidebarConcursoObserver = null;
+  let sidebarConcursoFrame = 0;
+  let sidebarConcursoRendering = false;
 
   function ensureSidebarScrollStyles() {
     if (document.getElementById('tc-sidebar-scroll-style')) return;
@@ -34,6 +37,8 @@
       .sidebar{height:100vh;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
       .sidebar>:not(.modal-overlay){flex-shrink:0}
       .sidebar .nav{flex:1 0 auto!important}
+      .sidebar a[href="ajuda.html"] span[style*="accent2"]{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;flex-wrap:nowrap!important;white-space:nowrap!important;max-width:100%!important;font-size:11px!important;line-height:1.1!important}
+      .sidebar a[href="ajuda.html"] span[style*="accent2"] img[src*="logoMichelSoftwares"]{height:36px!important;width:auto!important;max-width:117px!important;object-fit:contain!important;flex:0 0 auto!important;vertical-align:middle!important}
       @supports (height:100dvh){.sidebar{height:100dvh}}
       @media (max-width:820px){.sidebar{height:auto;overflow:visible}.sidebar .nav{flex:none!important}}
     `;
@@ -398,14 +403,236 @@
     style.textContent = `
       .sidebar-concurso.clickable{cursor:pointer;transition:background .2s,box-shadow .2s,transform .2s,border-color .2s}
       .sidebar-concurso.clickable:hover,.sidebar-concurso.clickable:focus-visible{background:var(--bg4);box-shadow:0 8px 24px rgba(0,0,0,.4);transform:translateY(-2px);border-color:var(--accent2);outline:0}
-      .sidebar-concurso #sideLogoImg{width:56px!important;height:56px!important;border-radius:10px!important;font-size:28px!important;overflow:hidden}
-      .sidebar-concurso #sideLogoImg img{border-radius:10px!important}
-      .sidebar-concurso .concurso-banca{margin-bottom:4px}
-      .sidebar-concurso .concurso-cargo-salario{display:flex;flex-direction:column;gap:1px;margin-bottom:10px;min-width:0;font-size:11px;line-height:1.25;color:var(--text2);overflow:visible}
-      .sidebar-concurso .concurso-cargo{font-weight:700;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;display:block}
-      .sidebar-concurso .concurso-salario{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+      .sidebar-concurso{width:190px!important;min-width:190px!important;max-width:190px!important;margin:0 10px 12px!important;padding:10px!important;border-radius:10px!important;background:var(--bg3)!important;border:1px solid var(--border)!important;box-sizing:border-box!important;overflow:visible!important;flex:0 0 auto!important;font-family:var(--sans)!important}
+      .sidebar-concurso *{box-sizing:border-box!important}
+      .sidebar-concurso .sidebar-concurso-head,.sidebar-concurso>div:first-child{display:grid!important;grid-template-columns:48px minmax(0,1fr)!important;align-items:start!important;gap:8px!important;margin:0 0 8px!important}
+      .sidebar-concurso .sidebar-concurso-info,.sidebar-concurso>div:first-child>div:not(#sideLogoImg){min-width:0!important;width:100%!important;text-align:left!important;overflow:visible!important}
+      .sidebar-concurso #sideLogoImg{width:48px!important;height:48px!important;min-width:48px!important;flex:0 0 48px!important;border-radius:10px!important;font-size:26px!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;background:var(--bg2)!important;border:1px solid var(--border)!important}
+      .sidebar-concurso #sideLogoImg img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:10px!important;display:block!important}
+      .sidebar-concurso .concurso-nome{display:block!important;width:100%!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;font-size:10.8px!important;line-height:1.16!important;font-weight:900!important;color:var(--text)!important;text-align:left!important;margin:0 0 3px!important}
+      .sidebar-concurso .concurso-banca{display:block!important;width:100%!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;font-size:10.2px!important;line-height:1.18!important;color:var(--text3)!important;text-align:left!important;margin:0!important}
+      .sidebar-concurso .concurso-cargo-salario{display:flex!important;flex-direction:column!important;gap:1px!important;width:100%!important;min-width:0!important;margin:0 0 10px!important;color:var(--text2)!important;text-align:left!important;font-size:10.5px!important;line-height:1.15!important;overflow:visible!important}
+      .sidebar-concurso .concurso-cargo{display:block!important;width:100%!important;-webkit-line-clamp:unset!important;-webkit-box-orient:initial!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;font-weight:800!important;color:var(--text2)!important}
+      .sidebar-concurso .concurso-salario{display:block!important;width:100%!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;font-weight:800!important;color:var(--text)!important}
+      .sidebar-concurso .timer-box{width:100%!important;background:var(--bg2)!important;border:1px solid var(--border)!important;border-radius:8px!important;padding:10px!important;text-align:center!important;box-sizing:border-box!important;overflow:visible!important}
+      .sidebar-concurso .timer-box.pre-edital-mode{padding:12px 10px 10px!important}
+      .sidebar-concurso .pre-rocket-panel,.sidebar-concurso .timer-box>div[style*="flex-direction:column"]{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important}
+      .sidebar-concurso .pre-rocket-kicker,.sidebar-concurso .timer-box>div[style*="flex-direction:column"]>div:first-child{font-size:12px!important;font-weight:900!important;color:var(--accent2)!important;text-transform:uppercase!important;letter-spacing:1.8px!important;line-height:1.1!important;white-space:nowrap!important}
+      .sidebar-concurso .pre-rocket-row,.sidebar-concurso .timer-box>div[style*="flex-direction:column"]>div:last-child{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-width:0!important;font-size:16px!important;font-weight:800!important}
+      .sidebar-concurso .pre-rocket-shell,.sidebar-concurso .pre-rocket-shell img,.sidebar-concurso .timer-box img[src*="pre-edital"]{width:36px!important;height:36px!important;object-fit:contain!important;flex:0 0 auto!important}
+      @media (max-width:820px){.sidebar-concurso{width:calc(100% - 24px)!important;min-width:0!important;max-width:none!important;margin:0 12px 12px!important}}
+      .sidebar>div[style*="text-align:center"] span[style*="accent2"]{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;flex-wrap:nowrap!important;white-space:nowrap!important;max-width:100%!important;font-size:11px!important;line-height:1.1!important}
+      .sidebar>div[style*="text-align:center"] span[style*="accent2"] img[src*="logoMichelSoftwares"]{height:36px!important;width:auto!important;max-width:117px!important;object-fit:contain!important;flex:0 0 auto!important;vertical-align:middle!important}
     `;
     document.head.appendChild(style);
+  }
+
+  function normalizeSidebarConcursoLayout() {
+    ensureSidebarConcursoStyles();
+    document.querySelectorAll('.sidebar-concurso').forEach(card => {
+      card.id = card.id || 'sideCard';
+      const logo = card.querySelector('#sideLogoImg');
+      const header = logo ? logo.parentElement : card.firstElementChild;
+      if (header) header.classList.add('sidebar-concurso-head');
+      if (logo && logo.nextElementSibling) logo.nextElementSibling.classList.add('sidebar-concurso-info');
+
+      const box = card.querySelector('.timer-box');
+      if (box) {
+        const isPreEdital = /PR[ÉE]-EDITAL/i.test(box.textContent || '') || !!box.querySelector('.pre-rocket-panel');
+        box.classList.toggle('pre-edital-mode', isPreEdital);
+      }
+    });
+  }
+
+  function escapeSidebarHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    })[ch]);
+  }
+
+  function sidebarLogoHtml(concurso) {
+    if (!concurso) return '&#128203;';
+    if (concurso.logoPath) {
+      return `<img src="${escapeSidebarHtml(concurso.logoPath)}?t=${Date.now()}" alt="">`;
+    }
+    if (concurso.logoBase64) {
+      return `<img src="${escapeSidebarHtml(concurso.logoBase64)}" alt="">`;
+    }
+    if (concurso.logoEmoji) return escapeSidebarHtml(concurso.logoEmoji);
+    return '&#128203;';
+  }
+
+  function sidebarSnapshot(concurso) {
+    if (!concurso) return 'empty';
+    return [
+      concurso.id || '',
+      concurso.nome || '',
+      concurso.banca || '',
+      concurso.cargo || '',
+      concurso.salario || '',
+      concurso.preEdital ? 'pre' : 'pos',
+      concurso.coberto || 0,
+      concurso.dataProva || '',
+      concurso.logoPath || '',
+      concurso.logoBase64 || '',
+      concurso.logoEmoji || '',
+    ].join('|');
+  }
+
+  function sidebarIsCanonical(card, concurso, key) {
+    if (!card || card.dataset.sidebarCanonicalKey !== key) return false;
+    if (!card.querySelector('.sidebar-concurso-head')) return false;
+    if (!card.querySelector('#sideLogoImg')) return false;
+    if (!card.querySelector('#sideNome')) return false;
+    if (!card.querySelector('#sideBanca')) return false;
+    if (!card.querySelector('#sideCargoSalario')) return false;
+    if (!card.querySelector('.timer-box[data-sidebar-timer-canonical="1"]')) return false;
+    if (concurso && concurso.preEdital) return !!card.querySelector('.pre-rocket-panel');
+    return !!card.querySelector('#sideTimer');
+  }
+
+  function sidebarTimerHtml(concurso) {
+    if (!concurso) {
+      return '<div class="timer-box" data-sidebar-timer-canonical="1"><div class="timer-num" id="sideTimer">&mdash;</div><div class="timer-label" id="sideTimerLabel">dias para a prova</div></div>';
+    }
+
+    if (concurso.preEdital) {
+      const rocket = (window.CT && typeof CT.renderCoverageRocket === 'function')
+        ? CT.renderCoverageRocket(concurso, 36, 'display:block;')
+        : '&#128640;';
+      const coberto = Number(concurso.coberto || 0);
+      return '<div class="timer-box pre-edital-mode" data-sidebar-timer-canonical="1">'
+        + '<div class="pre-rocket-panel">'
+        + '<div class="pre-rocket-kicker">&#10022; PR&Eacute;-EDITAL</div>'
+        + '<div class="pre-rocket-row"><span class="pre-rocket-shell">' + rocket + '</span>'
+        + '<span class="pre-rocket-count"><span>coberto</span> <strong>&times;' + escapeSidebarHtml(coberto) + '</strong></span></div>'
+        + '</div>'
+        + '</div>';
+    }
+
+    const dias = (window.CT && typeof CT.diasRestantes === 'function') ? CT.diasRestantes(concurso) : null;
+    const cor = dias == null ? 'var(--accent)' : dias <= 7 ? 'var(--red)' : dias <= 30 ? 'var(--orange)' : 'var(--accent)';
+    const coberto = Number(concurso.coberto || 0);
+    const cobHtml = coberto > 0
+      ? '<div style="margin-top:6px;border-top:1px solid var(--border);padding-top:6px;display:flex;flex-direction:column;align-items:center;gap:2px">'
+        + '<div style="font-size:10px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.5px">&#10022; P&oacute;s-Edital</div>'
+        + '<div style="font-size:11px;font-weight:700;color:var(--text3)">'
+        + ((window.CT && typeof CT.renderCoverageRocket === 'function') ? CT.renderCoverageRocket(concurso, 18) : '&#128640;')
+        + ' Coberto <span style="color:var(--accent2)">&times;' + escapeSidebarHtml(coberto) + '</span></div>'
+        + '</div>'
+      : '';
+    return '<div class="timer-box" data-sidebar-timer-canonical="1">'
+      + '<div class="timer-num" id="sideTimer" style="color:' + cor + '">' + (dias != null ? escapeSidebarHtml(dias) : '&mdash;') + '</div>'
+      + '<div class="timer-label" id="sideTimerLabel">dias para a prova</div>'
+      + cobHtml
+      + '</div>';
+  }
+
+  function sidebarCargoSalarioHtml(concurso) {
+    const rawCargo = String((concurso && concurso.cargo) || '').trim();
+    const cargo = /^[-\u2013\u2014]+$/.test(rawCargo) ? '' : rawCargo;
+    const salario = formatSidebarSalary(concurso && concurso.salario);
+    if (!cargo && !salario) return '<div class="concurso-cargo-salario" id="sideCargoSalario" style="display:none"></div>';
+
+    return '<div class="concurso-cargo-salario" id="sideCargoSalario">'
+      + (cargo ? '<span class="concurso-cargo">' + escapeSidebarHtml(cargo) + '</span>' : '')
+      + (salario ? '<span class="concurso-salario">' + escapeSidebarHtml(salario) + '</span>' : '')
+      + '</div>';
+  }
+
+  function formatSidebarSalary(value) {
+    const raw = String(value || '').trim();
+    if (!raw) return '';
+
+    const match = raw.match(/(?:R\$\s*)?\d[\d.\s]*(?:,\d{1,2})?/i);
+    if (!match) return raw;
+
+    const amount = match[0].replace(/R\$/i, '').trim().replace(/\s+/g, '');
+    const numeric = Number(amount.replace(/\./g, '').replace(',', '.'));
+    if (!Number.isFinite(numeric)) return raw;
+
+    const formatted = numeric.toLocaleString('pt-BR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+    const suffix = raw.slice(match.index + match[0].length).trim();
+    return `R$ ${formatted}${suffix ? ' ' + suffix : ''}`;
+  }
+
+  function renderSidebarConcursoCards(concurso) {
+    ensureSidebarConcursoStyles();
+    const cId = sessionStorage.getItem('ct_concurso_ativo');
+    const c = concurso || (window.CT && cId ? CT.getConcurso(cId) : null);
+    const key = sidebarSnapshot(c);
+    const cards = Array.from(document.querySelectorAll('.sidebar-concurso'));
+    if (!cards.length) return;
+
+    sidebarConcursoRendering = true;
+    try {
+      cards.forEach(card => {
+        card.id = card.id || 'sideCard';
+        const nome = c && c.nome ? escapeSidebarHtml(c.nome) : '&mdash;';
+        const banca = c && c.banca ? escapeSidebarHtml(c.banca) : '&mdash;';
+        card.dataset.sidebarCanonical = '1';
+        card.dataset.sidebarCanonicalKey = key;
+        card.innerHTML = ''
+          + '<div class="sidebar-concurso-head">'
+          + '<div id="sideLogoImg">' + sidebarLogoHtml(c) + '</div>'
+          + '<div class="sidebar-concurso-info">'
+          + '<div class="concurso-nome" id="sideNome" title="' + nome + '">' + nome + '</div>'
+          + '<div class="concurso-banca" id="sideBanca" title="' + banca + '">' + banca + '</div>'
+          + '</div>'
+          + '</div>'
+          + sidebarCargoSalarioHtml(c)
+          + sidebarTimerHtml(c);
+      });
+      normalizeSidebarConcursoLayout();
+    } finally {
+      window.setTimeout(() => {
+        sidebarConcursoRendering = false;
+      }, 0);
+    }
+  }
+
+  function watchSidebarConcursoLayout() {
+    if (sidebarConcursoObserver || typeof MutationObserver === 'undefined') return;
+
+    const scheduleRender = () => {
+      if (sidebarConcursoFrame) return;
+      sidebarConcursoFrame = window.requestAnimationFrame(() => {
+        sidebarConcursoFrame = 0;
+        refreshSidebarConcursoInfo();
+      });
+    };
+
+    sidebarConcursoObserver = new MutationObserver(mutations => {
+      const touchesSidebarConcurso = mutations.some(mutation => {
+        const target = mutation.target;
+        if (target && target.closest && target.closest('.sidebar-concurso')) return true;
+        if (target && target.parentElement && target.parentElement.closest('.sidebar-concurso')) return true;
+        return Array.from(mutation.addedNodes || []).some(node => {
+          if (!node || node.nodeType !== 1) return false;
+          return node.matches?.('.sidebar-concurso') || node.querySelector?.('.sidebar-concurso');
+        });
+      });
+      if (sidebarConcursoRendering) {
+        return;
+      }
+      if (touchesSidebarConcurso) {
+        scheduleRender();
+      }
+    });
+    sidebarConcursoObserver.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ['class', 'style'],
+    });
   }
 
   function openCronogramaInteligente(e) {
@@ -516,8 +743,17 @@
   function refreshSidebarConcursoInfo(concurso) {
     const cId = sessionStorage.getItem('ct_concurso_ativo');
     const c = concurso || (window.CT && cId ? CT.getConcurso(cId) : null);
-    renderSidebarConcursoMeta(c);
+    renderSidebarConcursoCards(c);
+    normalizeSidebarConcursoLayout();
     if (typeof updateAllBadges === 'function') updateAllBadges();
+  }
+
+  function stabilizeSidebarConcursoInfo() {
+    [0, 80, 250].forEach(delay => {
+      window.setTimeout(() => {
+        refreshSidebarConcursoInfo();
+      }, delay);
+    });
   }
 
   function openConcursoOptions(e) {
@@ -540,6 +776,8 @@
 
   function ensureSidebarConcursoClickable() {
     ensureSidebarConcursoStyles();
+    normalizeSidebarConcursoLayout();
+    watchSidebarConcursoLayout();
 
     document.querySelectorAll('.sidebar-concurso').forEach(card => {
       if (card.dataset.sidebarClickReady === '1') return;
@@ -713,8 +951,10 @@
   ensureFlashcardsNavItem();
   ensureSidebarConcursoClickable();
   refreshSidebarConcursoInfo();
-  window.CT_renderSidebarConcursoInfo = () => {
-    refreshSidebarConcursoInfo();
+  stabilizeSidebarConcursoInfo();
+  window.CT_renderSidebarConcursoInfo = concurso => {
+    refreshSidebarConcursoInfo(concurso);
+    normalizeSidebarConcursoLayout();
     updateAllBadges();
   };
   installSoftBackNavigation();
@@ -724,10 +964,16 @@
   window.addEventListener('load', openPendingConcursoOptions);
   window.addEventListener('load', () => {
     refreshSidebarConcursoInfo();
+    stabilizeSidebarConcursoInfo();
+    normalizeSidebarConcursoLayout();
     updateAllBadges();
   });
   document.addEventListener('DOMContentLoaded', updateAllBadges);
-  window.addEventListener('ct-data-updated', updateAllBadges);
+  window.addEventListener('ct-data-updated', () => {
+    refreshSidebarConcursoInfo();
+    normalizeSidebarConcursoLayout();
+    updateAllBadges();
+  });
 
   // Adiciona navegação em todos os .nav-item que tiverem data-nav
   document.querySelectorAll('.nav-item[data-nav]').forEach(item => {

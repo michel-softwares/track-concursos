@@ -272,7 +272,20 @@
     .today-chart-wrap{height:126px}
     .today-sessions-list{max-height:none}
   }
+  @media (max-width: 1320px),(max-height: 760px){
+    .main{padding:24px 20px}
+    .page-header{margin-bottom:22px}
+    .page-title{font-size:22px}
+    .metrics-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin-bottom:18px!important}
+    .metrics-main-grid,.metrics-secondary-grid{grid-template-columns:minmax(0,1fr)!important;gap:16px!important;margin-bottom:18px!important}
+    .metrics-panel{padding:16px!important}
+    #analiseMateriasResumo{grid-template-columns:minmax(0,1fr)!important}
+    .metrics-pizza-layout{align-items:flex-start!important;gap:16px!important}
+    #pizzaLegend{max-height:260px!important}
+  }
   @media (max-width: 900px){
+    .metrics-stats-grid{grid-template-columns:minmax(0,1fr)!important}
+    .metrics-pizza-layout{flex-direction:column!important}
     .day-detail-overlay{padding:12px}
     .day-detail-stats,.day-detail-grid{grid-template-columns:1fr}
     .day-detail-materia-row{grid-template-columns:minmax(0,1fr);gap:6px}
@@ -342,18 +355,18 @@
   </div>
 
   <!-- STATS GLOBAIS -->
-  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px" id="statsGlobais"></div>
+  <div class="metrics-stats-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px" id="statsGlobais"></div>
 
   <!-- GRÁFICOS -->
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px">
+  <div class="metrics-main-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px">
     <!-- Horas por dia -->
-    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px">
+    <div class="metrics-panel" style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px">
       <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px">⏱ Horas estudadas</div>
       <div style="font-size:12px;color:var(--text3);margin-bottom:16px" id="lblHoras"></div>
       <div id="chartHoras"></div>
     </div>
     <!-- Análise por matéria -->
-    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px">
+    <div class="metrics-panel" style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px">
       <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px">🎯 Análise por matéria</div>
       <div style="font-size:12px;color:var(--text3);margin-bottom:16px" id="lblQuestoes"></div>
       <canvas id="chartQuestoes" height="140"></canvas>
@@ -362,16 +375,16 @@
   </div>
 
   <!-- RANKING DE MATÉRIAS + ESTUDOS DO DIA -->
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+  <div class="metrics-secondary-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
 
     <!-- Distribuição por Matéria (Pizza) -->
-    <div id="pizzaShareCard" class="shareable-chart-card" role="button" tabindex="0" onclick="abrirPopupDistribuicaoMateria()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirPopupDistribuicaoMateria();}" title="Abrir versão vertical para print" style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px">
+    <div id="pizzaShareCard" class="metrics-panel shareable-chart-card" role="button" tabindex="0" onclick="abrirPopupDistribuicaoMateria()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirPopupDistribuicaoMateria();}" title="Abrir versão vertical para print" style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px">
         <div style="font-size:14px;font-weight:700;color:var(--text)">📚 Distribuição por Matéria</div>
         <div style="font-size:10px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;color:var(--accent)">PRINT</div>
       </div>
       <div style="font-size:12px;color:var(--text3);margin-bottom:16px" id="lblPizza">Tempo estudado</div>
-      <div style="display:flex;align-items:center;gap:20px">
+      <div class="metrics-pizza-layout" style="display:flex;align-items:center;gap:20px">
         <div style="flex-shrink:0;width:200px;height:200px"><canvas id="chartPizza"></canvas></div>
         <div id="pizzaLegend" style="flex:1;max-height:210px;overflow-y:auto"></div>
       </div>

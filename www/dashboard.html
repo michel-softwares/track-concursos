@@ -1529,6 +1529,334 @@
       color: var(--red);
       font-weight: 800;
     }
+
+    @media (max-width: 1320px), (max-height: 760px) {
+      .main {
+        padding: 22px 18px;
+      }
+
+      .page-header {
+        margin-bottom: 18px;
+        gap: 16px;
+      }
+
+      .page-title {
+        font-size: 20px;
+        letter-spacing: 0;
+      }
+
+      .page-subtitle,
+      .header-date {
+        font-size: 11px;
+      }
+
+      .stats-grid {
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .stat-card {
+        padding: 13px 14px 14px;
+        border-radius: 10px;
+      }
+
+      .stat-icon {
+        font-size: 17px;
+        margin-bottom: 7px;
+      }
+
+      .stat-value {
+        font-size: 20px;
+        margin-bottom: 2px;
+      }
+
+      .stat-label {
+        font-size: 10px;
+        letter-spacing: 0.6px;
+        line-height: 1.25;
+      }
+
+      .lower-grid,
+      .bottom-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+      }
+
+      .dashboard-crono-card {
+        order: -1;
+        overflow: hidden;
+      }
+
+      .dashboard-crono-card .card-header,
+      .table-card .card-header {
+        padding: 12px 14px;
+      }
+
+      .card-title {
+        font-size: 13px;
+      }
+
+      .card-sub {
+        font-size: 11px;
+      }
+
+      .dashboard-crono-card #cronoGrid[data-dashboard-mode="weekly"] {
+        display: grid !important;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(126px, 1fr);
+        grid-template-columns: none !important;
+        gap: 8px !important;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 8px 10px 10px !important;
+        scroll-snap-type: x proximity;
+      }
+
+      .dashboard-crono-card #cronoGrid[data-dashboard-mode="weekly"] > div {
+        min-width: 126px;
+        scroll-snap-align: start;
+      }
+
+      .dashboard-crono-card #cronoGrid[data-dashboard-mode="weekly"] > div:only-child {
+        min-width: 100%;
+        padding: 12px 14px !important;
+        margin: 0 !important;
+        min-height: 0 !important;
+        flex-direction: row !important;
+        text-align: left !important;
+        justify-content: flex-start !important;
+        gap: 12px !important;
+      }
+
+      .dashboard-crono-card #cronoGrid[data-dashboard-mode="weekly"] > div:only-child > span:first-child {
+        font-size: 24px !important;
+      }
+
+      .dashboard-crono-card #cronoGrid[data-dashboard-mode="weekly"] > div:only-child > span {
+        max-width: none !important;
+      }
+
+      .dashboard-crono-card #cronoGrid[data-dashboard-mode="weekly"] > div:only-child > button {
+        margin-left: auto;
+        flex-shrink: 0;
+      }
+
+      .dashboard-crono-card #cronoGrid[data-dashboard-mode="weekly"] > div > div:first-child {
+        padding: 4px 8px !important;
+      }
+
+      .dashboard-crono-card #cronoGrid[data-dashboard-mode="weekly"] > div > div:last-child {
+        min-height: 46px !important;
+        padding: 5px 6px !important;
+      }
+
+      .dashboard-crono-card #cronoGrid[data-dashboard-mode="weekly"] span {
+        font-size: 10px !important;
+      }
+
+      .dashboard-crono-card #cronoGrid[data-dashboard-mode="cycle"] {
+        padding: 8px 10px 10px !important;
+      }
+
+      .dashboard-crono-card #cronoGrid[data-dashboard-mode="cycle"] > div:first-child {
+        margin: 4px 0 !important;
+        padding-right: 0 !important;
+      }
+
+      .dashboard-crono-card #cronoGrid[data-dashboard-mode="cycle"] > div:first-child > div[style*="position:absolute"] {
+        display: none !important;
+      }
+
+      .dashboard-crono-card #cronoGrid[data-dashboard-mode="cycle"] > div:first-child > div[style*="display:flex"] {
+        display: grid !important;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(210px, 250px);
+        gap: 8px !important;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-bottom: 2px;
+      }
+
+      .dashboard-crono-card .crono-dash-row {
+        min-height: 54px;
+        align-items: center;
+        padding: 7px 8px !important;
+      }
+
+      .dashboard-crono-card .crono-dash-name {
+        font-size: 11px !important;
+        line-height: 1.2 !important;
+      }
+
+      .dashboard-crono-card .crono-dash-time {
+        padding: 5px 8px !important;
+        font-size: 10px !important;
+      }
+
+      .dashboard-crono-card #cronoGrid[data-dashboard-mode="smart"] .smart-dash-shell {
+        padding: 8px 10px 10px;
+      }
+
+      .dashboard-crono-card #cronoGrid[data-dashboard-mode="smart"] .smart-day-card {
+        padding: 8px;
+      }
+
+      .dashboard-crono-card #cronoGrid[data-dashboard-mode="smart"] .smart-day-items {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(220px, 280px);
+        overflow-x: auto;
+        overflow-y: hidden;
+        gap: 8px;
+        padding-bottom: 2px;
+      }
+
+      .dashboard-crono-card #cronoGrid[data-dashboard-mode="smart"] .smart-day-item {
+        grid-template-columns: minmax(0, 1fr);
+        align-content: space-between;
+        min-height: 128px;
+        padding: 8px;
+      }
+
+      .dashboard-crono-card #cronoGrid[data-dashboard-mode="smart"] .smart-topic {
+        font-size: 11px;
+      }
+
+      .dashboard-crono-card #cronoGrid[data-dashboard-mode="smart"] .smart-meta,
+      .dashboard-crono-card #cronoGrid[data-dashboard-mode="smart"] .smart-pill {
+        font-size: 9px;
+      }
+
+      .dashboard-crono-card #cronoGrid[data-dashboard-mode="smart"] .smart-question-box {
+        margin-top: 6px;
+        padding: 6px 7px;
+      }
+
+      .dashboard-crono-card #cronoGrid[data-dashboard-mode="smart"] .smart-question-title {
+        font-size: 7px;
+        margin-bottom: 5px;
+      }
+
+      .dashboard-crono-card #cronoGrid[data-dashboard-mode="smart"] .smart-start {
+        width: 100%;
+        padding: 6px 8px;
+        font-size: 10px;
+      }
+
+      .dashboard-crono-card #faixaSection {
+        padding: 0 10px 10px !important;
+      }
+
+      .dashboard-crono-card #faixaSection > div {
+        display: grid !important;
+        grid-template-columns: minmax(180px, 1fr) minmax(220px, 1.2fr);
+        align-items: center;
+        gap: 8px 12px !important;
+        padding-top: 9px !important;
+      }
+
+      .dashboard-crono-card #faixaFrase {
+        font-size: 11px !important;
+        line-height: 1.35 !important;
+        padding: 7px 9px !important;
+      }
+
+      .dashboard-crono-card #semanaCompletaBox {
+        grid-column: 1 / -1;
+        padding: 7px 9px !important;
+      }
+
+      .dashboard-weekly-card > div[style*="padding:12px 16px"] {
+        padding: 10px 12px !important;
+      }
+
+      #weeklyChartsGrid {
+        gap: 10px !important;
+      }
+
+      #weeklyChartsGrid > div {
+        min-height: 190px !important;
+        padding: 10px !important;
+      }
+
+      #weeklyChartsGrid > div > div[style*="height:180px"] {
+        height: 116px !important;
+      }
+
+      #weeklyDaysStrip {
+        gap: 6px !important;
+        margin-top: 10px !important;
+      }
+
+      .weekly-day-cell {
+        padding: 8px 4px;
+      }
+
+      .dashboard-side-stack {
+        gap: 14px !important;
+      }
+
+      #dashProvaResumo {
+        max-height: 260px !important;
+      }
+
+      .prova-stat-row {
+        padding: 8px 10px;
+        font-size: 12px;
+      }
+
+      .prova-group-header {
+        padding: 10px 10px 5px;
+      }
+
+      .prova-group-label,
+      .prova-group-title,
+      .prova-group-pts {
+        font-size: 10px;
+      }
+
+      th {
+        font-size: 10px;
+        letter-spacing: 0.7px;
+        padding: 8px 10px;
+      }
+
+      td {
+        font-size: 11px;
+        padding: 7px 10px;
+      }
+
+      .prog-stack {
+        min-width: 124px;
+      }
+
+      .prog-line {
+        grid-template-columns: 54px minmax(34px, 1fr) auto;
+        gap: 5px;
+      }
+
+      .prog-kind {
+        font-size: 9px;
+      }
+
+      .prog-text {
+        font-size: 10px;
+      }
+    }
+
+    @media (max-width: 1120px) {
+      .stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      #weeklyChartsGrid {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+
+      .dashboard-crono-card #faixaSection > div {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
   </style>
   <link rel="stylesheet" href="theme.css">
 </head>
@@ -1757,7 +2085,7 @@
       <div class="alert-tags" id="alertTags"></div>
     </div>
     <div class="lower-grid">
-      <div class="table-card fade-in">
+      <div class="table-card fade-in dashboard-materias-card">
         <div class="card-header">
           <div>
             <div class="card-title">Matérias</div>
@@ -1787,7 +2115,7 @@
           </tbody>
         </table>
       </div>
-      <div class="history-card fade-in">
+      <div class="history-card fade-in dashboard-crono-card">
         <div class="card-header">
           <div class="card-title">📅 Cronograma semanal</div>
           <button onclick="abrirModalCrono()"
@@ -1829,7 +2157,7 @@
       </div>
     </div>
     <div class="bottom-grid">
-      <div class="table-card fade-in">
+      <div class="table-card fade-in dashboard-weekly-card">
         <div class="card-header">
           <div class="card-title">📊 Estudo semanal - semana atual</div>
         </div>
@@ -1858,7 +2186,7 @@
         </div>
       </div>
 
-      <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="dashboard-side-stack" style="display:flex;flex-direction:column;gap:20px">
         <!-- PAINEL DA PROVA -->
         <div class="table-card fade-in" id="cardProva" style="cursor:pointer; transition: transform 0.2s"
           onclick="abrirModalConfigProva()">
@@ -3500,6 +3828,7 @@
     function renderCrono() {
       var grid = document.getElementById('cronoGrid');
       if (!grid) return;
+      grid.setAttribute('data-dashboard-mode', 'weekly');
       grid.innerHTML = '';
 
       var hasItems = false;
