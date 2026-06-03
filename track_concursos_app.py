@@ -826,6 +826,117 @@ def _restore_logos_from_payload(data):
         print(f'[Track Concursos] Erro ao restaurar logos do perfil: {exc}')
 
 
+def _capture_track_storage_from_webview():
+    if not _window:
+        return {}
+
+    known_keys = [f'ct_{key}' for key in PROFILE_ARRAY_KEYS]
+    known_keys.extend(['ct_backup_nome', 'ct_profile_genero'])
+    known_js = json.dumps(known_keys, ensure_ascii=False)
+    script = f"""
+    (() => {{
+      const out = {{}};
+      const addKey = (key) => {{
+        if (!key || typeof key !== 'string' || !key.startsWith('ct_')) return;
+        try {{
+          const value = localStorage.getItem(key);
+          if (value !== null && value !== undefined) out[key] = String(value);
+        }} catch (e) {{}}
+      }};
+
+      try {{
+        for (let i = 0; i < localStorage.length; i++) addKey(localStorage.key(i));
+      }} catch (e) {{}}
+
+      {known_js}.forEach(addKey);
+
+      try {{
+        if (window.CT && typeof CT._buildStateSignature === 'function') {{
+          const parsed = JSON.parse(CT._buildStateSignature() || '{{}}');
+          Object.keys(parsed || {{}}).forEach(key => {{
+            if (key && key.startsWith('ct_') && parsed[key] != null && out[key] == null) {{
+              out[key] = String(parsed[key]);
+            }}
+          }});
+        }}
+      }} catch (e) {{}}
+
+      return out;
+    }})();
+    """
+    try:
+        raw = _window.evaluate_js(script)
+    except Exception:
+        return {}
+
+    if not isinstance(raw, dict):
+        return {}
+
+    return {str(key): str(value) for key, value in raw.items() if str(key).startswith('ct_')}
+
+
+def _storage_snapshot_has_meaningful_data(snapshot):
+    ignored = {'ct_backup_nome', 'ct_profile_genero'}
+    for key, value in snapshot.items():
+        if key in ignored:
+            continue
+        text = str(value or '').strip()
+        if text and text not in ('[]', '{}', 'null'):
+            return True
+    return False
+
+
+def _pre_update_storage_backup_exists():
+    backup_dir = os.path.join(BACKUP_DIR, 'pre-update-1.0.5')
+    if not os.path.isdir(backup_dir):
+        return False
+    try:
+        return any(name.lower().endswith('.json') for name in os.listdir(backup_dir))
+    except Exception:
+        return False
+
+
+def _save_pre_update_storage_backup():
+    if _pre_update_storage_backup_exists():
+        return None
+
+    snapshot = _capture_track_storage_from_webview()
+    if not _storage_snapshot_has_meaningful_data(snapshot):
+        return None
+
+    payload = _default_backup_payload()
+    payload['versao'] = '1.0-pre-update-localstorage'
+    payload['exportadoEm'] = _now_iso()
+    payload['backupTipo'] = 'pre-update-1.0.5-localstorage'
+    payload['appVersion'] = APP_VERSION
+    payload['rawLocalStorage'] = snapshot
+
+    for key in PROFILE_ARRAY_KEYS:
+        storage_key = f'ct_{key}'
+        value = snapshot.get(storage_key)
+        if not value:
+            continue
+        try:
+            parsed = json.loads(value)
+        except Exception:
+            continue
+        if isinstance(parsed, list):
+            payload[key] = parsed
+
+    main_storage_keys = {f'ct_{key}' for key in PROFILE_ARRAY_KEYS}
+    aux = {}
+    for key, value in snapshot.items():
+        if key in main_storage_keys or key in ('ct_backup_nome', 'ct_profile_genero'):
+            continue
+        aux[key] = value
+    payload['crono'] = aux
+
+    backup_dir = os.path.join(BACKUP_DIR, 'pre-update-1.0.5')
+    path = os.path.join(backup_dir, f'{_snapshot_stamp()}__localstorage-pre-clear.json')
+    _write_json_atomic(path, payload)
+    return path
+
+
 def _clear_track_local_storage():
     if not _window:
         return
@@ -902,6 +1013,9 @@ def carregar_perfil_inicial():
     try:
         manifest, profile_entry, paths = _ensure_profile_storage()
         payload = _load_profile_payload(paths)
+        pre_update_backup_path = _save_pre_update_storage_backup()
+        if pre_update_backup_path:
+            print(f'[Track Concursos] Backup pre-update do storage salvo em: {pre_update_backup_path}')
         payload, legacy_flashcards_merged = _merge_legacy_flashcards_from_webview(payload)
         if legacy_flashcards_merged:
             _persist_profile_payload(payload, 'migracao-flashcards-legado')

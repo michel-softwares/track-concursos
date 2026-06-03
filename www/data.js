@@ -2322,10 +2322,34 @@ _get(key) {
   _writeCiclo(concursoId, raw) {
     const key = this._cicloKey(concursoId);
     if (!key || !raw) return;
+    this._normalizeCicloPointer(raw);
     localStorage.setItem(key, JSON.stringify(raw));
     try {
       window.dispatchEvent(new CustomEvent('ct-cycle-updated', { detail: { concursoId, data: raw } }));
     } catch {}
+  },
+
+  _isCicloEntryPending(entry) {
+    if (!entry || entry.status === 'done' || entry.status === 'skipped') return false;
+    const target = Math.max(0, parseInt(entry.targetSeconds, 10) || 0);
+    if (target <= 0) return false;
+    const remaining = entry.remainingSeconds == null
+      ? target
+      : Math.max(0, parseInt(entry.remainingSeconds, 10) || 0);
+    return remaining > 0;
+  },
+
+  _firstCicloPendingIndex(entries) {
+    if (!Array.isArray(entries)) return -1;
+    return entries.findIndex(entry => this._isCicloEntryPending(entry));
+  },
+
+  _normalizeCicloPointer(raw) {
+    if (!raw || !Array.isArray(raw.entries)) return raw;
+    const firstPendingIdx = this._firstCicloPendingIndex(raw.entries);
+    raw.currentIndex = firstPendingIdx >= 0 ? firstPendingIdx : 0;
+    raw.currentItemId = firstPendingIdx >= 0 && raw.entries[firstPendingIdx] ? (raw.entries[firstPendingIdx].id || '') : '';
+    return raw;
   },
 
   _cicloEntryNome(entry, sessao) {
@@ -2353,14 +2377,8 @@ _get(key) {
   },
 
   _nextCicloPendingIndex(entries, fromIndex) {
-    const isPending = entry =>
-      entry &&
-      entry.status !== 'done' &&
-      entry.status !== 'skipped' &&
-      Math.max(0, parseInt(entry.targetSeconds, 10) || 0) > 0;
-
-    for (let i = fromIndex + 1; i < entries.length; i++) if (isPending(entries[i])) return i;
-    for (let i = 0; i < fromIndex; i++) if (isPending(entries[i])) return i;
+    const firstPendingIdx = this._firstCicloPendingIndex(entries);
+    if (firstPendingIdx >= 0) return firstPendingIdx;
     return Math.max(0, Math.min(fromIndex, Math.max(entries.length - 1, 0)));
   },
 

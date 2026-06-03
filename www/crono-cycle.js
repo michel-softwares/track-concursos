@@ -281,8 +281,37 @@
   function saveCycleRaw(raw) {
     var key = cycleKey();
     if (!key || key === 'ct_ciclo_') return;
-    localStorage.setItem(key, JSON.stringify(raw || {}));
-    window.dispatchEvent(new CustomEvent('ct-cycle-updated', { detail: { concursoId: getCid(), data: raw || {} } }));
+    var next = normalizeCycleRawPointer(raw || {});
+    localStorage.setItem(key, JSON.stringify(next));
+    window.dispatchEvent(new CustomEvent('ct-cycle-updated', { detail: { concursoId: getCid(), data: next } }));
+  }
+  function isCyclePendingItem(item) {
+    if (!item || item.status === 'done' || item.status === 'skipped') return false;
+    var target = Math.max(0, parseInt(item.targetSeconds, 10) || 0);
+    if (target <= 0) return false;
+    var remaining = item.remainingSeconds == null ? target : Math.max(0, parseInt(item.remainingSeconds, 10) || 0);
+    return remaining > 0;
+  }
+  function firstCyclePendingIndex(items) {
+    if (!Array.isArray(items)) return -1;
+    for (var i = 0; i < items.length; i++) {
+      if (isCyclePendingItem(items[i])) return i;
+    }
+    return -1;
+  }
+  function normalizeCyclePointer(data) {
+    if (!data || !Array.isArray(data.items)) return data || {};
+    var firstPending = firstCyclePendingIndex(data.items);
+    data.currentIndex = firstPending >= 0 ? firstPending : 0;
+    data.currentItemId = firstPending >= 0 && data.items[firstPending] ? (data.items[firstPending].id || '') : '';
+    return data;
+  }
+  function normalizeCycleRawPointer(raw) {
+    if (!raw || !Array.isArray(raw.entries)) return raw || {};
+    var firstPending = firstCyclePendingIndex(raw.entries);
+    raw.currentIndex = firstPending >= 0 ? firstPending : 0;
+    raw.currentItemId = firstPending >= 0 && raw.entries[firstPending] ? (raw.entries[firstPending].id || '') : '';
+    return raw;
   }
   function baseIdFromName(nome) {
     return 'base_' + normName(nome);
@@ -320,8 +349,7 @@
     var raw = data || {};
     var previous = loadCycleRaw();
     if (raw && raw.items && raw.items.length) {
-      var current = raw.items[raw.currentIndex];
-      raw.currentItemId = current && current.status === 'pending' && current.targetSeconds > 0 ? current.id : '';
+      normalizeCyclePointer(raw);
     }
     saveCycleRaw({
       round: Math.max(1, parseInt(raw.round, 10) || 1),
@@ -465,21 +493,18 @@
       if (currentById >= 0) data.currentIndex = currentById;
     }
     reconcileCycleCompletion(data);
-    var pendingIndexes = items.map(function (item, idx) { return item.status === 'pending' && item.targetSeconds > 0 ? idx : -1; }).filter(function (idx) { return idx >= 0; });
+    var pendingIndexes = items.map(function (item, idx) { return isCyclePendingItem(item) ? idx : -1; }).filter(function (idx) { return idx >= 0; });
     if (!pendingIndexes.length && items.some(function (item) { return item.targetSeconds > 0; })) {
       data.currentIndex = 0;
       data.currentItemId = '';
-    } else if (!items[data.currentIndex] || items[data.currentIndex].status !== 'pending' || items[data.currentIndex].targetSeconds <= 0) data.currentIndex = pendingIndexes.length ? pendingIndexes[0] : 0;
+    } else {
+      normalizeCyclePointer(data);
+    }
     if (!config.skipPersist) saveCycle(data);
     return data;
   }
   function advanceCycle(data, fromIndex) {
-    var nextIndex = -1;
-    for (var i = fromIndex + 1; i < data.items.length; i++) if (data.items[i].status === 'pending' && data.items[i].targetSeconds > 0) { nextIndex = i; break; }
-    if (nextIndex < 0) for (var j = 0; j < fromIndex; j++) if (data.items[j].status === 'pending' && data.items[j].targetSeconds > 0) { nextIndex = j; break; }
-    data.currentIndex = nextIndex >= 0 ? nextIndex : fromIndex;
-    data.currentItemId = nextIndex >= 0 && data.items[nextIndex] ? data.items[nextIndex].id : '';
-    return data;
+    return normalizeCyclePointer(data);
   }
   function formatCycleTime(segundos) {
     var s = Math.max(0, Math.floor(segundos || 0));

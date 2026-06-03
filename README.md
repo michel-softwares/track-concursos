@@ -8,12 +8,12 @@
 
 <p align="center">
   Aplicativo desktop para organizar estudos para concursos com foco em pré e pós-edital,
-  registrar sua rotina diária de estudos, revisões, simulados e análise de desempenho.
+  registrar sua rotina diária de estudos, sugerir revisões, analisar simulados e seu desempenho de estudo.
 </p>
 
 <p align="center">
-  <a href="#requisitos-para-instalacao"><img src="https://img.shields.io/badge/platform-Windows-0A84FF.svg" alt="Windows"></a>
-  <a href="#instalacao"><img src="https://img.shields.io/badge/instala%C3%A7%C3%A3o-via%20Release-2ea44f.svg" alt="Instalação via Release"></a>
+  <a href="#requisitos-para-instalacao"><img src="https://img.shields.io/badge/platform-Windows%2010%20e%2011-0A84FF.svg" alt="Windows 10 e 11"></a>
+  <a href="#instalacao"><img src="https://img.shields.io/badge/instala%C3%A7%C3%A3o-via%20instalador%20.exe-2ea44f.svg" alt="Instalação via instalador .exe"></a>
   <a href="https://www.youtube.com/watch?v=YrqFyPrqRSQ"><img src="https://img.shields.io/badge/TUTORIAL-YouTube-FF0000?logo=youtube&logoColor=white" alt="Tutorial no YouTube"></a>
   <a href="https://github.com/michel-softwares/track-concursos/releases/tag/v1.0.5"><img src="https://img.shields.io/badge/status-v1.0.5-6C63FF.svg" alt="Status"></a>
   <a href="#licenca-de-uso"><img src="https://img.shields.io/badge/licen%C3%A7a-uso%20pessoal-red.svg" alt="Licença Proprietária"></a>
@@ -35,87 +35,27 @@
 
 **Track Concursos** é um aplicativo desktop criado para organizar a rotina de estudos para concursos públicos, desde o planejamento do pré-edital até a análise pós-prova, reunindo organização do seu material de estudo, execução e acompanhamento de desempenho em uma única experiência local e gratuita.
 
-## Apoie o projeto
-
-O **Track Concursos** é gratuito para uso pessoal.
-
-Se ele foi útil para você, considere apoiar o projeto com uma doação via Pix ou adquirindo um **Edital Premium** feito por mim, já estruturado para uso dentro do aplicativo.
-
-### Contato
-
-- WhatsApp: [falar comigo](https://api.whatsapp.com/send?phone=5589981383459&text=Ol%C3%A1,%20estou%20interessado%20em%20um%20Edital%20Premium%20para%20o%20Track%20Concursos)
-- E-mail: `michel.araujo.py@gmail.com`
-- Chave Pix: `michelaraujo100@gmail.com`
-
-QR Code Pix
-
-<p>
-  <img src="www/assets/qrcode-pix.png" alt="QR Code Pix" width="300">
-</p>
-
----
-
 ## Sumário
 
-- [Apoie o projeto](#apoie-o-projeto)
-- [Visão Geral](#visao-geral)
 - [Por Que Este Projeto Existe](#por-que-este-projeto-existe)
 - [Principais Funcionalidades](#principais-funcionalidades)
 - [Manual de uso inicial](#manual-de-uso-inicial)
-- [Requisitos para Instalação](#requisitos-para-instalacao)
-- [Instalação](#instalacao)
-- [Como Abrir o Programa](#como-abrir-o-programa)
+  - [Requisitos para Instalação](#requisitos-para-instalação)
+  - [Instalação](#instalação)
+  - [Como Abrir o Programa](#como-abrir-o-programa)
 - [Estrutura do Projeto](#estrutura-do-projeto)
 - [Dados e Portabilidade](#dados-e-portabilidade)
-- [Licença de Uso](#licenca-de-uso)
+- [Licença de Uso](#licença-de-uso)
 - [Sobre o Desenvolvimento](#sobre-o-desenvolvimento)
-- [Solução de Problemas](#solucao-de-problemas)
-
----
-
-<h2 id="visao-geral">Visão Geral</h2>
-
-O Track Concursos foi criado para ser o centro da sua preparação. Aqui, cada concurso vira um projeto completo de estudo, com conteúdo programático organizado, ciclo de estudos, painel da prova, revisões, simulados e métricas que ajudam você a enxergar com clareza onde está evoluindo e onde ainda precisa melhorar.
-
-Com ele, é possível:
-
-- cadastrar concursos em pré-edital, pós-edital ou já realizados
-- organizar matérias, tópicos e subtópicos automaticamente com auxílio de prompts para ferramentas de IA
-- escolher entre ciclo de estudos ou cronograma semanal
-- registrar horas, questões, revisões, sessões de estudo e analisar todos essas métricas semanal, mensal e anualmente
-- configurar o painel da prova com quantidade de questões e pesos
-- lançar simulados com cálculo automático de nota de acordo com seu Painel de Prova
-- analisar desempenho geral e por matéria
-- importar estruturas prontas via Edital Premium
-- usar perfis separados no mesmo computador sem misturar dados
-- criar flashcards ou importá-los via .CSV ou .JSON / ferramenta de Flashcards criada especialmente para ser compatível com Cards e Quizzes (questões comentadas) criados pelo NotebookLM, mas que também é compatível com Anki
-
-> [!TIP]
-> Utilize a extensão "NotebookLM Quiz Exporter" para exportar facilmente Cards e Quizzes criado pelo NOTEBOOK LM no formato .CSV e .JSON compatíveis com o sistema de Flashcards do Track Concursos
-> Entre no grupo do Telegram para ter acesso a Editais Premium gratuitos.
-> Entre em contato se quiser um em específico.
+- [Solução de Problemas](#solução-de-problemas)
+- [Apoie o projeto](#apoie-o-projeto)
 
 ---
 
 ## Por Que Este Projeto Existe
 
-Como concurseiro, eu sei que a nossa preparação para concursos costuma ficar espalhada entre PDFs, cronômetros, planilhas, cadernos e plataformas de questões. O Track Concursos nasceu para reunir essas camadas em um único ambiente organizado, reduzindo a fragmentação e permitindo um acompanhamento mais claro da jornada, inclusive com acesso instantâneo aos seus materiais de estudo.
+Esse projeto propõe uma solução gratuita para o planejamento dos estudos para concursos públicos que costuma ficar espalhado entre várias planilhas diferentes. Com o **Track Concursos** você reúne todos os seus estudos para concursos públicos em um só lugar, ainda permite uma análise detalhada do seu desempenho e o acompanhamento de concursos que foram já realizados.
 
-Ele centraliza:
-
-- planejamento do edital com apoio de inteligência artificial para organizar o conteúdo programático
-- rotina diária de estudo com ciclo de estudos
-- registro de horas estudadas e questões, com análise dos pontos fortes e fracos
-- revisões periódicas
-- flashcards com baralhos criados automaticamente de acordo com seu edital
-- simulados com uma área de análise de dados específica
-- histórico de resultados, desde reprovações até aprovações e nomeações
-
-> [!TIP]
-> Com o Painel da Prova preenchido adequadamente e realizando simulados no mesmo formato do edital,
-> a sua nota é calculada automaticamente. O modo CESPE/CEBRASPE também está disponível.
-
----
 
 ## Principais Funcionalidades
 
@@ -123,42 +63,39 @@ Ele centraliza:
 
 Cada concurso pode armazenar:
 
-- instituição, banca, cargo e data da prova
-- status de pré-edital, pós-edital ou realizado
+- instituição, banca, cargo, salário, quantidade de vagas, link para o edital oficial e data da prova
+- status de pré-edital, pós-edital ou concurso já realizado
 - matérias, tópicos e subtópicos
-- progresso por cobertura de edital
+- materiais linkados tópico por tópico para fácil acesso
+- análise progresso por cobertura de edital
 - histórico de aprovação, reprovação e classificação
 
 ### 2. Ciclo de estudos e cronograma semanal
 
-O programa suporta dois modelos de planejamento:
+O programa conta cronogramas de estudos inteligentes, que analisam o painel da prova do concurso para entender as matérias de maior prioridade da prova e o desempenho do usuário em tempo real para estimar em quanto tempo cobrirá todo o edital de acordo com o ritmo de estudo diário e horário disponível. 
+Existem dois modelos de planejamento:
 
-- **Ciclo de Estudos**: ideal para rotinas imprevisíveis, com sequência contínua de matérias e metas de tempo
-- **Cronograma Semanal**: ideal para quem prefere organizar os estudos por dias fixos
+- **Ciclo de Estudos**: baseado no método muito conhecido do mentor especialista em concursos públicos e Auditor Fiscal Alexandre Meirelles. Esse modelo é ideal para rotinas imprevisíveis de pouco tempo disponível para estudos, com sequência contínua de matérias e metas de tempo
+- **Cronograma Semanal**: ideal para quem prefere organizar os estudos por dias fixos e seguir um calendário de estudos. Esse modelo sugere de forma inteligente tópicos para o usuário estudar e prioriza matérias com maior peso durante todo o calendário até a finalização do edital.
 
-### 3. Cronômetro, pomodoro e lançamentos manuais
+### 3. Cronômetro, pomodoro e lançamentos manuais de estudos
 
 O app permite registrar estudo por meio de:
 
-- cronômetro inteligente
+- cronômetro regressivo
 - Pomodoro clássico
 - cronômetro livre
 - lançamentos manuais de horas e questões
 
 ### 4. Revisões e progresso por tópico
 
-Ao concluir um tópico, o usuário pode acompanhar:
-
-- revisões atrasadas
-- revisões do dia
-- revisões futuras
-- progresso geral dentro do edital
+Ao concluir o estudo de um tópico, o usuário pode marcar dias para revisões futuras. O Cronograma Inteligente também sugere automaticamente tópicos com baixo rendimento de acertos em questões e simulados recentes para uma revisão pesada, permitindo que o usuário esteja atento aos seus pontos fracos.
 
 ### 5. Simulados com análise aprofundada
 
-Os simulados podem ser lançados manualmente ou calculados automaticamente a partir do Painel da Prova. A área de Simulados oferece:
+Os acertos dos seus simulados podem ser registrados manualmente e vão mostrar sua nota automaticamente a partir das informações registradas no Painel da Prova. A área de Simulados oferece estatísticas precisas como:
 
-- evolução da nota
+- sua evolução da nota
 - comparação com o simulado anterior
 - comparação com a média geral
 - raio-x por matéria
@@ -166,63 +103,41 @@ Os simulados podem ser lançados manualmente ou calculados automaticamente a par
 
 ### 6. Edital Premium
 
-O programa suporta importação de estruturas prontas em JSON, incluindo:
+**Editais Premium são estruturas completas para determinados concursos (possuem todos os tipos de informações necessárias para o usuário começar a estudar sem perder tempo como edital com todo conteúdo programático da prova verticalizado, painel de prova preenchido, materiais de estudos linkados e etc)**. O programa suporta importação de estruturas prontas em JSON, incluindo:
 
-- matérias
-- tópicos e subtópicos
+- matérias, tópicos e subtópicos 
 - painel da prova
+- informações do edital como vagas, salário, cargo, banca, link do edital
 - simulados vinculados
 - configurações estruturais do concurso
+- e também materiais linkados (videoaulas, PDFs online, links dos seus cursinhos, cadernos de questões)
 
 > [!TIP]
-> É possível importar um Edital Premium Completaço, com seus materiais (livros, PDFs, etc) já linkados em cada tópico!!! Fale comigo para saber mais informações.
+> É possível importar um Edital Premium completo com materiais linkados tópico por tópico, acesse a aba de Editais Premium da aplicação e pesquise por Editais Premium Completos. Você também pode encontrar no site https://track-concursos.github.io/#/editais 
 
 ### 7. Perfis separados e backups locais
 
-Mais de uma pessoa pode usar o programa no mesmo computador sem misturar:
+Mais de uma pessoa pode usar o programa no mesmo computador sem misturar os dados e estatísticas, a aplicação conta com a criação de Perfis e cada um possui sua estrutura de dados separada.
 
-- concursos
-- estatísticas
-- backups
-- preferências do perfil
-
+Todos os arquivos são salvos localmente e arquivos de perfis e backup ficam em pastas separadas da pasta principal onde a aplicação é instalada, portanto é perfeitamente seguro instalar outras versões por cima sem perder os Perfis com estatísticas do usuário.
 
 ---
 
-## Manual de uso inicial
-
-Um fluxo comum dentro do Track Concursos é:
-
-1. Criar um novo concurso em `Meus Concursos`.
-2. Cadastrar manualmente ou importar a estrutura do edital por meio de um Edital Premium.
-3. Escolher entre ciclo de estudos e cronograma semanal.
-4. Configurar o Painel da Prova.
-5. Linkar seu material de estudo, incluindo PDFs locais ou links da internet em matérias, tópicos e subtópicos.
-6. Registrar suas horas estudadas e questões feitas.
-7. Criar e realizar simulados para acompanhar a evolução geral e por matéria.
-
----
+## Instalação
 
 <h2 id="requisitos-para-instalacao">Requisitos para Instalação</h2>
 
 Para a forma recomendada de uso, você precisa de:
 
 - Windows 10 ou Windows 11
-- Microsoft Edge WebView2 Runtime
+- Microsoft Edge WebView2 Runtime instalado
 
-O WebView2 já vem instalado em muitos computadores. Se ele não estiver presente, o instalador ou o próprio aplicativo vão avisar e orientar o download oficial.
-
-Para a instalação manual pelo código-fonte, você também precisa de:
-
-- Python 3.11 ou superior
-
----
-
-<h2 id="instalacao">Instalação</h2>
+O WebView2 já vem instalado em muitos computadores. Se ele não estiver presente no seu, o instalador ou o próprio aplicativo vão avisar e orientar o download oficial. Baixe aqui: https://go.microsoft.com/fwlink/p/?LinkId=2124703
 
 ### Tutorial em vídeo
 
-Veja o tutorial no youtube para fácil instalação e como usar a aplicação
+Veja o tutorial no youtube para fácil instalação e como usar a aplicação. 
+*PS: o tutorial contempla a instalação da versão 1.0.1 mas ainda segue o mesmo padrão, basta baixar e instalar a versão mais atual disponível.*
 
 <p align="center">
   <a href="https://www.youtube.com/watch?v=YrqFyPrqRSQ">
@@ -234,87 +149,26 @@ Veja o tutorial no youtube para fácil instalação e como usar a aplicação
   <a href="https://www.youtube.com/watch?v=YrqFyPrqRSQ"><strong>Assistir tutorial de instalação no YouTube</strong></a>
 </p>
 
-Este passo a passo foi pensado para quem nunca usou GitHub antes.
 
-> [!IMPORTANT]
-> A forma recomendada de instalação agora é pelo instalador `.exe` disponível na área de Releases.
+### 1. Baixando o instalador pelo site
 
-### 1. Baixar o instalador pela Release
+1. Entre no site da aplicação Track-Concursos.github.io 
+2. Clique no botão `baixar versão mais atual`.
+3. O arquivo `TrackConcursos-Setup-[versão atual].exe` será baixado, atenção se o seu navegador alertar que não é seguro o download de um programa desconhecido ignore e escolha baixar o arquivo. Todo código-fonte da aplicação está disponível aqui para análise e é seguro, possui centenas de downloads.
 
-1. Entre na página do repositório no GitHub.
-2. Abra a área de `Releases`.
-3. Baixe o arquivo `TrackConcursos-Setup.exe`.
-4. Aguarde o download terminar.
+### 2. Executando o instalador
 
-### 2. Executar o instalador
-
-1. Vá até a pasta `Downloads` do seu computador.
-2. Dê duplo clique em `TrackConcursos-Setup.exe`.
+1. Vá até a pasta onde seu arquivo foi baixado.
+2. Dê duplo clique em `TrackConcursos-Setup-[versão atual].exe`. Atenção, o Windows pode bloquear a execução do instalador por não ter assinatura, basta clicar em `Mais Informações` e `Executar Mesmo Assim`
 3. Siga as etapas do assistente até concluir a instalação.
 4. Abra o programa pelo atalho criado no menu Iniciar ou na Área de Trabalho.
 
-### 3. Se o Windows mostrar aviso de segurança
-
-Como a versão atual é distribuída sem assinatura digital paga, o Windows pode exibir mensagens como:
-
-- `O Windows protegeu o computador`
-- `Unknown publisher`
-
-Se isso acontecer:
-
-1. Clique em `Mais informações`.
-2. Clique em `Executar assim mesmo`.
-
-### 4. Se o WebView2 não estiver instalado
-
-O aplicativo usa o **Microsoft Edge WebView2 Runtime** para renderizar a interface.
-
-Se ele não estiver presente no computador:
-
-- o instalador pode avisar
-- o app também pode avisar na primeira execução
-
-Nesse caso, instale o componente oficial da Microsoft e abra o programa novamente:
-
-- [Microsoft Edge WebView2 Runtime](https://go.microsoft.com/fwlink/p/?LinkId=2124703)
-
-### 5. Instalação alternativa pelo código-fonte
-
-Se você preferir não usar o instalador, também pode rodar o projeto manualmente:
-
-1. Baixe o projeto pelo GitHub usando `Code` > `Download ZIP`.
-2. Extraia os arquivos do programa.
-3. Instale o Python 3.11 ou superior, marcando `Add Python to PATH`.
-4. Abra a pasta do projeto em um terminal.
-5. Rode o comando abaixo:
-
-```powershell
-python -m pip install pywebview
-```
-
-6. Abra o programa com:
-
-```powershell
-pythonw "Track Concursos.pyw"
-```
-
----
 
 ## Como Abrir o Programa
 
-Se você instalou pela Release:
+Se você instalou o programa através do instalador:
 
-- abra o atalho `Track Concursos` criado pelo instalador
-
-Se estiver usando a versão manual:
-
-- dê duplo clique em `Track Concursos.pyw`
-
-Ou, pelo terminal:
-
-```powershell
-pythonw "Track Concursos.pyw"
-```
+- abra o atalho `Track Concursos` criado pelo instalador na sua área de trabalho
 
 ---
 
@@ -369,16 +223,6 @@ O app limpa snapshots antigos automaticamente ao salvar: mantém sempre os 20
 mais recentes e também 1 snapshot por dia dos últimos 30 dias. A limpeza atua
 somente em arquivos `.json` dentro da pasta `snapshots` de cada perfil.
 
-Na instalação manual, os dados continuam locais e podem ficar na própria pasta do projeto, principalmente em:
-
-- `profiles/`
-- `backups/`
-
-Na prática:
-
-- no modo instalado, os dados ficam separados da pasta do programa
-- no modo manual/portátil, a pasta do projeto continua concentrando os dados locais
-
 ---
 
 
@@ -404,9 +248,9 @@ O projeto foi idealizado por mim e desenvolvido com apoio de ferramentas de inte
 Tecnologias utilizadas:
 
 - Linguagens: HTML, CSS, JavaScript e Python
-- Claude Sonnet 4.5: utilizado no início do projeto
-- Antigravity Gemini 3 Flash e Gemini 3.1 Pro: utilizados em grande parte do desenvolvimento
-- Codex GPT-5.4 e 5.5: utilizado em correções, melhorias e na finalização do projeto
+- Claude Sonnet 4.5: utilizado no início do projeto [1.0.0]
+- Antigravity Gemini 3 Flash e Gemini 3.1 Pro: utilizados em grande parte do desenvolvimento inicial [1.0.0 a 1.0.1]
+- openAI Codex GPT-5.4 e 5.5: utilizado em correções, melhorias e nas novas atualizações [1.0.1 - versões atuais]
 
 No processo de empacotamento da versão Windows, o projeto também utiliza:
 
@@ -415,67 +259,31 @@ No processo de empacotamento da versão Windows, o projeto também utiliza:
 
 ---
 
-## Solução de Problemas
 
-### `O Windows protegeu o computador`
+## Apoie o projeto
 
-Isso pode acontecer porque a versão atual ainda não possui assinatura digital paga.
+O **Track Concursos** é gratuito para uso pessoal. 
 
-Faça assim:
+Se ele foi útil para você peço que deixe uma Star no repositório, isso me incentiva a continuar com atualizações. Se você deseja que o projeto se expanda para outras plataformas como mobile ou web, considere apoiar via PIX para viabilizar esses projetos.
 
-1. Clique em `Mais informações`.
-2. Clique em `Executar assim mesmo`.
+### Contato
 
-### O navegador não conclui o download do instalador
+- WhatsApp: [falar comigo](https://api.whatsapp.com/send?phone=5589981383459&text=Ol%C3%A1,%20estou%20interessado%20em%20um%20Edital%20Premium%20para%20o%20Track%20Concursos)
+- E-mail: `michel.araujo.py@gmail.com`
+- Chave Pix: `michelaraujo100@gmail.com`
 
-Alguns navegadores podem interromper o download por reputação baixa do arquivo. O código-fonte está aberto aqui no github e não oferece risco algum.
+QR Code Pix
 
-Alternativas:
-
-- tentar baixar novamente e escolher manter o arquivo, quando essa opção aparecer
-- Ir nos seus downloads procurar o arquivo e renomear para Track Concursos.exe e executá-lo
-
-
-### O app avisou que falta WebView2
-
-Instale o componente oficial da Microsoft:
-
-- [Baixar WebView2 Runtime](https://go.microsoft.com/fwlink/p/?LinkId=2124703)
-
-Depois abra o programa novamente.
-
-### `python` não é reconhecido como comando
-
-- reinstale o Python marcando `Add Python to PATH`
-
-### `No module named webview`
-
-Rode:
-
-```powershell
-python -m pip install pywebview
-```
-
-### `A janela abre em branco`
-
-Verifique se:
-
-- o WebView2 Runtime está instalado
-- a pasta `www/` está na mesma pasta do programa, no modo manual
-
-### `O launcher .pyw não abriu`
-
-Tente:
-
-```powershell
-pythonw "Track Concursos.pyw"
-```
+<p>
+  <img src="www/assets/qrcode-pix.png" alt="QR Code Pix" width="300">
+</p>
 
 ---
 
-## Contato e comunidade
 
-Sugestões, feedbacks, avisos de bugs e dúvidas são sempre bem-vindos. Também estou disponível para tirar dúvidas e auxiliar no uso do programa no grupo do Telegram.
+## Comunidade
+
+Sugestões, feedbacks, avisos de bugs e dúvidas são sempre bem-vindos. Também estou disponível para tirar dúvidas e auxiliar no uso do programa no grupo do Telegram. Sinta-se à vontade para pedirem estruturas de concursos específico prontas, disponibilizo gratuitamente.
 
 - [Grupo no Telegram](https://t.me/+nlYaAYBFTYs4YTYx)
 

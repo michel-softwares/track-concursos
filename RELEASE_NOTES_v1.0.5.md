@@ -11,7 +11,7 @@
 
 
 
-### Mudanças
+### Modificado
 - Aba Ajuda reformulada. Agora mostra guias sincronizados com o site https://track-concursos.github.io/#/guias
 - `QUEST` virou `Caderno de Questões`; `VIDEO` virou `Videoaula`.
 - Cadernos do Qconcursos e Tec Concursos, assim como videoaulas passaram a usar logos próprios.
@@ -40,6 +40,7 @@
 - Delay no timer do cronômetro ao minimizar o app foi corrigido.
 - Card lateral do concurso ganhou layout global fixo para manter logo, banca, cargo/salário e cobertura organizados em todas as abas, incluindo Ajuda.
 - Flashcards, baralhos e histórico de revisão agora entram no backup do perfil e preservam dados legados da 1.0.4 durante a migração.
+- Atualização 1.0.5 cria um backup pre-update do storage local antes da limpeza/migração, permitindo recuperar flashcards e dados antigos em casos extremos.
 - Atualização da biblioteca premium agora força nova leitura dos detalhes `.txt`.
 
 ### Planejado

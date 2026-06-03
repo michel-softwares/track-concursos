@@ -88,6 +88,8 @@
   .caderno-label { max-width:78px; min-height:18px; font-size:8px; line-height:1.12; font-weight:700; color:var(--text3); letter-spacing:0; text-align:center; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow-wrap:anywhere; }
   .caderno-add { width:28px; height:28px; border-radius:50%; background:var(--bg3); border:1px dashed var(--border2); display:flex; align-items:center; justify-content:center; font-size:14px; color:var(--text3); cursor:pointer; transition:all 0.15s; }
   .caderno-add:hover { border-color:var(--accent); color:var(--accent); background:rgba(79,142,247,0.08); }
+  .caderno-manage { width:28px; height:28px; border-radius:50%; background:rgba(79,142,247,0.08); border:1px solid rgba(79,142,247,0.28); display:flex; align-items:center; justify-content:center; font-size:16px; color:var(--accent); cursor:pointer; transition:all 0.15s; }
+  .caderno-manage:hover { border-color:var(--accent); background:rgba(79,142,247,0.16); transform:translateY(-1px); }
 
   /* CONTENT */
   .content { padding:24px 32px; }
@@ -1300,7 +1302,8 @@ function materialChipHtml(cad, mode, scope = {}) {
   const labelClass = isMateria ? 'caderno-label' : 'chip-label';
   const name = materialDisplayName(cad);
   const title = [name, cad && cad.url].filter(Boolean).join(' - ');
-  return `<div class="${chipClass}" ${materialOpenAttrs(cad)} title="${escapeHtml(title)}">
+  const manageAttrs = isMateria ? ` oncontextmenu="event.preventDefault();event.stopPropagation();abrirMateriaisDoItem('', '')"` : '';
+  return `<div class="${chipClass}" ${materialOpenAttrs(cad)}${manageAttrs} title="${escapeHtml(title)}">
     <div class="${iconClass}">${materialIconHtml(cad)}${materialToggleButtonHtml(cad, scope)}</div>
     <div class="${labelClass}">${escapeHtml(name)}</div>
   </div>`;
@@ -1582,6 +1585,7 @@ function renderCadernos() {
   const cadernos = m.cadernos || [];
   const el = document.getElementById('cadernos-materia');
   el.innerHTML = cadernos.map((cad, idx) => materialChipHtml(cad, 'materia', { idx })).join('') +
+    (cadernos.length ? `<div class="caderno-manage" title="Gerenciar materiais da matéria" onclick="event.stopPropagation();abrirMateriaisDoItem('', '')">&#8942;</div>` : '') +
     `<div class="caderno-add" title="Adicionar caderno" onclick="event.stopPropagation();abrirModalCaderno(null,null,true)">＋</div>`;
 }
 
@@ -2768,15 +2772,19 @@ function toggleMaterialEstudado(tid, sid, idx, manterModal = false) {
 }
 
 async function abrirCaderno(event, url, rotulo) {
-  if (event) event.stopPropagation();
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  const tipo = String(rotulo || '').trim().toUpperCase();
   const info = CT._safeMaterialUrlInfo
-    ? CT._safeMaterialUrlInfo(url, { allowInternalFlash: rotulo === 'FLASH' })
+    ? CT._safeMaterialUrlInfo(url, { allowInternalFlash: tipo === 'FLASH' })
     : { ok: true, url };
   if (!info.ok) {
     alert('Link bloqueado por segurança:\n' + (info.reason || 'URL inválida.'));
     return;
   }
-  if (rotulo === 'FLASH') {
+  if (tipo === 'FLASH' && info.internal) {
     window.location.href = info.url;
   } else {
     window.open(info.url, '_blank', 'noopener');

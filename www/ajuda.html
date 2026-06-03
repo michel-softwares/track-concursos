@@ -548,7 +548,7 @@
         </div>
         <div class="dev-badges" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span class="dev-badge" style="color:var(--accent2);border-color:rgba(124,92,252,0.3)">powered by Antigravity Gemini</span>
-          <a class="release-note-card" href="release-notes-v1.0.5.html" onclick="event.stopPropagation()">Notas da atualização v1.0.5</a>
+          <a class="release-note-card" href="https://github.com/michel-softwares/track-concursos/releases/tag/v1.0.5" target="_blank" rel="noopener" onclick="openReleaseNotes(event)">Notas da atualização v1.0.5</a>
         </div>
       </div>
     </div>
@@ -661,6 +661,23 @@ function copyPixKey(event) {
     'Chave PIX copiada',
     'michelaraujo100@gmail.com pronta para colar.'
   );
+}
+
+async function openReleaseNotes(event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  const url = 'https://github.com/michel-softwares/track-concursos/releases/tag/v1.0.5';
+  try {
+    if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.open_external_url === 'function') {
+      await window.pywebview.api.open_external_url(url);
+      return;
+    }
+  } catch (e) {
+    console.warn('Erro ao abrir release externa:', e);
+  }
+  window.open(url, '_blank', 'noopener');
 }
 // ── CARREGAR ESTRELAS DO GITHUB ──────────
 (async function fetchGitHubStars() {
