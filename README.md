@@ -40,21 +40,20 @@
 - [Por Que Este Projeto Existe](#por-que-este-projeto-existe)
 - [Principais Funcionalidades](#principais-funcionalidades)
 - [Manual de uso inicial](#manual-de-uso-inicial)
-  - [Requisitos para Instalação](#requisitos-para-instalação)
   - [Instalação](#instalação)
   - [Como Abrir o Programa](#como-abrir-o-programa)
 - [Estrutura do Projeto](#estrutura-do-projeto)
 - [Dados e Portabilidade](#dados-e-portabilidade)
 - [Licença de Uso](#licença-de-uso)
 - [Sobre o Desenvolvimento](#sobre-o-desenvolvimento)
-- [Solução de Problemas](#solução-de-problemas)
 - [Apoie o projeto](#apoie-o-projeto)
+- [Contato e comunidade](#comunidade)
 
 ---
 
 ## Por Que Este Projeto Existe
 
-Esse projeto propõe uma solução gratuita para o planejamento dos estudos para concursos públicos que costuma ficar espalhado entre várias planilhas diferentes. Com o **Track Concursos** você reúne todos os seus estudos para concursos públicos em um só lugar, ainda permite uma análise detalhada do seu desempenho e o acompanhamento de concursos que foram já realizados.
+Este projeto propõe uma solução gratuita para o planejamento de estudos para concursos públicos, os quais costumam ficar espalhados entre várias planilhas diferentes. Com o **Track Concursos**, você reúne todos os seus estudos em um só lugar, além de contar com uma análise detalhada do seu desempenho e o acompanhamento de concursos que já foram realizados.
 
 
 ## Principais Funcionalidades
