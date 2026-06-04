@@ -66,10 +66,10 @@ Cada concurso pode armazenar:
 - status de pré-edital, pós-edital ou concurso já realizado
 - matérias, tópicos e subtópicos
 - materiais linkados tópico por tópico para fácil acesso
-- análise progresso por cobertura de edital
-- histórico de aprovação, reprovação e classificação
+- análise de progresso por cobertura de edital
+- histórico de aprovação, reprovação e classificação CR nos concursos que já realizou
 
-### 2. Ciclo de estudos e cronograma semanal
+### 2. Ciclo de estudos e cronograma agendado
 
 O programa conta cronogramas de estudos inteligentes, que analisam o painel da prova do concurso para entender as matérias de maior prioridade da prova e o desempenho do usuário em tempo real para estimar em quanto tempo cobrirá todo o edital de acordo com o ritmo de estudo diário e horário disponível. 
 Existem dois modelos de planejamento:
@@ -282,7 +282,7 @@ QR Code Pix
 
 ## Comunidade
 
-Sugestões, feedbacks, avisos de bugs e dúvidas são sempre bem-vindos. Também estou disponível para tirar dúvidas e auxiliar no uso do programa no grupo do Telegram. Sinta-se à vontade para pedirem estruturas de concursos específico prontas, disponibilizo gratuitamente.
+Sugestões, feedbacks, avisos de bugs e dúvidas são sempre bem-vindos. Também estou disponível para tirar dúvidas e auxiliar no uso do programa no grupo do Telegram. Sinta-se à vontade para pedirem estruturas de concursos específicos prontas, disponibilizarei gratuitamente.
 
 - [Grupo no Telegram](https://t.me/+nlYaAYBFTYs4YTYx)
 
