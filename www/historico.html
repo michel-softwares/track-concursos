@@ -80,6 +80,18 @@
   .stat-card.yellow::before{background:var(--yellow);}
   .stat-card.orange::before{background:var(--orange);}
   .stat-icon{font-size:18px;margin-bottom:10px;display:block;}
+  .metrics-stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px 20px;text-align:center;}
+  .metrics-stat-main{display:flex;align-items:center;justify-content:center;gap:7px;min-height:28px;margin-bottom:5px;}
+  .metrics-stat-icon{--tc-stat-icon-current:var(--tc-stat-icon-fill);display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:0 0 22px;color:var(--text3);}
+  :root[data-theme="light"] .metrics-stat-icon{--tc-stat-icon-current:var(--tc-stat-icon-line);}
+  .metrics-stat-icon::before{content:"";display:block;width:22px;height:22px;background:currentColor;-webkit-mask-image:var(--tc-stat-icon-current);mask-image:var(--tc-stat-icon-current);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain;}
+  .metrics-stat-icon[data-stat-icon="timer"]{--tc-stat-icon-line:url("assets/remix-stats/timer-line.svg");--tc-stat-icon-fill:url("assets/remix-stats/timer-fill.svg");}
+  .metrics-stat-icon[data-stat-icon="questions"]{--tc-stat-icon-line:url("assets/remix-stats/list-check-3.svg");--tc-stat-icon-fill:url("assets/remix-stats/list-check-3.svg");}
+  .metrics-stat-icon[data-stat-icon="target"]{--tc-stat-icon-line:url("assets/remix-stats/target-line.svg");--tc-stat-icon-fill:url("assets/remix-stats/target-fill.svg");}
+  .metrics-stat-icon[data-stat-icon="target-color"]::before{background:transparent url("assets/custom-icons/target-color.svg") center/contain no-repeat;-webkit-mask-image:none;mask-image:none;}
+  .metrics-stat-icon[data-stat-icon="task"]{--tc-stat-icon-line:url("assets/remix-stats/task-line.svg");--tc-stat-icon-fill:url("assets/remix-stats/task-fill.svg");}
+  .metrics-stat-value{font-family:var(--mono);font-size:20px;font-weight:700;line-height:1;}
+  .metrics-stat-label{font-size:12px;color:var(--text3);margin-top:4px;}
   .stat-val{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--text);line-height:1;}
   .stat-label{font-size:12px;color:var(--text3);margin-top:5px;}
   .stat-delta{font-size:12px;font-weight:700;margin-top:3px;}
@@ -93,6 +105,17 @@
   .shareable-chart-card{cursor:pointer;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
   .shareable-chart-card:hover{transform:translateY(-1px);border-color:rgba(79,142,247,.45);box-shadow:0 18px 42px rgba(0,0,0,.22)}
   .shareable-chart-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .metrics-panel-title{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px;}
+  .metrics-panel-icon,.metrics-inline-icon{--metrics-icon-current:var(--metrics-icon-fill);display:inline-flex;align-items:center;justify-content:center;color:var(--accent);flex:0 0 auto;}
+  :root[data-theme="light"] .metrics-panel-icon,:root[data-theme="light"] .metrics-inline-icon{--metrics-icon-current:var(--metrics-icon-line);}
+  .metrics-panel-icon{width:18px;height:18px;}
+  .metrics-inline-icon{width:14px;height:14px;vertical-align:-2px;}
+  .metrics-panel-icon::before,.metrics-inline-icon::before{content:"";display:block;width:100%;height:100%;background:currentColor;-webkit-mask-image:var(--metrics-icon-current);mask-image:var(--metrics-icon-current);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain;}
+  .metrics-panel-icon[data-metrics-icon="timer"]{--metrics-icon-line:url("assets/remix-stats/timer-line.svg");--metrics-icon-fill:url("assets/remix-stats/timer-fill.svg");}
+  .metrics-panel-icon[data-metrics-icon="stacked-chart"]{--metrics-icon-line:url("assets/remix-stats/stacked-chart-line.svg");--metrics-icon-fill:url("assets/remix-stats/stacked-chart-fill.svg");color:var(--accent2);}
+  .metrics-panel-icon[data-metrics-icon="pie-chart"]{--metrics-icon-line:url("assets/remix-stats/pie-chart-line.svg");--metrics-icon-fill:url("assets/remix-stats/pie-chart-fill.svg");color:var(--green);}
+  .metrics-inline-icon[data-metrics-icon="camera-3"]{--metrics-icon-line:url("assets/remix-stats/camera-3-line.svg");--metrics-icon-fill:url("assets/remix-stats/camera-3-fill.svg");}
+  .metrics-print-label{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;color:var(--accent);}
   .chart-card.full{grid-column:1/-1;}
   .chart-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
   .chart-title{font-size:14px;font-weight:700;color:var(--text);}
@@ -262,6 +285,17 @@
   .today-vertical-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;position:relative;z-index:1}
   .today-vertical-metric{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:13px 14px;min-height:72px;display:flex;flex-direction:column;justify-content:center}
   .today-vertical-metric.wide{grid-column:1/-1}
+  .today-vertical-study-block{margin-top:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.075);border-radius:16px;padding:13px 14px;position:relative;z-index:1}
+  .today-vertical-study-title{font-size:10px;font-weight:900;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+  .today-vertical-study-layout{display:grid;grid-template-columns:112px minmax(0,1fr);gap:13px;align-items:center}
+  .today-vertical-chart{width:112px;height:112px;position:relative}
+  .today-vertical-study-list{display:flex;flex-direction:column;gap:0;min-width:0}
+  .today-vertical-study-row{display:grid;grid-template-columns:10px minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+  .today-vertical-study-row:last-child{border-bottom:0}
+  .today-vertical-study-dot{width:9px;height:9px;border-radius:3px}
+  .today-vertical-study-name{font-size:10px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .today-vertical-study-time{font-family:var(--mono);font-size:10px;font-weight:900;color:#b8c3ec}
+  .today-vertical-study-pct{font-family:var(--mono);font-size:10px;font-weight:900;text-align:right;width:30px}
   @keyframes todayFlash{
     0%{box-shadow:0 0 0 0 rgba(255,255,255,0)}
     35%{box-shadow:0 0 0 999px rgba(255,255,255,0.08)}
@@ -309,11 +343,13 @@
   <nav class="nav">
     <div class="nav-label">Menu</div>
     <div class="nav-item" onclick="location.href='concursos.html'" style="cursor:pointer"><span class="icon"><img src="assets/michel-m-icon.png" alt="" style="width:18px;height:18px;object-fit:contain;display:block"></span> Meus Concursos</div>
-    <div class="nav-item" onclick="location.href='dashboard.html'" style="cursor:pointer"><span class="icon">🏠</span> Dashboard</div>
-    <div class="nav-item" onclick="location.href='revisoes.html'" style="cursor:pointer"><span class="icon">🔁</span> Revisões <span class="nav-badge" id="revBadge" style="display:none">0</span></div>
-    <div class="nav-item active" onclick="location.href='historico.html'" style="cursor:pointer"><span class="icon">📈</span> Métricas</div>
-    <div class="nav-item" onclick="location.href='simulados.html'" style="cursor:pointer"><span class="icon">🏆</span> Simulados</div>
-    <div class="nav-item" onclick="location.href='ajuda.html'" style="cursor:pointer"><span class="icon">❓</span> Ajuda</div>
+    <div class="nav-item" onclick="location.href='dashboard.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="dashboard" aria-hidden="true"></span> Dashboard</div>
+    <div class="nav-item" id="navCronogramaInteligente" onclick="location.href='cronograma_inteligente.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="cronograma" aria-hidden="true"></span> Cronograma Inteligente</div>
+    <div class="nav-item" onclick="location.href='revisoes.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="revisoes" aria-hidden="true"></span> Revisões <span class="nav-badge" id="revBadge" style="display:none">0</span></div>
+    <div class="nav-item" id="navFlashcardsDashboard" onclick="sessionStorage.setItem('ct_dashboard_tab','flashcards');location.href='dashboard.html#flashcards'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="flashcards" aria-hidden="true"></span> Flashcards <span class="nav-badge" id="flashTabBadge" style="display:none">0</span></div>
+    <div class="nav-item active" onclick="location.href='historico.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="historico" aria-hidden="true"></span> Métricas</div>
+    <div class="nav-item" onclick="location.href='simulados.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="simulados" aria-hidden="true"></span> Simulados</div>
+    <div class="nav-item" onclick="location.href='ajuda.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="ajuda" aria-hidden="true"></span> Ajuda</div>
   </nav>
   <div style="margin:0 12px 8px;text-align:center">
         <a href="ajuda.html" style="text-decoration:none">
@@ -343,7 +379,7 @@
   <!-- HEADER -->
   <div class="page-header">
     <div>
-      <div class="page-title">📈 Métricas</div>
+      <div class="page-title"><span class="tc-heading-icon tc-nav-icon" data-nav-icon="historico" aria-hidden="true"></span>Métricas</div>
       <div class="page-sub" id="histSub">Carregando...</div>
     </div>
     <div class="header-controls">
@@ -361,13 +397,13 @@
   <div class="metrics-main-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px">
     <!-- Horas por dia -->
     <div class="metrics-panel" style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px">
-      <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px">⏱ Horas estudadas</div>
+      <div class="metrics-panel-title"><span class="metrics-panel-icon" data-metrics-icon="timer" aria-hidden="true"></span>Horas estudadas</div>
       <div style="font-size:12px;color:var(--text3);margin-bottom:16px" id="lblHoras"></div>
       <div id="chartHoras"></div>
     </div>
     <!-- Análise por matéria -->
     <div class="metrics-panel" style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px">
-      <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px">🎯 Análise por matéria</div>
+      <div class="metrics-panel-title"><span class="metrics-panel-icon" data-metrics-icon="stacked-chart" aria-hidden="true"></span>Análise por matéria</div>
       <div style="font-size:12px;color:var(--text3);margin-bottom:16px" id="lblQuestoes"></div>
       <canvas id="chartQuestoes" height="140"></canvas>
       <div id="analiseMateriasResumo" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px"></div>
@@ -380,8 +416,8 @@
     <!-- Distribuição por Matéria (Pizza) -->
     <div id="pizzaShareCard" class="metrics-panel shareable-chart-card" role="button" tabindex="0" onclick="abrirPopupDistribuicaoMateria()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirPopupDistribuicaoMateria();}" title="Abrir versão vertical para print" style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px">
-        <div style="font-size:14px;font-weight:700;color:var(--text)">📚 Distribuição por Matéria</div>
-        <div style="font-size:10px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;color:var(--accent)">PRINT</div>
+        <div class="metrics-panel-title" style="margin-bottom:0"><span class="metrics-panel-icon" data-metrics-icon="pie-chart" aria-hidden="true"></span>Distribuição por Matéria</div>
+        <div class="metrics-print-label">PRINT <span class="metrics-inline-icon" data-metrics-icon="camera-3" aria-hidden="true"></span></div>
       </div>
       <div style="font-size:12px;color:var(--text3);margin-bottom:16px" id="lblPizza">Tempo estudado</div>
       <div class="metrics-pizza-layout" style="display:flex;align-items:center;gap:20px">
@@ -399,7 +435,7 @@
           <div style="font-size:14px;font-weight:700;color:var(--text)">Estudos do dia</div>
           <div style="font-size:12px;color:var(--text3);margin-top:4px" id="todaySummarySub">Resumo do dia atual</div>
         </div>
-        <button id="todayShareBtn" class="today-share-btn" type="button" title="Abrir versão vertical para print">PRINT 📷</button>
+        <button id="todayShareBtn" class="today-share-btn" type="button" title="Abrir versão vertical para print">PRINT <span class="metrics-inline-icon" data-metrics-icon="camera-3" aria-hidden="true"></span></button>
       </div>
       <div class="today-summary-grid">
         <div class="today-panel">
@@ -486,7 +522,7 @@ const cId = sessionStorage.getItem('ct_concurso_ativo');
 if (!cId) location.href = 'concursos.html';
 
 let _janela = 0;
-let _chartHoras = null, _chartQuestoes = null, _chartPizza = null, _chartPizzaShare = null, _chartTodayHours = null, _chartTodayQuestions = null;
+let _chartHoras = null, _chartQuestoes = null, _chartPizza = null, _chartPizzaShare = null, _chartTodayHours = null, _chartTodayQuestions = null, _chartTodayVerticalHours = null;
 let _chartDayHours = null, _chartDayQuestions = null;
 let _pizzaShareState = null;
 let _todayShareState = null;
@@ -1000,7 +1036,7 @@ async function shareTodaySummary() {
   }
 }
 
-function prepararEstadoEstudosDia(c, hojeKey, totalSegHoje, statsHoje, sessoesHoje) {
+function prepararEstadoEstudosDia(c, hojeKey, totalSegHoje, statsHoje, sessoesHoje, horasItems = []) {
   const faixa = getFaixaAtualMetricas(c.id);
   return {
     concurso: c.nome || 'Meu concurso',
@@ -1010,12 +1046,49 @@ function prepararEstadoEstudosDia(c, hojeKey, totalSegHoje, statsHoje, sessoesHo
     questoes: statsHoje.resolvidas || 0,
     acertosPct: statsHoje.pct,
     sessoes: sessoesHoje.length || 0,
+    horasItems: horasItems.map(item => ({
+      label: item.label,
+      seconds: item.value,
+      value: Number((item.value / 3600).toFixed(2)),
+      pct: item.pct,
+      color: item.color
+    })),
     faixa
   };
 }
 
 function fecharPopupEstudosDia() {
   document.getElementById('todayVerticalOverlay')?.remove();
+  if (_chartTodayVerticalHours) {
+    _chartTodayVerticalHours.destroy();
+    _chartTodayVerticalHours = null;
+  }
+}
+
+function renderizarGraficoPopupEstudosDia(state) {
+  const canvas = document.getElementById('todayVerticalHoursChart');
+  if (!canvas || !state || !state.horasItems || !state.horasItems.length) return;
+  if (_chartTodayVerticalHours) _chartTodayVerticalHours.destroy();
+  _chartTodayVerticalHours = new Chart(canvas.getContext('2d'), {
+    type: 'doughnut',
+    data: {
+      labels: state.horasItems.map(item => item.label),
+      datasets: [{
+        data: state.horasItems.map(item => item.value),
+        backgroundColor: state.horasItems.map(item => item.color),
+        borderColor: '#0d0f14',
+        borderWidth: 3,
+        hoverOffset: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '58%',
+      plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      animation: { duration: 0 }
+    }
+  });
 }
 
 function abrirPopupEstudosDia() {
@@ -1023,6 +1096,16 @@ function abrirPopupEstudosDia() {
   const state = _todayShareState;
   if (!state) return;
   fecharPopupEstudosDia();
+  const horasRows = state.horasItems && state.horasItems.length
+    ? state.horasItems.slice(0, 5).map(item => `
+      <div class="today-vertical-study-row">
+        <div class="today-vertical-study-dot" style="background:${item.color}"></div>
+        <div class="today-vertical-study-name">${escapeHtml(item.label)}</div>
+        <div class="today-vertical-study-time">${formatStudyTime(item.seconds)}</div>
+        <div class="today-vertical-study-pct" style="color:${item.color}">${item.pct}%</div>
+      </div>
+    `).join('')
+    : '<div class="materia-share-empty" style="padding:18px 12px">Nenhuma sessão registrada hoje.</div>';
   const overlay = document.createElement('div');
   overlay.id = 'todayVerticalOverlay';
   overlay.className = 'materia-share-overlay';
@@ -1059,6 +1142,15 @@ function abrirPopupEstudosDia() {
             <div class="materia-share-stat-label">Sessões de estudo</div>
           </div>
         </div>
+        <div class="today-vertical-study-block">
+          <div class="today-vertical-study-title">Horas por matéria hoje</div>
+          ${state.horasItems && state.horasItems.length ? `
+            <div class="today-vertical-study-layout">
+              <div class="today-vertical-chart"><canvas id="todayVerticalHoursChart"></canvas></div>
+              <div class="today-vertical-study-list">${horasRows}</div>
+            </div>
+          ` : horasRows}
+        </div>
       </div>
       <div class="materia-share-actions">
         <button type="button" onclick="fecharPopupEstudosDia()">Fechar</button>
@@ -1070,6 +1162,7 @@ function abrirPopupEstudosDia() {
     if (event.target === overlay) fecharPopupEstudosDia();
   });
   document.body.appendChild(overlay);
+  renderizarGraficoPopupEstudosDia(state);
 }
 
 async function copiarPrintEstudosDia() {
@@ -1547,15 +1640,17 @@ function render() {
   const segTotal  = CT.totalSegundos(todasSessoes);
 
   document.getElementById('statsGlobais').innerHTML = [
-    { icon:'⏱', val: CT.formatarTempo(segTotal)||'0h',    label:'Horas totais',        color:'var(--accent)' },
-    { icon:'📝', val: qAll.resolvidas||0,                  label:'Questões no total',   color:'var(--yellow)' },
-    { icon:'🎯', val: qAll.pct!=null?qAll.pct+'%':'—',    label:'Taxa de acertos',     color:pctColor(qAll.pct) },
-    { icon:'✅', val: estudados+'/'+topicos.length,        label:'Tópicos concluídos',  color:'var(--accent2)' },
+    { icon:'timer',     val: CT.formatarTempo(segTotal)||'0h', label:'Horas totais',       color:'var(--accent)',  iconColor:'var(--accent)' },
+    { icon:'questions', val: qAll.resolvidas||0,               label:'Questões no total',  color:'var(--yellow)',  iconColor:'var(--accent2)' },
+    { icon:'target-color', val: qAll.pct!=null?qAll.pct+'%':'—',  label:'Taxa de acertos',    color:pctColor(qAll.pct), iconColor:'var(--green)' },
+    { icon:'task',      val: estudados+'/'+topicos.length,     label:'Tópicos concluídos', color:'var(--accent2)', iconColor:'var(--green)' },
   ].map(s=>`
-    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px 20px;text-align:center">
-      <div style="font-size:22px;margin-bottom:6px">${s.icon}</div>
-      <div style="font-family:var(--mono);font-size:20px;font-weight:700;color:${s.color}">${s.val}</div>
-      <div style="font-size:12px;color:var(--text3);margin-top:4px">${s.label}</div>
+    <div class="metrics-stat-card">
+      <div class="metrics-stat-main">
+        <span class="metrics-stat-icon" data-stat-icon="${s.icon}" aria-hidden="true" style="color:${s.iconColor}"></span>
+        <div class="metrics-stat-value" style="color:${s.color}">${escapeHtml(s.val)}</div>
+      </div>
+      <div class="metrics-stat-label">${escapeHtml(s.label)}</div>
     </div>`).join('');
 
   // Labels subheader
@@ -1789,7 +1884,6 @@ function render() {
   const questoesHoje = todasQuestoes.filter(q => q.data === hojeKey);
   const totalSegHoje = CT.totalSegundos(sessoesHoje);
   const statsHoje = CT.calcStats(questoesHoje);
-  _todayShareState = prepararEstadoEstudosDia(c, hojeKey, totalSegHoje, statsHoje, sessoesHoje);
   const colorByMateria = new Map();
   ranking.forEach((m, i) => colorByMateria.set(m.nome, paletteColors[i % paletteColors.length]));
   const horasHojeByMateria = materias.map((m, i) => {
@@ -1801,6 +1895,7 @@ function render() {
       pct: totalSegHoje > 0 ? Math.round((segMateria / totalSegHoje) * 100) : 0
     };
   }).filter(item => item.value > 0);
+  _todayShareState = prepararEstadoEstudosDia(c, hojeKey, totalSegHoje, statsHoje, sessoesHoje, horasHojeByMateria);
   const questoesHojeItens = [
     { label: 'Certas', value: statsHoje.acertos || 0, color: theme.green, pct: statsHoje.resolvidas > 0 ? Math.round(((statsHoje.acertos || 0) / statsHoje.resolvidas) * 100) : 0 },
     { label: 'Erradas', value: statsHoje.erros || 0, color: theme.red, pct: statsHoje.resolvidas > 0 ? Math.round(((statsHoje.erros || 0) / statsHoje.resolvidas) * 100) : 0 }

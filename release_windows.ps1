@@ -6,7 +6,10 @@ param(
     [string]$PfxPath,
     [string]$PfxPassword,
     [string]$TimestampUrl = "http://timestamp.digicert.com",
-    [string]$SignToolPath
+    [string]$SignToolPath,
+    [switch]$SkipSmokeTest,
+    [ValidateSet("CxFreeze", "PyInstaller")]
+    [string]$Packager = "CxFreeze"
 )
 
 $ErrorActionPreference = "Stop"
@@ -115,7 +118,65 @@ function Sign-Artifact {
     }
 }
 
-& $BuildScript -PythonVersion $PythonVersion -Clean:$Clean
+function Test-ReleaseExecutable {
+    param([string]$FilePath)
+
+    if (-not (Test-Path -LiteralPath $FilePath -PathType Leaf)) {
+        throw "Executavel de release nao encontrado: $FilePath"
+    }
+
+    $beforeIds = @{}
+    Get-Process -Name "TrackConcursos" -ErrorAction SilentlyContinue | ForEach-Object {
+        $beforeIds[[int]$_.Id] = $true
+    }
+
+    Write-Host "Testando abertura do executavel de release..."
+    $process = $null
+    try {
+        $process = Start-Process -FilePath $FilePath -WorkingDirectory (Split-Path -Parent $FilePath) -PassThru -ErrorAction Stop
+        Start-Sleep -Seconds 5
+
+        if (-not (Test-Path -LiteralPath $FilePath -PathType Leaf)) {
+            throw "O executavel desapareceu apos a tentativa de abertura. Release abortada."
+        }
+
+        $launched = Get-Process -Name "TrackConcursos" -ErrorAction SilentlyContinue |
+            Where-Object { -not $beforeIds.ContainsKey([int]$_.Id) }
+
+        if (-not $launched) {
+            throw "O executavel nao permaneceu em execucao no teste de release."
+        }
+
+        Write-Host "Smoke test do executavel aprovado."
+    }
+    catch {
+        if (-not (Test-Path -LiteralPath $FilePath -PathType Leaf)) {
+            throw "Falha critica: o Windows removeu ou bloqueou o executavel durante o teste. Release abortada. Detalhe: $($_.Exception.Message)"
+        }
+        throw
+    }
+    finally {
+        Get-Process -Name "TrackConcursos" -ErrorAction SilentlyContinue |
+            Where-Object { -not $beforeIds.ContainsKey([int]$_.Id) } |
+            Stop-Process -Force -ErrorAction SilentlyContinue
+    }
+}
+
+& $BuildScript -PythonVersion $PythonVersion -Clean:$Clean -Packager $Packager
+
+$ExePath = Join-Path $ProjectRoot "dist\\TrackConcursos\\TrackConcursos.exe"
+if (-not (Test-Path -LiteralPath $ExePath -PathType Leaf)) {
+    throw "Executavel compilado nao encontrado: $ExePath"
+}
+
+if ($Sign) {
+    $ResolvedSignTool = Resolve-SignToolPath -PreferredPath $SignToolPath
+    Sign-Artifact -FilePath $ExePath -ResolvedSignToolPath $ResolvedSignTool
+}
+
+if (-not $SkipSmokeTest) {
+    Test-ReleaseExecutable -FilePath $ExePath
+}
 
 $InnoCompiler = Resolve-InnoCompilerPath
 & $InnoCompiler $InstallerScript
@@ -123,7 +184,6 @@ if ($LASTEXITCODE -ne 0) {
     throw "Falha ao compilar o instalador."
 }
 
-$ExePath = Join-Path $ProjectRoot "dist\\TrackConcursos\\TrackConcursos.exe"
 $SetupPath = Get-ChildItem (Join-Path $ProjectRoot "installer\\output") -Filter "TrackConcursos-Setup*.exe" |
     Sort-Object LastWriteTime -Descending |
     Select-Object -First 1 -ExpandProperty FullName
@@ -133,8 +193,6 @@ if (-not $SetupPath) {
 }
 
 if ($Sign) {
-    $ResolvedSignTool = Resolve-SignToolPath -PreferredPath $SignToolPath
-    Sign-Artifact -FilePath $ExePath -ResolvedSignToolPath $ResolvedSignTool
     Sign-Artifact -FilePath $SetupPath -ResolvedSignToolPath $ResolvedSignTool
 }
 

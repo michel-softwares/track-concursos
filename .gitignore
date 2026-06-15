@@ -45,3 +45,6 @@ tools/
 # Workspaces locais de testes PDF/IA
 pdf_ai_prompt_workspace_test/
 pdf_ai_workspace_test/
+
+# Relatórios e notas locais de IA
+/Avisos-De-Mudanças-PWA.md

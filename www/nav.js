@@ -1,5 +1,5 @@
 (function() {
-  const APP_VERSION = '1.0.5';
+  const APP_VERSION = '1.0.6';
   const GITHUB_REPO = 'michel-softwares/track-concursos';
   const RELEASES_URL = `https://github.com/${GITHUB_REPO}/releases/latest`;
   const RELEASE_CHECK_CACHE_KEY = 'ct_release_check_cache';
@@ -21,12 +21,84 @@
 
   // Detecta qual página está ativa pelo nome do arquivo
   const currentPage = window.location.pathname.split('/').pop() || 'concursos.html';
+  const NAV_ICON_PATH = 'assets/remix-nav/';
+  const NAV_ICON_FILES = {
+    dashboard: 'home-4',
+    cronograma: 'compass-3',
+    revisoes: 'check-double',
+    flashcards: 'device-recover',
+    historico: 'bar-chart-2',
+    simulados: 'file-list-2',
+    ajuda: 'information',
+  };
 
   let latestRelease = null;
   let releaseCheckStarted = false;
   let sidebarConcursoObserver = null;
   let sidebarConcursoFrame = 0;
   let sidebarConcursoRendering = false;
+
+  function ensureNavIconStyles() {
+    if (document.getElementById('tc-nav-icon-style')) return;
+
+    const style = document.createElement('style');
+    style.id = 'tc-nav-icon-style';
+    style.textContent = `
+      .nav-item .icon.tc-nav-icon{display:inline-flex!important;align-items:center;justify-content:center;width:20px!important;min-width:20px;height:20px;line-height:1;color:inherit;flex:0 0 20px}
+      .tc-nav-icon{--tc-nav-icon-current:var(--tc-nav-icon-fill)}
+      :root[data-theme="light"] .tc-nav-icon{--tc-nav-icon-current:var(--tc-nav-icon-line)}
+      .tc-nav-icon::before{content:"";display:block;width:18px;height:18px;background:currentColor;-webkit-mask-image:var(--tc-nav-icon-current);mask-image:var(--tc-nav-icon-current);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}
+    `;
+    document.head.appendChild(style);
+  }
+
+  function navIconHtml(key) {
+    const file = NAV_ICON_FILES[key];
+    if (!file) return '';
+    return '<span class="icon tc-nav-icon" data-nav-icon="' + key + '" aria-hidden="true"'
+      + ' style="--tc-nav-icon-line:url(&quot;' + NAV_ICON_PATH + file + '-line.svg&quot;);--tc-nav-icon-fill:url(&quot;' + NAV_ICON_PATH + file + '-fill.svg&quot;)"></span>';
+  }
+
+  function normalizeNavText(text) {
+    return String(text || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+  }
+
+  function inferNavIconKey(item) {
+    if (!item || item.closest?.('.nav') == null) return '';
+    const id = item.id || '';
+    const onclick = String(item.getAttribute('onclick') || '').toLowerCase();
+    const text = normalizeNavText(item.textContent || '');
+
+    if (id === 'navFlashcardsDashboard' || text.includes('flashcards')) return 'flashcards';
+    if (id === 'navCronogramaInteligente' || onclick.includes('cronograma_inteligente') || text.includes('cronograma inteligente')) return 'cronograma';
+    if (id === 'navDashboardOverview' || onclick.includes('dashboard.html') || /\bdashboard\b/.test(text)) return 'dashboard';
+    if (onclick.includes('revisoes.html') || text.includes('revis')) return 'revisoes';
+    if (onclick.includes('historico.html') || text.includes('metric')) return 'historico';
+    if (onclick.includes('simulados.html') || text.includes('simulados')) return 'simulados';
+    if (onclick.includes('ajuda.html') || text.includes('ajuda')) return 'ajuda';
+    return '';
+  }
+
+  function setNavItemIcon(item, key) {
+    if (!item || !NAV_ICON_FILES[key]) return;
+    const existing = item.querySelector(':scope > .icon');
+    if (existing && existing.dataset.navIcon === key) return;
+    const html = navIconHtml(key);
+    if (!html) return;
+    if (existing) existing.outerHTML = html;
+    else item.insertAdjacentHTML('afterbegin', html + ' ');
+  }
+
+  function applyProfessionalNavIcons() {
+    ensureNavIconStyles();
+    document.querySelectorAll('nav.nav .nav-item').forEach(item => {
+      const key = inferNavIconKey(item);
+      if (key) setNavItemIcon(item, key);
+    });
+  }
 
   function ensureSidebarScrollStyles() {
     if (document.getElementById('tc-sidebar-scroll-style')) return;
@@ -385,7 +457,7 @@
         flashItem.className = 'nav-item';
         flashItem.id = 'navFlashcardsDashboard';
         flashItem.style.cursor = 'pointer';
-        flashItem.innerHTML = '<span class="icon">🎴</span> Flashcards <span class="nav-badge" id="flashTabBadge" style="display:none">0</span>';
+        flashItem.innerHTML = navIconHtml('flashcards') + ' Flashcards <span class="nav-badge" id="flashTabBadge" style="display:none">0</span>';
         revItem.insertAdjacentElement('afterend', flashItem);
       }
 
@@ -661,7 +733,7 @@
         item.className = 'nav-item';
         item.id = 'navCronogramaInteligente';
         item.style.cursor = 'pointer';
-        item.innerHTML = '<span class="icon">🧭</span> Cronograma Inteligente';
+        item.innerHTML = navIconHtml('cronograma') + ' Cronograma Inteligente';
         dashboardItem.insertAdjacentElement('afterend', item);
       }
 
@@ -949,6 +1021,7 @@
   window.addEventListener('pywebviewready', checkLatestReleaseWithApi);
   ensureCronogramaNavItem();
   ensureFlashcardsNavItem();
+  applyProfessionalNavIcons();
   ensureSidebarConcursoClickable();
   refreshSidebarConcursoInfo();
   stabilizeSidebarConcursoInfo();
@@ -963,6 +1036,7 @@
   // </CT_DEV_TOOLS_NAV>
   window.addEventListener('load', openPendingConcursoOptions);
   window.addEventListener('load', () => {
+    applyProfessionalNavIcons();
     refreshSidebarConcursoInfo();
     stabilizeSidebarConcursoInfo();
     normalizeSidebarConcursoLayout();

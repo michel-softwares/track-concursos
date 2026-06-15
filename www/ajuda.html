@@ -488,11 +488,13 @@
   <nav class="nav">
     <div class="nav-label">Menu</div>
     <div class="nav-item" onclick="location.href='concursos.html'" style="cursor:pointer"><span class="icon"><img src="assets/michel-m-icon.png" alt="" style="width:18px;height:18px;object-fit:contain;display:block"></span> Meus Concursos</div>
-    <div class="nav-item" onclick="location.href='dashboard.html'" style="cursor:pointer"><span class="icon">🏠</span> Dashboard</div>
-    <div class="nav-item" onclick="location.href='revisoes.html'" style="cursor:pointer"><span class="icon">🔁</span> Revisões <span class="nav-badge" id="revBadge" style="display:none">0</span></div>
-    <div class="nav-item" onclick="location.href='historico.html'" style="cursor:pointer"><span class="icon">📈</span> Métricas</div>
-    <div class="nav-item" onclick="location.href='simulados.html'" style="cursor:pointer"><span class="icon">🏆</span> Simulados</div>
-    <div class="nav-item active" onclick="location.href='ajuda.html'" style="cursor:pointer"><span class="icon">❓</span> Ajuda</div>
+    <div class="nav-item" onclick="location.href='dashboard.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="dashboard" aria-hidden="true"></span> Dashboard</div>
+    <div class="nav-item" id="navCronogramaInteligente" onclick="location.href='cronograma_inteligente.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="cronograma" aria-hidden="true"></span> Cronograma Inteligente</div>
+    <div class="nav-item" onclick="location.href='revisoes.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="revisoes" aria-hidden="true"></span> Revisões <span class="nav-badge" id="revBadge" style="display:none">0</span></div>
+    <div class="nav-item" id="navFlashcardsDashboard" onclick="sessionStorage.setItem('ct_dashboard_tab','flashcards');location.href='dashboard.html#flashcards'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="flashcards" aria-hidden="true"></span> Flashcards <span class="nav-badge" id="flashTabBadge" style="display:none">0</span></div>
+    <div class="nav-item" onclick="location.href='historico.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="historico" aria-hidden="true"></span> Métricas</div>
+    <div class="nav-item" onclick="location.href='simulados.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="simulados" aria-hidden="true"></span> Simulados</div>
+    <div class="nav-item active" onclick="location.href='ajuda.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="ajuda" aria-hidden="true"></span> Ajuda</div>
   </nav>
   <div style="margin:0 12px 8px;text-align:center">
     <div style="font-size:12px;color:var(--text3);line-height:1.6">
@@ -517,14 +519,14 @@
 
 <main class="main">
 
-  <div class="page-title">❓ Ajuda & Contato</div>
+  <div class="page-title"><span class="tc-heading-icon tc-nav-icon" data-nav-icon="ajuda" aria-hidden="true"></span>Ajuda & Contato</div>
   <div class="page-sub">Saiba como usar o Track Concursos, baixar versões oficiais e enviar feedbacks ou sugestões.</div>
 
   <!-- SOFTWARE CARD -->
   <div class="dev-card-link" title="Página oficial do projeto no GitHub" onclick="window.open('https://github.com/michel-softwares/track-concursos','_blank','noopener')">
     <div class="dev-card">
       <div class="dev-avatar" aria-hidden="true">
-        <img src="assets/logo-oficial-track-concursos.png?v=1.0.5" alt="Track Concursos">
+        <img src="assets/logo-oficial-track-concursos.png?v=1.0.6" alt="Track Concursos">
       </div>
       <div class="dev-info">
         <div class="dev-name" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -548,7 +550,7 @@
         </div>
         <div class="dev-badges" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span class="dev-badge" style="color:var(--accent2);border-color:rgba(124,92,252,0.3)">powered by Antigravity Gemini</span>
-          <a class="release-note-card" href="https://github.com/michel-softwares/track-concursos/releases/tag/v1.0.5" target="_blank" rel="noopener" onclick="openReleaseNotes(event)">Notas da atualização v1.0.5</a>
+          <a class="release-note-card" href="https://github.com/michel-softwares/track-concursos/releases/tag/v1.0.6" target="_blank" rel="noopener" onclick="openReleaseNotes(event)">Notas da atualização v1.0.6</a>
         </div>
       </div>
     </div>
@@ -668,7 +670,7 @@ async function openReleaseNotes(event) {
     event.preventDefault();
     event.stopPropagation();
   }
-  const url = 'https://github.com/michel-softwares/track-concursos/releases/tag/v1.0.5';
+  const url = 'https://github.com/michel-softwares/track-concursos/releases/tag/v1.0.6';
   try {
     if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.open_external_url === 'function') {
       await window.pywebview.api.open_external_url(url);

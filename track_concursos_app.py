@@ -16,27 +16,31 @@ from urllib.parse import urlparse
 import webview
 
 
-def resource_path(relative):
-    if hasattr(sys, '_MEIPASS'):
-        base = sys._MEIPASS
-    else:
-        base = os.path.dirname(os.path.abspath(__file__))
-    return os.path.join(base, relative)
-
-
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
-
-
-def _resource_root():
-    if hasattr(sys, '_MEIPASS'):
-        return sys._MEIPASS
-    return APP_DIR
 
 
 def _install_root():
     if getattr(sys, 'frozen', False):
         return os.path.dirname(os.path.abspath(sys.executable))
     return APP_DIR
+
+
+def _resource_root():
+    if hasattr(sys, '_MEIPASS'):
+        candidates = [sys._MEIPASS, _install_root()]
+    elif getattr(sys, 'frozen', False):
+        candidates = [_install_root(), APP_DIR]
+    else:
+        candidates = [APP_DIR]
+
+    for candidate in candidates:
+        if os.path.isdir(os.path.join(candidate, 'www')):
+            return candidate
+    return candidates[0]
+
+
+def resource_path(relative):
+    return os.path.join(_resource_root(), relative)
 
 
 def _portable_mode_enabled():
@@ -98,7 +102,7 @@ PROFILE_ARRAY_KEYS = (
 )
 PROFILE_OBJECT_KEYS = ('crono', 'logos')
 
-APP_VERSION = '1.0.5'
+APP_VERSION = '1.0.6'
 GITHUB_REPO = 'michel-softwares/track-concursos'
 GITHUB_RELEASES_URL = f'https://github.com/{GITHUB_REPO}/releases/latest'
 
@@ -1132,7 +1136,18 @@ class Api:
             parsed = urlparse(str(url or ''))
             if parsed.scheme not in ('http', 'https'):
                 raise ValueError('URL externa invalida')
-            if parsed.netloc.lower() not in ('github.com', 'www.github.com'):
+            allowed_hosts = {
+                'github.com',
+                'www.github.com',
+                'wa.me',
+                'api.whatsapp.com',
+                'web.whatsapp.com',
+                'www.whatsapp.com',
+                't.me',
+                'telegram.me',
+                'web.telegram.org',
+            }
+            if parsed.netloc.lower() not in allowed_hosts:
                 raise ValueError('dominio externo nao permitido')
 
             webbrowser.open(url, new=2)

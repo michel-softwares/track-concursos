@@ -453,7 +453,7 @@
     }
 
     .stat-card.yellow::before {
-      background: var(--yellow);
+      background: var(--green);
     }
 
     .stat-card.orange::before {
@@ -466,12 +466,96 @@
       margin-bottom: 10px;
     }
 
+    .stat-main {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 30px;
+      margin-bottom: 4px;
+    }
+
+    .stat-icon.tc-stat-icon {
+      --tc-stat-icon-current: var(--tc-stat-icon-fill);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      margin: 0;
+      color: var(--text3);
+      flex: 0 0 24px;
+    }
+
+    :root[data-theme="light"] .stat-icon.tc-stat-icon {
+      --tc-stat-icon-current: var(--tc-stat-icon-line);
+    }
+
+    .stat-icon.tc-stat-icon::before {
+      content: "";
+      display: block;
+      width: 23px;
+      height: 23px;
+      background: currentColor;
+      -webkit-mask-image: var(--tc-stat-icon-current);
+      mask-image: var(--tc-stat-icon-current);
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+      -webkit-mask-size: contain;
+      mask-size: contain;
+    }
+
+    .stat-icon[data-stat-icon="timer"] {
+      --tc-stat-icon-line: url("assets/remix-stats/timer-line.svg");
+      --tc-stat-icon-fill: url("assets/remix-stats/timer-fill.svg");
+    }
+
+    .stat-icon[data-stat-icon="questions"] {
+      --tc-stat-icon-line: url("assets/remix-stats/list-check-3.svg");
+      --tc-stat-icon-fill: url("assets/remix-stats/list-check-3.svg");
+    }
+
+    .stat-icon[data-stat-icon="target"] {
+      --tc-stat-icon-line: url("assets/remix-stats/target-line.svg");
+      --tc-stat-icon-fill: url("assets/remix-stats/target-fill.svg");
+    }
+
+    .stat-icon[data-stat-icon="target-color"]::before {
+      background: transparent url("assets/custom-icons/target-color.svg") center/contain no-repeat;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+
+    .stat-icon[data-stat-icon="file-list"] {
+      --tc-stat-icon-line: url("assets/remix-stats/file-list-2-line.svg");
+      --tc-stat-icon-fill: url("assets/remix-stats/file-list-2-fill.svg");
+    }
+
+    .stat-icon[data-stat-icon="medal"] {
+      --tc-stat-icon-line: url("assets/remix-stats/medal-line.svg");
+      --tc-stat-icon-fill: url("assets/remix-stats/medal-fill.svg");
+    }
+
+    .stat-icon[data-stat-icon="task"] {
+      --tc-stat-icon-line: url("assets/remix-stats/task-line.svg");
+      --tc-stat-icon-fill: url("assets/remix-stats/task-fill.svg");
+    }
+
+    .stat-card.blue .tc-stat-icon { color: var(--accent); }
+    .stat-card.purple .tc-stat-icon { color: var(--accent2); }
+    .stat-card.green .tc-stat-icon { color: var(--green); }
+    .stat-card.orange .tc-stat-icon { color: var(--orange); }
+    .stat-card.orange .tc-stat-icon[data-stat-icon="file-list"] { color: var(--accent); }
+    .stat-card.yellow .tc-stat-icon { color: var(--green); }
+
     .stat-value {
       font-family: var(--mono);
       font-size: 24px;
       font-weight: 700;
       color: var(--text);
-      margin-bottom: 4px;
+      margin-bottom: 0;
+      line-height: 1;
     }
 
     .stat-label {
@@ -1382,6 +1466,26 @@
       font-weight: 700;
       color: var(--text2);
       line-height: 1.3;
+      max-width: 100%;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+
+    .contest-clone-cargo {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text3);
+      line-height: 1.25;
+      margin-top: -4px;
+      max-width: 100%;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
     }
 
     .contest-clone-banca {
@@ -1389,7 +1493,7 @@
       font-weight: 700;
       color: var(--text3);
       line-height: 1.25;
-      margin-top: -6px;
+      margin-top: -5px;
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1563,6 +1667,23 @@
       .stat-icon {
         font-size: 17px;
         margin-bottom: 7px;
+      }
+
+      .stat-main {
+        min-height: 26px;
+        gap: 6px;
+        margin-bottom: 2px;
+      }
+
+      .stat-icon.tc-stat-icon {
+        width: 20px;
+        height: 20px;
+        flex-basis: 20px;
+      }
+
+      .stat-icon.tc-stat-icon::before {
+        width: 20px;
+        height: 20px;
       }
 
       .stat-value {
@@ -1871,17 +1992,16 @@
       <div class="nav-label">Menu</div>
       <div class="nav-item" onclick="location.href='concursos.html'" style="cursor:pointer"><span class="icon"><img src="assets/michel-m-icon.png" alt="" style="width:18px;height:18px;object-fit:contain;display:block"></span>
         Meus Concursos</div>
-      <div class="nav-item active" id="navDashboardOverview" onclick="showDashTab('overview')" style="cursor:pointer"><span
-          class="icon">🏠</span> Dashboard</div>
-      <div class="nav-item" onclick="location.href='revisoes.html'" style="cursor:pointer"><span class="icon">🔁</span>
+      <div class="nav-item active" id="navDashboardOverview" onclick="showDashTab('overview')" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="dashboard" aria-hidden="true"></span> Dashboard</div>
+    <div class="nav-item" id="navCronogramaInteligente" onclick="location.href='cronograma_inteligente.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="cronograma" aria-hidden="true"></span> Cronograma Inteligente</div>
+      <div class="nav-item" onclick="location.href='revisoes.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="revisoes" aria-hidden="true"></span>
         Revisões <span class="nav-badge" id="revBadge" style="display:none">0</span></div>
-      <div class="nav-item" id="navFlashcardsDashboard" onclick="showDashTab('flashcards')" style="cursor:pointer"><span
-          class="icon">🎴</span> Flashcards <span class="nav-badge" id="flashTabBadge" style="display:none">0</span></div>
-      <div class="nav-item" onclick="location.href='historico.html'" style="cursor:pointer"><span class="icon">📈</span>
+      <div class="nav-item" id="navFlashcardsDashboard" onclick="showDashTab('flashcards')" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="flashcards" aria-hidden="true"></span> Flashcards <span class="nav-badge" id="flashTabBadge" style="display:none">0</span></div>
+      <div class="nav-item" onclick="location.href='historico.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="historico" aria-hidden="true"></span>
         Métricas</div>
-      <div class="nav-item" onclick="location.href='simulados.html'" style="cursor:pointer"><span class="icon">🏆</span>
+      <div class="nav-item" onclick="location.href='simulados.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="simulados" aria-hidden="true"></span>
         Simulados</div>
-      <div class="nav-item" onclick="location.href='ajuda.html'" style="cursor:pointer"><span class="icon">❓</span>
+      <div class="nav-item" onclick="location.href='ajuda.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="ajuda" aria-hidden="true"></span>
         Ajuda</div>
     </nav>
     <div style="margin:0 12px 8px;text-align:center">
@@ -2051,28 +2171,27 @@
       <button class="banner-btn" onclick="finalizarBatalhaAutomatico()">Finalizar Batalha</button>
     </div>
     <div class="stats-grid">
-      <div class="stat-card blue fade-in"><span class="stat-icon">⏱️</span>
-        <div class="stat-value" id="sHoras">—</div>
+      <div class="stat-card blue fade-in">
+        <div class="stat-main"><span class="stat-icon tc-stat-icon" data-stat-icon="timer" aria-hidden="true"></span><div class="stat-value" id="sHoras">—</div></div>
         <div class="stat-label">Horas estudadas</div>
       </div>
-      <div class="stat-card purple fade-in"><span class="stat-icon">📝</span>
-        <div class="stat-value" id="sQuestoes">—</div>
+      <div class="stat-card purple fade-in">
+        <div class="stat-main"><span class="stat-icon tc-stat-icon" data-stat-icon="questions" aria-hidden="true"></span><div class="stat-value" id="sQuestoes">—</div></div>
         <div class="stat-label">Questões resolvidas</div>
       </div>
-      <div class="stat-card green fade-in"><span class="stat-icon">🎯</span>
-        <div class="stat-value" id="sAcertos">—</div>
+      <div class="stat-card green fade-in">
+        <div class="stat-main"><span class="stat-icon tc-stat-icon" data-stat-icon="target-color" aria-hidden="true"></span><div class="stat-value" id="sAcertos">—</div></div>
         <div class="stat-label">Taxa de acertos</div>
       </div>
       <div class="stat-card orange fade-in">
-        <span class="stat-icon">🏆</span>
-        <div class="stat-value" id="sSimulado">—</div>
+        <div class="stat-main"><span class="stat-icon tc-stat-icon" data-stat-icon="file-list" aria-hidden="true"></span><div class="stat-value" id="sSimulado">—</div></div>
         <div class="stat-label">Último Simulado</div>
         <div id="sSimMedia"
           style="font-size:11px;color:var(--text3);margin-top:6px;font-weight:500;text-transform:lowercase">média em
           todos: —</div>
       </div>
-      <div class="stat-card yellow fade-in"><span class="stat-icon">✅</span>
-        <div class="stat-value" id="sTopicos">—</div>
+      <div class="stat-card yellow fade-in">
+        <div class="stat-main"><span class="stat-icon tc-stat-icon" data-stat-icon="task" aria-hidden="true"></span><div class="stat-value" id="sTopicos">—</div></div>
         <div class="stat-label">Tópicos concluídos</div>
         <div id="sSubtopicos" style="font-size:11px;color:var(--text3);margin-top:6px;font-weight:500">Subtópicos: -</div>
       </div>
@@ -4603,6 +4722,7 @@ Conteudo para organizar:
           <div class="contest-clone-card" onclick="exibirMateriasParaClonar('${c.id}')" id="cardC_${c.id}">
             <div class="contest-clone-logo">${c.logoPath ? `<img src="${c.logoPath}" style="width:100%;height:100%;object-fit:cover;border-radius:6px">` : (c.logoBase64 ? `<img src="${c.logoBase64}" style="width:100%;height:100%;object-fit:cover;border-radius:6px">` : (c.logoEmoji || '📋'))}</div>
             <div class="contest-clone-name">${c.nome}</div>
+            ${c.cargo ? `<div class="contest-clone-cargo">${c.cargo}</div>` : ''}
             <div class="contest-clone-banca">${c.banca || 'Banca nao informada'}</div>
           </div>
         `).join('')}

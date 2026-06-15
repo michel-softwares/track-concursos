@@ -1219,30 +1219,8 @@ _get(key) {
   },
 
   gerarPromptLinksMateriaIA(materiaId) {
-    const materia = this.getMateria(materiaId);
-    const nomeMateria = materia ? materia.nome : 'a materia exportada';
     const payload = this._buildMateriaLinksIaPayload(materiaId);
-    const linhas = [
-      `Voce vai receber abaixo um JSON exportado pelo Track Concursos da materia "${nomeMateria}".`,
-      'Use o Gemini do Google Drive para analisar os topicos e subtopicos dessa materia usando os arquivos da pasta aberta no Google Drive.',
-      'Seu objetivo e linkar automaticamente os PDFs e materiais encontrados no Google Drive com os topicos corretos da materia.',
-      'Regras obrigatorias:',
-      '1. Preserve todo o JSON exatamente como veio. Nao remova campos, nao renomeie campos, nao altere ids, codigos ou a estrutura.',
-      '2. Preencha apenas os arrays "linksSugeridos".',
-      '3. Se um topico NAO tiver subtopicos, voce pode preencher linksSugeridos no proprio topico.',
-      '4. Se um topico tiver subtopicos, use o topico apenas como contexto e preencha linksSugeridos somente nos subtopicos.',
-      '5. Se encontrar mais de um PDF ou mais de um material valido para o mesmo destino, adicione varios itens no array.',
-      '6. Cada item de linksSugeridos deve seguir este formato: {"tipo":"PDF|VIDEO|FLASH|QUEST","nome":"nome curto do material","url":"link completo"}',
-      '7. Nao apague nem altere linksExistentes.',
-      '8. Retorne apenas o JSON final, sem explicacoes antes ou depois.',
-      '9. Nao use bloco de codigo Markdown.',
-      '10. Nao escape caracteres visuais do Markdown no JSON. Nao escreva \\_, \\[, \\], \\{ ou \\}.'
-    ];
-
-    if (payload) {
-      linhas.push('', 'JSON DA MATERIA:', JSON.stringify(payload, null, 2));
-    }
-    return linhas.join('\n');
+    return ['JSON DA MATERIA:', payload ? JSON.stringify(payload, null, 2) : '{}'].join('\n');
   },
 
   _countMateriaIaBatchUnits(topico) {
@@ -1655,6 +1633,12 @@ _get(key) {
     if (!t.logEstudo) t.logEstudo = [];
     t.logEstudo.push({ data: this._today(), hora: new Date().toISOString() });
     this.saveTopico(t);
+    this._setCronogramaDiarioStatus({
+      concursoId: t.concursoId,
+      topicoId,
+      data: t.estudadoEm,
+      status: 'estudado'
+    });
     // Agenda revisão
     if (revisaoData) this.agendarRevisao(topicoId, revisaoData);
     this._checkEditalBatido(t.concursoId);
@@ -1877,6 +1861,47 @@ _get(key) {
       subtopId: removido?.subtopId || null,
       item: removido || null
     });
+    return true;
+  },
+
+  atualizarLancamentoQuestoes(id, dados = {}) {
+    if (!id) return false;
+    const list = this._get('ct_questoes');
+    const idx = list.findIndex(q => q.id === id);
+    if (idx < 0) return false;
+    const anterior = { ...list[idx] };
+    const acertos = Math.max(0, parseInt(dados.acertos, 10) || 0);
+    const erros = Math.max(0, parseInt(dados.erros, 10) || 0);
+    const data = this._normalizeDateString(dados.data || anterior.data);
+    const horaInicio = dados.horaInicio || anterior.horaInicio || new Date().toISOString();
+    const atualizado = {
+      ...anterior,
+      ...dados,
+      id: anterior.id,
+      concursoId: dados.concursoId || anterior.concursoId,
+      materiaId: dados.materiaId || anterior.materiaId,
+      topicoId: dados.topicoId || anterior.topicoId,
+      subtopId: dados.subtopId ?? dados.subtopicoId ?? anterior.subtopId ?? anterior.subtopicoId,
+      data,
+      horaInicio,
+      resolvidas: acertos + erros,
+      acertos,
+      erros,
+      updatedAt: new Date().toISOString()
+    };
+    list[idx] = atualizado;
+    this._set('ct_questoes', list);
+    this._emitDataUpdated('questoes:update', {
+      concursoId: atualizado.concursoId || null,
+      materiaId: atualizado.materiaId || null,
+      topicoId: atualizado.topicoId || null,
+      subtopId: atualizado.subtopId || null,
+      antes: anterior,
+      item: atualizado
+    });
+    if (typeof this.queueAutoSave === 'function') {
+      this.queueAutoSave('questoes-editadas', { delay: 1200, toast: false });
+    }
     return true;
   },
 
@@ -2540,6 +2565,55 @@ _get(key) {
   },
 
   // Soma total de segundos de sessões
+  atualizarSessao(id, dados = {}) {
+    if (!id) return false;
+    const list = this._get('ct_sessoes');
+    const idx = list.findIndex(s => s.id === id);
+    if (idx < 0) return false;
+    const anterior = { ...list[idx] };
+    const data = this._normalizeDateString(dados.data || anterior.data);
+    const duracaoSegundos = Math.max(0, parseInt(dados.duracaoSegundos, 10) || 0);
+    const metricas = this.limparMetricasSessao(dados.metricas || dados);
+    const atualizado = {
+      ...anterior,
+      ...dados,
+      id: anterior.id,
+      concursoId: dados.concursoId || anterior.concursoId,
+      materiaId: dados.materiaId || anterior.materiaId,
+      topicoId: dados.topicoId || anterior.topicoId,
+      subtopId: dados.subtopId ?? dados.subtopicoId ?? anterior.subtopId ?? anterior.subtopicoId,
+      data,
+      horaInicio: dados.horaInicio || anterior.horaInicio || new Date().toISOString(),
+      duracaoSegundos,
+      updatedAt: new Date().toISOString()
+    };
+    if (Object.keys(metricas).length > 0) atualizado.metricas = metricas;
+    else delete atualizado.metricas;
+
+    let estavaNoCiclo = false;
+    try {
+      const rawCycle = this._readCiclo(anterior.concursoId);
+      estavaNoCiclo = !!(rawCycle && Array.isArray(rawCycle.sessionHistory) &&
+        rawCycle.sessionHistory.some(s => s.id === anterior.id || s.sessaoId === anterior.id));
+    } catch {}
+    if (estavaNoCiclo) this._refundCicloSessao(anterior);
+    list[idx] = atualizado;
+    this._set('ct_sessoes', list);
+    if (estavaNoCiclo) this._syncCicloSessao(atualizado);
+    this._emitDataUpdated('sessao:update', {
+      concursoId: atualizado.concursoId || null,
+      materiaId: atualizado.materiaId || null,
+      topicoId: atualizado.topicoId || null,
+      subtopId: atualizado.subtopId || atualizado.subtopicoId || null,
+      antes: anterior,
+      item: atualizado
+    });
+    if (typeof this.queueAutoSave === 'function') {
+      this.queueAutoSave('sessao-editada', { delay: 1200, toast: false });
+    }
+    return true;
+  },
+
   totalSegundos(sessoes) {
     return sessoes.reduce((acc, s) => acc + (s.duracaoSegundos || 0), 0);
   },

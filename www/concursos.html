@@ -784,13 +784,8 @@
           <div class="devtools-section-label">Ferramentas na aba Matérias</div>
           <div class="devtools-grid">
             <div class="devtools-info-card">
-              <div class="devtools-info-title">Prompt Gemini Google Drive</div>
-              <div class="devtools-info-desc">Copia um prompt para orientar o Gemini do Google Drive a sugerir vínculos entre tópicos, subtópicos e materiais da matéria aberta.</div>
-              <div class="devtools-info-place">Onde encontrar: Dashboard > Matéria</div>
-            </div>
-            <div class="devtools-info-card">
-              <div class="devtools-info-title">Exportar Template .JSON</div>
-              <div class="devtools-info-desc">Exporta a estrutura da matéria em JSON para análise externa por IA ou por scripts próprios.</div>
+              <div class="devtools-info-title">Prompt Google Drive</div>
+              <div class="devtools-info-desc">Copia a estrutura JSON da matéria para usar no Google Antigravity com os PDFs da pasta aberta no Google Drive.</div>
               <div class="devtools-info-place">Onde encontrar: Dashboard > Matéria</div>
             </div>
             <div class="devtools-info-card">
@@ -1294,7 +1289,7 @@ function canonicalNivelPremium(value){
   const loose = normalized.replace(/[^a-z0-9]+/g, '');
   if (normalized.includes('fundamental') || raw.includes('fundamental')) return 'Fundamental';
   if (normalized.includes('superior') || raw.includes('superior')) return 'Superior';
-  if (loose.includes('medio') || loose.includes('madio') || raw.includes('m\u00e9dio') || raw.includes('m\u00e3\u00a9dio') || raw.includes('m\u00c3\u00a9dio')) return 'Medio';
+  if (loose.includes('medio') || loose.includes('mdio') || loose.includes('madio') || raw.includes('m\u00e9dio') || raw.includes('m\u00e3\u00a9dio') || raw.includes('m\u00c3\u00a9dio')) return 'Medio';
   return 'Nao informado';
 }
 function displayNivelPremium(value){
@@ -1386,7 +1381,7 @@ function renderizarFiltrosCatalogoPremium(){
   const bancas = Array.from(new Set(_premiumCatalogItems.map(item => item.banca || 'A definir'))).sort((a, b) => a.localeCompare(b, 'pt-BR'));
   nivelEl.innerHTML = '<option value="">Todos</option>' + niveis.map(nivel => `<option value="${premiumEscapeAttr(nivel)}">${premiumEscapeHtml(displayNivelPremium(nivel))}</option>`).join('');
   bancaEl.innerHTML = '<option value="">Todas</option>' + bancas.map(banca => `<option value="${premiumEscapeAttr(banca)}">${premiumEscapeHtml(banca)}</option>`).join('');
-  nivelEl.value = niveis.includes(canonicalNivelPremium(nivelAtual)) ? canonicalNivelPremium(nivelAtual) : '';
+  nivelEl.value = nivelAtual && niveis.includes(canonicalNivelPremium(nivelAtual)) ? canonicalNivelPremium(nivelAtual) : '';
   bancaEl.value = bancas.includes(bancaAtual) ? bancaAtual : '';
 }
 function obterCatalogoFiltradoPremium(){

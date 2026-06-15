@@ -82,14 +82,22 @@
   .card{width:var(--premium-card-width);background:var(--bg2);border:1px solid var(--border);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;min-width:0;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s,background .18s;}
   .card:hover{border-color:rgba(79,142,247,.52);transform:translateY(-2px);box-shadow:0 18px 42px rgba(0,0,0,.24);background:linear-gradient(180deg,rgba(79,142,247,.06),var(--bg2));}
   .card.expanded{border-color:rgba(79,142,247,.82);box-shadow:0 0 0 1px rgba(79,142,247,.22) inset,0 18px 42px rgba(79,142,247,.12);}
+  .card.has-materials{border-color:rgba(62,207,142,.48);box-shadow:0 0 0 1px rgba(62,207,142,.12) inset,0 18px 42px rgba(62,207,142,.08);}
+  .card.has-materials:hover{border-color:rgba(62,207,142,.76);box-shadow:0 0 0 1px rgba(62,207,142,.18) inset,0 22px 46px rgba(62,207,142,.13);background:linear-gradient(180deg,rgba(62,207,142,.08),var(--bg2));}
   .media{background:#080d18;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:0;}
   .media img{display:block;width:auto;max-width:none;height:auto;object-fit:contain;flex:0 0 auto;}
   .media.placeholder{min-height:210px;align-items:center;padding:20px;color:var(--text3);font-size:12px;font-weight:900;text-align:center;}
-  .card-body{padding:14px;display:flex;flex-direction:column;gap:10px;flex:0 0 auto;min-height:258px;}
+  .card-body{padding:14px;display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:318px;}
   .card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;color:var(--accent);}
   .card-year{font-size:11px;font-weight:900;color:var(--text3);text-transform:none;letter-spacing:0;}
   .card-title{min-height:40px;font-size:16px;font-weight:900;line-height:1.25;color:var(--text2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
   .card-cargo{font-size:12px;line-height:1.45;color:var(--text3);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+  .material-highlight{display:flex;align-items:flex-start;gap:9px;min-height:50px;border:1px solid rgba(62,207,142,.28);background:linear-gradient(135deg,rgba(62,207,142,.12),rgba(79,142,247,.06));border-radius:8px;padding:9px 10px;}
+  .material-highlight-logos{display:flex;align-items:center;gap:5px;flex:0 0 auto;min-height:28px;}
+  .material-highlight-logo{width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);object-fit:contain;padding:3px;}
+  .material-highlight-text{min-width:0;display:flex;flex-direction:column;gap:2px;}
+  .material-highlight-title{font-size:10px;font-weight:900;letter-spacing:.7px;text-transform:uppercase;color:var(--green);line-height:1.25;}
+  .material-highlight-sub{font-size:11px;font-weight:800;color:var(--text2);line-height:1.35;}
   .tags{display:flex;flex-wrap:wrap;gap:6px;}
   .tag{display:inline-flex;align-items:center;min-height:22px;padding:3px 8px;border-radius:999px;background:rgba(79,142,247,.1);border:1px solid rgba(79,142,247,.18);color:var(--text2);font-size:10px;font-weight:900;}
   .tag.gold{background:linear-gradient(135deg,rgba(245,185,70,.24),rgba(255,214,102,.12));border-color:rgba(245,185,70,.52);color:#ffd76b;box-shadow:0 0 0 1px rgba(255,214,102,.08) inset,0 8px 20px rgba(245,185,70,.1);}
@@ -320,6 +328,7 @@
 <script>
 const CATALOG_URL = 'https://raw.githubusercontent.com/michel-softwares/Editais-Premium/main/catalog.json';
 const CACHE_KEY = 'ct_premium_catalog_cache_v1';
+const MATERIALS_CACHE_KEY = 'ct_premium_materials_cache_v3';
 let catalogItems = [];
 let catalogMeta = {};
 let selectedId = '';
@@ -328,12 +337,22 @@ let installStage = '';
 let loadingDetailsId = '';
 let detailsCache = {};
 let examHydrationToken = 0;
+let materialHydrationToken = 0;
 let examRefreshTimer = 0;
 let manualContent = '';
 let manualName = '';
 let manualSize = 0;
 let installedModalHistoryActive = false;
 let requestModalHistoryActive = false;
+
+const MATERIAL_PROVIDERS = [
+  { key:'qconcursos', label:'Qconcursos', headline:'Com cadernos de questões do Qconcursos', logo:'assets/material-logos/qconcursos.png' },
+  { key:'tec', label:'Tec Concursos', headline:'Com cadernos de questões do Tec Concursos', logo:'' },
+  { key:'estrategia', label:'Estratégia Concursos', headline:'Com materiais do Estratégia Concursos', logo:'assets/material-logos/estrategia.png' },
+  { key:'youtube', label:'YouTube', headline:'Com videoaulas do YouTube', logo:'assets/material-logos/youtube.png' },
+  { key:'google-drive', label:'Google Drive', headline:'Com materiais do Google Drive', logo:'' },
+  { key:'generic', label:'Materiais linkados', headline:'Com materiais de estudo linkados', logo:'' }
+];
 
 function escapeHtml(value){
   return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
@@ -350,6 +369,14 @@ function sameLooseText(a, b){
   if (!x || !y) return false;
   if (x === y) return true;
   return (x.length >= 9 && y.includes(x)) || (y.length >= 9 && x.includes(y));
+}
+function formatPremiumBanca(value){
+  const raw = String(value || '').trim().replace(/\s+/g, ' ');
+  if (!raw || normalizedLoose(raw) === 'a definir') return 'A definir';
+  return raw.toLocaleUpperCase('pt-BR');
+}
+function premiumBancaKey(value){
+  return normalizedLoose(formatPremiumBanca(value)) || 'a definir';
 }
 function slug(value){
   return normalizeText(value).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'edital-premium';
@@ -400,13 +427,150 @@ function cleanInstallUrl(url){
     return raw.split('#')[0].split('?')[0];
   }
 }
+function readMaterialsCache(){
+  try {
+    const parsed = JSON.parse(localStorage.getItem(MATERIALS_CACHE_KEY) || '{}');
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch (_) {
+    return {};
+  }
+}
+function saveMaterialsCache(cache){
+  try { localStorage.setItem(MATERIALS_CACHE_KEY, JSON.stringify(cache || {})); } catch (_) {}
+}
+function materialCacheKey(item){
+  const fileUrl = cleanInstallUrl(item && item.fileUrl);
+  const version = String((item && item.atualizadoEm) || (catalogMeta && catalogMeta.updated) || '');
+  return fileUrl ? fileUrl + '|' + version : '';
+}
+function materialProvidersFromKeys(keys){
+  const set = new Set((keys || []).map(key => String(key || '').trim()).filter(Boolean));
+  return MATERIAL_PROVIDERS.filter(provider => set.has(provider.key));
+}
+function getMaterialProvider(key){
+  return MATERIAL_PROVIDERS.find(provider => provider.key === key) || null;
+}
+function mergePremiumMaterials(){
+  const seen = new Set();
+  const output = [];
+  Array.from(arguments).flat().forEach(provider => {
+    if (!provider || !provider.key || seen.has(provider.key)) return;
+    if (provider.key === 'generic' && output.length) return;
+    if (provider.key !== 'generic') {
+      const genericIndex = output.findIndex(item => item.key === 'generic');
+      if (genericIndex >= 0) output.splice(genericIndex, 1);
+    }
+    seen.add(provider.key);
+    output.push(provider);
+  });
+  return output;
+}
+function normalizeMaterialProviderKey(value){
+  const raw = String(value || '');
+  const text = normalizeText(raw);
+  const compact = text.replace(/[^a-z0-9]+/g, '');
+  if (compact.includes('qconcursos') || compact.includes('qconcurso')) return 'qconcursos';
+  if (compact.includes('tecconcursos')) return 'tec';
+  if (compact.includes('estrategia') || compact.includes('estratgia') || (compact.includes('estrat') && compact.includes('concursos'))) return 'estrategia';
+  if (compact.includes('youtube') || compact.includes('youtu')) return 'youtube';
+  if (compact.includes('googledrive') || compact.includes('drivegoogle') || compact.includes('docsgoogle')) return 'google-drive';
+  if (text === 'materiais linkados' || text === 'material linkado' || text === 'materiais vinculados') return 'generic';
+  return '';
+}
+function detectPremiumMaterialFromUrl(value){
+  const raw = String(value || '').trim();
+  if (!raw) return [];
+  try {
+    const parsed = new URL(raw);
+    const host = parsed.hostname.toLowerCase();
+    if (host === 'qconcursos.com' || host.endsWith('.qconcursos.com')) return [getMaterialProvider('qconcursos')];
+    if (host === 'tecconcursos.com.br' || host.endsWith('.tecconcursos.com.br') || host === 'tecconcursos.com' || host.endsWith('.tecconcursos.com')) return [getMaterialProvider('tec')];
+    if (host.includes('estrategia') || host.endsWith('estrategiaconcursos.com.br')) return [getMaterialProvider('estrategia')];
+    if (host === 'youtube.com' || host.endsWith('.youtube.com') || host === 'youtu.be') return [getMaterialProvider('youtube')];
+    if (host === 'drive.google.com' || host === 'docs.google.com') return [getMaterialProvider('google-drive')];
+  } catch (_) {
+    return [];
+  }
+  return [];
+}
+function detectPremiumMaterialsFromExplicitValue(value){
+  if (value == null || value === '') return [];
+  const providers = [];
+  const addProvider = candidate => {
+    const key = normalizeMaterialProviderKey(candidate);
+    if (key) providers.push(getMaterialProvider(key));
+  };
+  if (Array.isArray(value)) {
+    value.forEach(entry => {
+      if (typeof entry === 'string') {
+        const fromUrl = detectPremiumMaterialFromUrl(entry);
+        if (fromUrl.length) providers.push(...fromUrl);
+        else addProvider(entry);
+        return;
+      }
+      if (entry && typeof entry === 'object') {
+        providers.push(...detectPremiumMaterialsFromExplicitValue(entry.provedor || entry.provider || entry.key || entry.tipo || entry.rotulo || entry.nome || entry.label));
+        providers.push(...detectPremiumMaterialFromUrl(entry.url || entry.link || entry.href));
+      }
+    });
+    return mergePremiumMaterials(providers.filter(Boolean));
+  }
+  if (typeof value === 'object') {
+    providers.push(...detectPremiumMaterialsFromExplicitValue(value.provedor || value.provider || value.key || value.tipo || value.rotulo || value.nome || value.label));
+    providers.push(...detectPremiumMaterialFromUrl(value.url || value.link || value.href));
+    return mergePremiumMaterials(providers.filter(Boolean));
+  }
+  const raw = String(value);
+  const urlProviders = detectPremiumMaterialFromUrl(raw);
+  if (urlProviders.length) providers.push(...urlProviders);
+  raw.split(/[,;|/]+/).forEach(addProvider);
+  return mergePremiumMaterials(providers.filter(Boolean));
+}
+function extractExplicitMaterialsFromText(value){
+  const lines = String(value || '').split(/\r?\n/);
+  const providers = [];
+  lines.forEach(line => {
+    const normalized = normalizeText(line);
+    if (!/^(materiais?|links?)\s+(de\s+estudo\s+)?(linkados?|vinculados?)\s*:/.test(normalized)) return;
+    const valuePart = line.split(':').slice(1).join(':');
+    providers.push(...detectPremiumMaterialsFromExplicitValue(valuePart));
+  });
+  return mergePremiumMaterials(providers.filter(Boolean));
+}
+function detectPremiumMaterialFromLinkItem(item){
+  if (!item) return [];
+  if (typeof item === 'string') return detectPremiumMaterialFromUrl(item);
+  if (typeof item !== 'object') return [];
+  return detectPremiumMaterialFromUrl(item.url || item.link || item.href);
+}
+function detectPremiumMaterialsFromLinkedData(value){
+  let root = value;
+  if (typeof value === 'string') {
+    try { root = JSON.parse(value); } catch (_) { return []; }
+  }
+  const providers = [];
+  const walk = node => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) {
+      node.forEach(walk);
+      return;
+    }
+    Object.keys(node).forEach(key => {
+      const child = node[key];
+      if (key === 'cadernos' && Array.isArray(child)) {
+        child.forEach(link => providers.push(...detectPremiumMaterialFromLinkItem(link)));
+        return;
+      }
+      walk(child);
+    });
+  };
+  walk(root);
+  return mergePremiumMaterials(providers.filter(Boolean));
+}
 function inferLevel(item){
   const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
   const text = normalizeText([tags, item.cargo, item.descricao, item.titulo, item.orgao, item.detalhesTexto, item.detalhes].join(' '));
-  if (text.includes('nivel fundamental') || text.includes('ensino fundamental') || /\bfundamental\b/.test(text)) return 'Fundamental';
-  if (text.includes('nivel superior') || text.includes('ensino superior') || /\bsuperior\b/.test(text)) return 'Superior';
-  if (text.includes('nivel medio') || text.includes('ensino medio') || text.includes('nivel tecnico') || /\bmedio\b/.test(text)) return 'Medio';
-  return 'Nao informado';
+  return canonicalLevel(text);
 }
 function extractLevelFromText(value){
   const text = String(value || '');
@@ -417,10 +581,8 @@ function extractLevelFromText(value){
     return normalized.includes('escolaridade') || normalized.includes('requisito') || normalized.includes('nivel') || normalized.includes('ensino');
   });
   const source = preferred || text;
-  const normalized = normalizeText(source);
-  if (normalized.includes('nivel fundamental') || normalized.includes('ensino fundamental') || /\bfundamental\b/.test(normalized)) return 'Fundamental';
-  if (normalized.includes('nivel superior') || normalized.includes('ensino superior') || /\bsuperior\b/.test(normalized)) return 'Superior';
-  if (normalized.includes('nivel medio') || normalized.includes('ensino medio') || normalized.includes('nivel tecnico') || /\bmedio\b/.test(normalized)) return 'Medio';
+  const level = canonicalLevel(source);
+  if (level !== 'Nao informado') return level;
   return '';
 }
 function canonicalLevel(value){
@@ -429,7 +591,7 @@ function canonicalLevel(value){
   const loose = normalized.replace(/[^a-z0-9]+/g, '');
   if (normalized.includes('fundamental') || raw.includes('fundamental')) return 'Fundamental';
   if (normalized.includes('superior') || raw.includes('superior')) return 'Superior';
-  if (loose.includes('medio') || loose.includes('madio') || raw.includes('m\u00e9dio') || raw.includes('m\u00e3\u00a9dio') || raw.includes('m\u00c3\u00a9dio')) return 'Medio';
+  if (loose.includes('medio') || loose.includes('mdio') || loose.includes('madio') || raw.includes('m\u00e9dio') || raw.includes('m\u00e3\u00a9dio') || raw.includes('m\u00c3\u00a9dio')) return 'Medio';
   return 'Nao informado';
 }
 function displayLevel(value){
@@ -477,23 +639,56 @@ function buildPremiumTags(item){
   addTag({ label:displayLevel(item.level), kind:'' });
   addTag({ label:item.banca, kind:'' });
   addTag({ label:item.ano, kind:'' });
+  if (item.materials && item.materials.length) addTag({ label:'Materiais Linkados', kind:'gold' });
   const normalizedTags = (item.tags || []).map(normalizePremiumTag).filter(Boolean);
   normalizedTags.filter(tag => tag.kind === 'gold').forEach(addTag);
   addTag(buildExamDateTag(item));
   normalizedTags.filter(tag => tag.kind !== 'gold').forEach(addTag);
   return output.slice(0, 6);
 }
+function isDetailsTextPath(value){
+  return /\.txt(?:[?#].*)?$/i.test(String(value || '').trim());
+}
+function detailsNameCandidatesFromSource(source){
+  const raw = String(source || '').trim();
+  if (!raw) return [];
+  const clean = raw.split(/[?#]/)[0];
+  const slash = clean.lastIndexOf('/');
+  const file = slash >= 0 ? clean.slice(slash + 1) : clean;
+  if (!file) return [];
+  let decoded = file;
+  try { decoded = decodeURIComponent(file); } catch (_) {}
+  const stem = decoded.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const compact = stem
+    .replace(/\bpre\s*edital\b/ig, '')
+    .replace(/\bedital\b/ig, '')
+    .replace(/\bpremium\b/ig, '')
+    .replace(/\btrack\b/ig, '')
+    .replace(/\bconcursos\b/ig, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const names = [];
+  if (compact) {
+    names.push('Ficha Informativa ' + compact + '.txt');
+    names.push('ficha informativa ' + compact + '.txt');
+    names.push(compact + '.txt');
+  }
+  if (stem && stem !== compact) names.push('Ficha Informativa ' + stem + '.txt');
+  return Array.from(new Set(names));
+}
 function inferDetailsPaths(item){
-  const explicit = item.detalhesArquivo || item.detalhesUrl || item.detalhesTxt || item.arquivoDetalhes || item.txt || '';
+  const explicitFields = [item.detalhesArquivo, item.detalhesUrl, item.detalhesTxt, item.arquivoDetalhes, item.txt];
+  if (isDetailsTextPath(item.detalhes)) explicitFields.push(item.detalhes);
   const source = String(item.arquivo || item.imagem || '').trim();
   const paths = [];
-  if (explicit) paths.push(String(explicit));
+  explicitFields.filter(Boolean).forEach(path => paths.push(String(path)));
   if (!source || /^https?:\/\//i.test(source)) return paths;
   const slash = source.lastIndexOf('/');
   if (slash >= 0) {
     const dir = source.slice(0, slash + 1);
     paths.push(dir + 'detalhes.txt');
     paths.push(dir + '.txt');
+    detailsNameCandidatesFromSource(source).forEach(name => paths.push(dir + name));
   }
   return Array.from(new Set(paths.filter(Boolean)));
 }
@@ -601,7 +796,9 @@ function normalizeItem(item, updated){
   const titulo = String(item.titulo || item.orgao || titleFromPath(item) || item.nome || 'Edital Premium').trim();
   const rawCargo = String(item.cargo || '').trim();
   const cargo = /^ficha informativa/i.test(rawCargo) ? '' : rawCargo;
-  const banca = String(item.banca || 'A definir').trim();
+  const rawBanca = String(item.banca || 'A definir').trim();
+  const banca = formatPremiumBanca(rawBanca);
+  const bancaKey = premiumBancaKey(rawBanca);
   const orgao = String(item.orgao || '').trim();
   const ano = item.ano ? String(item.ano) : '';
   const descricao = String(item.descricao || '').trim();
@@ -609,11 +806,19 @@ function normalizeItem(item, updated){
   const detalhesArquivos = inferDetailsPaths(item);
   const id = String(item.id || slug([titulo, cargo, ano].join(' '))).trim();
   const level = canonicalLevel(extractLevelFromText(detalhesTexto) || inferLevel({ ...item, titulo, cargo, orgao, tags, descricao, detalhesTexto }));
+  const explicitMaterials = mergePremiumMaterials(
+    detectPremiumMaterialsFromExplicitValue(item.materiaisLinkados || item.materialProviders || item.provedoresMateriais || item.materialsLinked),
+    detectPremiumMaterialsFromExplicitValue(item.materiais || item.materials),
+    extractExplicitMaterialsFromText(detalhesTexto),
+    extractExplicitMaterialsFromText(tags.join('\n'))
+  );
   const normalized = {
     id,
     titulo,
     cargo,
+    rawBanca,
     banca,
+    bancaKey,
     orgao,
     ano,
     descricao,
@@ -625,7 +830,9 @@ function normalizeItem(item, updated){
     atualizadoEm: item.atualizadoEm || updated || '',
     imageUrl: resolveUrl(item.imagem, CATALOG_URL, version),
     fileUrl: resolveUrl(item.arquivo, CATALOG_URL, version),
-    detailsUrls: detalhesArquivos.map(path => resolveUrl(path, CATALOG_URL, version)).filter(Boolean)
+    detailsUrls: detalhesArquivos.map(path => resolveUrl(path, CATALOG_URL, version)).filter(Boolean),
+    materials: explicitMaterials,
+    materialsHydrated: false
   };
   normalized.search = normalizeText([titulo, cargo, banca, orgao, ano, level, tags.join(' ')].join(' '));
   return normalized;
@@ -669,8 +876,80 @@ async function hydrateExamDates(items, token){
       item.search = normalizeText([item.titulo, item.cargo, item.banca, item.orgao, item.ano, item.level, (item.tags || []).join(' ')].join(' '));
       changed = true;
     }
+    const explicitMaterials = extractExplicitMaterialsFromText(text);
+    const mergedMaterials = mergePremiumMaterials(item.materials || [], explicitMaterials);
+    if (mergedMaterials.length !== (item.materials || []).length) {
+      item.materials = mergedMaterials;
+      changed = true;
+    }
   }));
   if (changed && token === examHydrationToken) {
+    renderFilters();
+    renderCatalog();
+  }
+}
+async function hydratePremiumMaterials(items, token){
+  const list = Array.isArray(items) ? items : [];
+  if (!list.length) return;
+  const cache = readMaterialsCache();
+  let changedFromCache = false;
+  list.forEach(item => {
+    const key = materialCacheKey(item);
+    if (!key || !Array.isArray(cache[key])) return;
+    const cachedMaterials = materialProvidersFromKeys(cache[key]);
+    const merged = mergePremiumMaterials(item.materials || [], cachedMaterials);
+    if (merged.length !== (item.materials || []).length) {
+      item.materials = merged;
+      changedFromCache = true;
+    }
+    item.materialsHydrated = true;
+  });
+  if (changedFromCache && token === materialHydrationToken) renderCatalog();
+
+  const targets = list.filter(item => item && item.fileUrl && !item.materialsHydrated);
+  if (!targets.length) return;
+  let changed = false;
+  let cacheChanged = false;
+  await Promise.allSettled(targets.map(async item => {
+    const key = materialCacheKey(item);
+    try {
+      const res = await fetch(withBust(item.fileUrl, (item.atualizadoEm || catalogMeta.updated || Date.now())), { cache:'no-store' });
+      if (!res.ok || token !== materialHydrationToken) return;
+      const text = await res.text();
+      if (token !== materialHydrationToken) return;
+      let detailsText = item.detalhesTexto || detailsCache[item.id] || '';
+      if (!detailsText && Array.isArray(item.detailsUrls) && item.detailsUrls.length) {
+        try {
+          detailsText = await fetchDetailsText(item);
+          if (detailsText) detailsCache[item.id] = detailsText;
+        } catch (_) {
+          detailsText = '';
+        }
+      }
+      const detected = mergePremiumMaterials(
+        detectPremiumMaterialsFromLinkedData(text),
+        extractExplicitMaterialsFromText(detailsText)
+      );
+      if (key) {
+        cache[key] = detected.map(provider => provider.key);
+        cacheChanged = true;
+      }
+      item.materialsHydrated = true;
+      const merged = mergePremiumMaterials(item.materials || [], detected);
+      if (merged.length !== (item.materials || []).length) {
+        item.materials = merged;
+        changed = true;
+      }
+    } catch (_) {
+      if (key) {
+        cache[key] = (item.materials || []).map(provider => provider.key);
+        cacheChanged = true;
+      }
+      item.materialsHydrated = true;
+    }
+  }));
+  if (cacheChanged) saveMaterialsCache(cache);
+  if (changed && token === materialHydrationToken) {
     renderFilters();
     renderCatalog();
   }
@@ -859,6 +1138,7 @@ function applyCatalog(data, source){
   renderFilters();
   renderCatalog();
   hydrateExamDates(catalogItems, ++examHydrationToken);
+  hydratePremiumMaterials(catalogItems, ++materialHydrationToken);
 }
 async function loadCatalog(force = false){
   if (force) {
@@ -866,6 +1146,7 @@ async function loadCatalog(force = false){
     loadingDetailsId = '';
     selectedId = '';
     try { localStorage.removeItem(CACHE_KEY); } catch (_) {}
+    try { localStorage.removeItem(MATERIALS_CACHE_KEY); } catch (_) {}
   }
   const cache = readCache();
   if (!force && !catalogItems.length && cache && Array.isArray(cache.editais)) applyCatalog(cache, 'cache');
@@ -890,14 +1171,19 @@ function renderFilters(){
   const nivelEl = document.getElementById('nivelSelect');
   const bancaEl = document.getElementById('bancaSelect');
   const nivelAtual = nivelEl.value;
-  const bancaAtual = bancaEl.value;
+  const bancaAtual = bancaEl.value ? premiumBancaKey(bancaEl.value) : '';
   const baseLevels = ['Fundamental', 'Medio', 'Superior', 'Nao informado'];
   const levels = baseLevels.filter(level => catalogItems.some(item => canonicalLevel(item.level) === level));
-  const bancas = Array.from(new Set(catalogItems.map(item => item.banca || 'A definir'))).sort((a,b) => a.localeCompare(b, 'pt-BR'));
+  const bancaMap = new Map();
+  catalogItems.forEach(item => {
+    const key = item.bancaKey || premiumBancaKey(item.banca);
+    if (!bancaMap.has(key)) bancaMap.set(key, item.banca || 'A definir');
+  });
+  const bancas = Array.from(bancaMap.entries()).sort((a,b) => a[1].localeCompare(b[1], 'pt-BR'));
   nivelEl.innerHTML = '<option value="">Todos</option>' + levels.map(level => `<option value="${escapeHtml(level)}">${escapeHtml(displayLevel(level))}</option>`).join('');
-  bancaEl.innerHTML = '<option value="">Todas</option>' + bancas.map(banca => `<option value="${escapeHtml(banca)}">${escapeHtml(banca)}</option>`).join('');
-  nivelEl.value = levels.includes(canonicalLevel(nivelAtual)) ? canonicalLevel(nivelAtual) : '';
-  bancaEl.value = bancas.includes(bancaAtual) ? bancaAtual : '';
+  bancaEl.innerHTML = '<option value="">Todas</option>' + bancas.map(([key, banca]) => `<option value="${escapeHtml(key)}">${escapeHtml(banca)}</option>`).join('');
+  nivelEl.value = nivelAtual && levels.includes(canonicalLevel(nivelAtual)) ? canonicalLevel(nivelAtual) : '';
+  bancaEl.value = bancaAtual && bancaMap.has(bancaAtual) ? bancaAtual : '';
 }
 function filteredItems(){
   const search = normalizeText(document.getElementById('searchInput').value || '');
@@ -907,7 +1193,7 @@ function filteredItems(){
   const items = catalogItems.filter(item => {
     if (search && !item.search.includes(search)) return false;
     if (nivel && canonicalLevel(item.level) !== nivel) return false;
-    if (banca && item.banca !== banca) return false;
+    if (banca && (item.bancaKey || premiumBancaKey(item.banca)) !== banca) return false;
     return true;
   });
   if (salaryOrder === 'desc') {
@@ -934,20 +1220,50 @@ function renderCatalog(){
   if (selectedId && !items.some(item => item.id === selectedId)) selectedId = '';
   grid.innerHTML = items.map(renderCard).join('');
 }
+function materialHighlightCopy(materials){
+  const list = (materials || []).filter(Boolean);
+  if (!list.length) return '';
+  const qconcursos = list.find(provider => provider.key === 'qconcursos');
+  if (qconcursos) return qconcursos.headline;
+  if (list.length === 1) return list[0].headline || ('Com ' + list[0].label + ' linkado');
+  const labels = list.map(provider => provider.label).filter(Boolean);
+  if (labels.length === 2) return 'Com ' + labels[0] + ' e ' + labels[1] + ' linkados';
+  return 'Com ' + labels.slice(0, -1).join(', ') + ' e ' + labels[labels.length - 1] + ' linkados';
+}
+function renderMaterialHighlight(item){
+  const materials = item && Array.isArray(item.materials) ? item.materials : [];
+  if (!materials.length) return '';
+  const logos = materials.filter(provider => provider.logo).slice(0, 3).map(provider => {
+    return `<img class="material-highlight-logo" src="${escapeHtml(provider.logo)}" alt="${escapeHtml(provider.label)}" loading="lazy" decoding="async">`;
+  }).join('');
+  const fallback = logos ? '' : '<span class="material-highlight-logo" style="display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;color:var(--green);">LINK</span>';
+  return `
+    <div class="material-highlight" title="${escapeHtml(materials.map(provider => provider.label).join(', '))}">
+      <div class="material-highlight-logos">${logos || fallback}</div>
+      <div class="material-highlight-text">
+        <div class="material-highlight-title">Materiais de estudo linkados</div>
+        <div class="material-highlight-sub">${escapeHtml(materialHighlightCopy(materials))}</div>
+      </div>
+    </div>`;
+}
 function renderCard(item){
   const encoded = encodeURIComponent(item.id);
   const expanded = selectedId === item.id;
   const tags = buildPremiumTags(item);
+  const cardClasses = ['card'];
+  if (expanded) cardClasses.push('expanded');
+  if (item.materials && item.materials.length) cardClasses.push('has-materials');
   const image = item.imageUrl
     ? `<div class="media"><img src="${escapeHtml(item.imageUrl)}" alt="Capa do edital ${escapeHtml(item.titulo)}" loading="lazy" decoding="async"></div>`
     : '<div class="media placeholder">Imagem do edital não informada</div>';
   return `
-    <article class="card ${expanded ? 'expanded' : ''}" onclick="toggleDetails(decodeURIComponent('${encoded}'))">
+    <article class="${cardClasses.join(' ')}" onclick="toggleDetails(decodeURIComponent('${encoded}'))">
       ${image}
       <div class="card-body">
         <div class="card-top"><span>${escapeHtml(item.banca || 'A definir')}</span>${item.ano ? `<span class="card-year">${escapeHtml(item.ano)}</span>` : ''}</div>
         <div class="card-title">${escapeHtml(item.titulo)}</div>
         ${item.cargo ? `<div class="card-cargo">${escapeHtml(item.cargo)}</div>` : ''}
+        ${renderMaterialHighlight(item)}
         <div class="tags">${tags.map(tag => `<span class="tag ${String(tag.kind || '').split(/\s+/).filter(Boolean).map(escapeHtml).join(' ')}" ${tag.title ? `title="${escapeHtml(tag.title)}"` : ''}>${escapeHtml(tag.label)}</span>`).join('')}</div>
         <div class="card-actions">
           <button class="btn-outline" type="button" onclick="event.stopPropagation();toggleDetails(decodeURIComponent('${encoded}'))">${expanded ? 'Ocultar' : 'Detalhes'}</button>
@@ -1005,6 +1321,12 @@ async function loadDetailsText(item){
     if (level && canonicalLevel(item.level) !== level) {
       item.level = level;
       item.search = normalizeText([item.titulo, item.cargo, item.banca, item.orgao, item.ano, item.level, (item.tags || []).join(' ')].join(' '));
+      renderFilters();
+    }
+    const explicitMaterials = extractExplicitMaterialsFromText(text);
+    const mergedMaterials = mergePremiumMaterials(item.materials || [], explicitMaterials);
+    if (mergedMaterials.length !== (item.materials || []).length) {
+      item.materials = mergedMaterials;
       renderFilters();
     }
   } catch (_) {

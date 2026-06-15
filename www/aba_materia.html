@@ -56,6 +56,8 @@
   .ia-toolbar-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
   .topbar-cadernos-btn { display:flex; align-items:center; gap:7px; padding:7px 14px; background:var(--bg3); border:1px solid var(--border); border-radius:8px; color:var(--text2); font-size:12px; font-weight:600; cursor:pointer; transition:all 0.15s; }
   .topbar-cadernos-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .topbar-cadernos-btn:disabled { opacity:.42; cursor:not-allowed; border-color:var(--border); color:var(--text3); background:var(--bg2); }
+  .topbar-cadernos-btn:disabled:hover { border-color:var(--border); color:var(--text3); transform:none; }
   .materia-cadernos-bar .topbar-actions { display:none !important; }
 
   /* PROGRESSO DA MATÉRIA */
@@ -161,6 +163,11 @@
   .materials-access-btn.done { border-color:rgba(62,207,142,0.35); color:var(--green); background:rgba(62,207,142,0.08); }
   .materials-access-btn.empty { width:28px; min-width:28px; height:28px; min-height:28px; padding:0; justify-content:center; border-radius:50%; }
   .materials-access-title { white-space:nowrap; }
+  .materials-access-icons { display:inline-flex; align-items:center; gap:3px; flex-shrink:0; max-width:96px; overflow:hidden; }
+  .materials-access-logo { width:18px; height:18px; border-radius:6px; border:1px solid rgba(255,255,255,0.09); background:rgba(255,255,255,0.06); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.16); }
+  .materials-access-logo img { max-width:16px; max-height:14px; object-fit:contain; display:block; pointer-events:none; user-select:none; -webkit-user-drag:none; }
+  .materials-access-logo.pdf { font-size:15px; line-height:1; color:#ffd166; border-color:rgba(255,209,102,0.24); background:rgba(255,209,102,0.08); }
+  .materials-access-logo.drive { border-color:rgba(66,133,244,0.22); background:rgba(255,255,255,0.05); }
   .materials-access-count { display:inline-flex; align-items:center; justify-content:center; min-width:24px; height:18px; padding:0 6px; border-radius:999px; background:rgba(79,142,247,0.12); color:var(--accent); font-family:var(--mono); font-size:10px; font-weight:900; }
   .materials-access-btn.done .materials-access-count { background:rgba(62,207,142,0.18); color:var(--green); }
   .materials-modal { width:min(920px,92vw); max-height:88vh; background:var(--bg2); border:1px solid var(--border2); border-radius:16px; box-shadow:0 30px 70px rgba(0,0,0,0.55); display:flex; flex-direction:column; overflow:hidden; }
@@ -205,7 +212,8 @@
     .materials-modal-actions { grid-column:1 / -1; justify-content:flex-start; }
   }
 
-  .revisao-badge { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:20px; font-size:12px; font-weight:600; }
+  .revisao-badge { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:20px; font-size:12px; font-weight:600; border:none; font-family:var(--sans); cursor:pointer; transition:all 0.15s; }
+  .revisao-badge:hover { transform:translateY(-1px); filter:brightness(1.12); }
   .revisao-badge.hoje { background:rgba(245,200,66,0.12); color:var(--yellow); border:1px solid rgba(245,200,66,0.25); }
   .revisao-badge.atrasada { background:rgba(245,90,90,0.12); color:var(--red); border:1px solid rgba(245,90,90,0.25); }
   .revisao-badge.agendada { background:rgba(79,142,247,0.08); color:var(--text3); border:1px solid var(--border); font-size:12px; }
@@ -214,6 +222,8 @@
   .btn-estudado.pendente { background:var(--bg3); color:var(--text3); border:1px solid var(--border2); }
   .btn-estudado.pendente:hover { border-color:var(--green); color:var(--green); background:rgba(62,207,142,0.06); }
   .btn-estudado.done { background:rgba(62,207,142,0.12); color:var(--green); border:1px solid rgba(62,207,142,0.3); }
+  .btn-marcar-revisao { display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:7px; border:1px solid rgba(79,142,247,0.30); background:rgba(79,142,247,0.08); color:var(--text2); font-family:var(--sans); font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap; transition:all 0.15s; }
+  .btn-marcar-revisao:hover { border-color:var(--accent); color:var(--accent); background:rgba(79,142,247,0.14); }
   .btn-crono-livre { width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; border:1px solid var(--border); border-radius:8px; background:transparent; color:var(--text3); font-family:var(--sans); font-size:11px; font-weight:900; line-height:1; cursor:pointer; transition:all 0.15s; }
   .btn-crono-livre:hover { border-color:var(--accent); color:var(--accent); background:rgba(79,142,247,0.08); }
   .study-status-badge { display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:rgba(245,200,66,0.12);border:1px solid rgba(245,200,66,0.28);color:var(--yellow);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap; }
@@ -221,10 +231,12 @@
   /* SUBTÓPICO */
   .topico-body { display:none; padding:0 16px 12px 42px; }
   .topico-card.open .topico-body { display:block; }
+  .topico-card.sub-open > .topico-body > .questoes-inline { display:none; }
 
   /* QUESTOES INLINE */
   .questoes-inline { background:var(--bg3); border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:10px; }
   .questoes-inline-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .questoes-title-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0; }
   .questoes-inline-title { font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--text3); }
   .questoes-hist { display:flex; gap:12px; margin-bottom:8px; flex-wrap:wrap; }
   .btn-registrar-sessao { padding:8px 12px; border:1px solid rgba(79,142,247,0.38); border-radius:8px; background:rgba(79,142,247,0.10); color:var(--accent); font-family:var(--sans); font-size:12px; font-weight:800; cursor:pointer; transition:all 0.15s; }
@@ -323,6 +335,7 @@
   .popup-custom { display:flex; align-items:center; gap:8px; margin-bottom:16px; }
   .popup-custom input { flex:1; background:var(--bg3); border:1px solid var(--border2); border-radius:8px; padding:9px 12px; color:var(--text); font-family:var(--sans); font-size:12px; outline:none; transition:border-color 0.15s; }
   .popup-custom input:focus { border-color:var(--accent); }
+  .manual-review-date-label { display:block; font-size:11px; font-weight:800; letter-spacing:.7px; text-transform:uppercase; color:var(--text3); margin:2px 0 6px; }
 
   .popup-btns { display:flex; gap:8px; }
   .popup-btn-skip { flex:1; padding:10px; border-radius:8px; border:1px solid var(--border2); background:transparent; color:var(--text3); font-family:var(--sans); font-size:12px; font-weight:500; cursor:pointer; transition:all 0.15s; }
@@ -376,8 +389,18 @@
   .adj-history-pill { padding:4px 8px; border-radius:999px; background:rgba(255,255,255,0.05); font-size:11px; font-weight:700; color:var(--text2); font-family:var(--mono); }
   .adj-history-pill.good { color:var(--green); background:rgba(62,207,142,0.12); }
   .adj-history-pill.bad { color:var(--red); background:rgba(245,90,90,0.12); }
+  .adj-history-actions { display:flex; flex-direction:column; gap:6px; flex-shrink:0; }
+  .adj-history-edit { padding:8px 10px; border-radius:8px; border:1px solid rgba(79,142,247,0.35); background:rgba(79,142,247,0.08); color:var(--accent); font-size:11px; font-weight:700; cursor:pointer; transition:all 0.15s; }
+  .adj-history-edit:hover { background:var(--accent); color:#fff; border-color:var(--accent); }
   .adj-history-delete { padding:8px 10px; border-radius:8px; border:1px solid rgba(245,90,90,0.3); background:rgba(245,90,90,0.06); color:var(--red); font-size:11px; font-weight:700; cursor:pointer; transition:all 0.15s; flex-shrink:0; }
   .adj-history-delete:hover { background:var(--red); color:#fff; border-color:var(--red); }
+  .adj-edit-modal { width:440px; max-width:94vw; }
+  .adj-edit-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+  .adj-edit-field { display:flex; flex-direction:column; gap:6px; }
+  .adj-edit-field label { font-size:10px; font-weight:800; letter-spacing:.7px; text-transform:uppercase; color:var(--text3); }
+  .adj-edit-field input { width:100%; background:var(--bg3); border:1px solid var(--border2); border-radius:8px; padding:10px; color:var(--text); font-family:var(--mono); font-size:13px; font-weight:700; outline:none; }
+  .adj-edit-field input:focus { border-color:var(--accent); }
+  .adj-edit-context { margin-top:8px; color:var(--text3); font-size:12px; line-height:1.45; background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:8px; padding:10px; }
   .btn-reset-materia { margin-top:16px; padding:10px; border-radius:8px; border:1px solid rgba(245,90,90,0.3); background:rgba(245,90,90,0.05); color:var(--red); font-family:var(--sans); font-size:11px; font-weight:700; text-transform:uppercase; cursor:pointer; width:100%; transition:all 0.15s; }
   .btn-reset-materia:hover { background:var(--red); color:#fff; border-color:var(--red); }
 
@@ -428,11 +451,13 @@
   <nav class="nav">
     <div class="nav-label">Menu</div>
     <div class="nav-item" onclick="location.href='concursos.html'" style="cursor:pointer"><span class="icon"><img src="assets/michel-m-icon.png" alt="" style="width:18px;height:18px;object-fit:contain;display:block"></span> Meus Concursos</div>
-    <div class="nav-item" onclick="location.href='dashboard.html'" style="cursor:pointer"><span class="icon">🏠</span> Dashboard</div>
-    <div class="nav-item" onclick="location.href='revisoes.html'" style="cursor:pointer"><span class="icon">🔁</span> Revisões <span class="nav-badge" id="revBadge" style="display:none">0</span></div>
-    <div class="nav-item" onclick="location.href='historico.html'" style="cursor:pointer"><span class="icon">📈</span> Métricas</div>
-    <div class="nav-item" onclick="location.href='simulados.html'" style="cursor:pointer"><span class="icon">🏆</span> Simulados</div>
-    <div class="nav-item" onclick="location.href='ajuda.html'" style="cursor:pointer"><span class="icon">❓</span> Ajuda</div>
+    <div class="nav-item" onclick="location.href='dashboard.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="dashboard" aria-hidden="true"></span> Dashboard</div>
+    <div class="nav-item" id="navCronogramaInteligente" onclick="location.href='cronograma_inteligente.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="cronograma" aria-hidden="true"></span> Cronograma Inteligente</div>
+    <div class="nav-item" onclick="location.href='revisoes.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="revisoes" aria-hidden="true"></span> Revisões <span class="nav-badge" id="revBadge" style="display:none">0</span></div>
+    <div class="nav-item" id="navFlashcardsDashboard" onclick="sessionStorage.setItem('ct_dashboard_tab','flashcards');location.href='dashboard.html#flashcards'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="flashcards" aria-hidden="true"></span> Flashcards <span class="nav-badge" id="flashTabBadge" style="display:none">0</span></div>
+    <div class="nav-item" onclick="location.href='historico.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="historico" aria-hidden="true"></span> Métricas</div>
+    <div class="nav-item" onclick="location.href='simulados.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="simulados" aria-hidden="true"></span> Simulados</div>
+    <div class="nav-item" onclick="location.href='ajuda.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="ajuda" aria-hidden="true"></span> Ajuda</div>
   </nav>
   <div style="margin:0 12px 8px;text-align:center">
         <a href="ajuda.html" style="text-decoration:none">
@@ -467,8 +492,7 @@
     <div class="topbar-materia" id="topbarNome">📘 Matéria</div>
     <!-- <CT_DEV_TOOLS_ABA_MATERIA_TOOLBAR> -->
     <div class="ia-toolbar-actions">
-      <button class="topbar-cadernos-btn" onclick="copiarPromptLinksIA()">Prompt Gemini Google Drive</button>
-      <button class="topbar-cadernos-btn" onclick="exportarEstruturaLinksIA()">Exportar Template .JSON</button>
+      <button class="topbar-cadernos-btn" onclick="copiarPromptLinksIA()">Prompt Google Drive</button>
       <button class="topbar-cadernos-btn" onclick="importarLinksIA()">Importar Links</button>
       <button class="topbar-cadernos-btn" onclick="zerarLinksMateriaDev()" style="border-color:rgba(245,90,90,0.45);color:#ffb3b3">Zerar Links</button>
     </div>
@@ -678,6 +702,8 @@ const mId      = sessionStorage.getItem('ct_materia_ativa');
 let   materia  = null;
 let   popupTopicoId = null;
 let   popupSubId    = null;
+let   manualRevTopicoId = null;
+let   manualRevSubId    = null;
 
 // ── INIT ──────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
@@ -775,66 +801,11 @@ function abrirModalMensagemLinksIA({ titulo, subtitulo = '', corpo = '', acaoLab
   overlay.querySelector('#modalMensagemLinksIAOk')?.addEventListener('click', fechar);
 }
 
-function exportarEstruturaLinksIA() {
-  abrirModalExportarEstruturaLinksIA();
-}
-
-function abrirModalExportarEstruturaLinksIA() {
-  const old = document.getElementById('modalExportarLinksIA');
-  if (old) old.remove();
-
-  const overlay = document.createElement('div');
-  overlay.id = 'modalExportarLinksIA';
-  overlay.className = 'popup-overlay visible';
-  overlay.innerHTML = `
-    <div class="popup links-import-popup" onclick="event.stopPropagation()">
-      <div class="links-import-title">Exportar Template .JSON</div>
-      <div class="links-import-sub">
-        Esta ferramenta exporta o template da matéria em formato .json, mantendo tópicos, subtópicos e campos de links prontos para preenchimento.
-      </div>
-      <div class="links-import-tip">
-        Ela é aconselhável quando você quer linkar PDFs locais no PC com uma IA + ferramenta IDE. Para cruzar PDFs offline no seu computador com tópicos do Track Concursos, recomendamos utilizar uma IA com uma IDE muito boa.
-      </div>
-      <div class="links-import-sub" style="margin-bottom:0">
-        No futuro, haverá um guia passo a passo específico para linkar PDFs offline disponível no site.
-      </div>
-      <div class="links-import-actions">
-        <button type="button" class="links-import-secondary" onclick="fecharModalExportarEstruturaLinksIA()">Cancelar</button>
-        <button type="button" class="links-import-primary" onclick="confirmarExportarEstruturaLinksIA()">Exportar .json</button>
-      </div>
-    </div>
-  `;
-  overlay.addEventListener('click', event => {
-    if (event.target === overlay) fecharModalExportarEstruturaLinksIA();
-  });
-  document.body.appendChild(overlay);
-}
-
-function fecharModalExportarEstruturaLinksIA() {
-  document.getElementById('modalExportarLinksIA')?.remove();
-}
-
-async function confirmarExportarEstruturaLinksIA() {
-  const res = await CT.exportarMateriaLinksIA(mId);
-  if (res && res.ok) {
-    fecharModalExportarEstruturaLinksIA();
-    CT.toast(`Estrutura IA exportada: ${res.quantidade || 1} arquivo.`, '📤');
-    return;
-  }
-  if (res && res.motivo && res.motivo !== 'cancelado') {
-    abrirModalMensagemLinksIA({
-      titulo: 'Não foi possível exportar',
-      subtitulo: 'A exportação do template .JSON não foi concluída.',
-      corpo: `<div class="links-import-tip">${escapeHtml(res.motivo)}</div>`
-    });
-  }
-}
-
 async function copiarPromptLinksIA() {
   const prompt = CT.gerarPromptLinksMateriaIA(mId);
   try {
     await navigator.clipboard.writeText(prompt);
-    CT.toast('Prompt Gemini Google Drive copiado.', 'IA');
+    CT.toast('Prompt Google Drive copiado.', 'IA');
   } catch (e) {
     const area = document.createElement('textarea');
     area.value = prompt;
@@ -845,16 +816,15 @@ async function copiarPromptLinksIA() {
     area.select();
     document.execCommand('copy');
     document.body.removeChild(area);
-    CT.toast('Prompt Gemini Google Drive copiado.', 'IA');
+    CT.toast('Prompt Google Drive copiado.', 'IA');
   }
   abrirModalMensagemLinksIA({
-    titulo: 'Prompt Gemini Google Drive copiado',
-    subtitulo: 'O prompt já inclui a estrutura JSON desta matéria no final.',
+    titulo: 'Estrutura da matéria copiada',
     corpo: `
-      <div class="links-import-tip">Use no Gemini do Google Drive para linkar automaticamente os PDFs da sua pasta com os tópicos da matéria.</div>
+      <div class="links-import-tip">Use no Google Antigravity para linkar automaticamente os PDFs da sua pasta com os tópicos da matéria.</div>
       <div class="links-premium-list">
-        <div><span class="links-premium-dot"></span><span>O Gemini deve retornar um JSON final.</span></div>
-        <div><span class="links-premium-dot"></span><span>Depois clique em Importar Links para colar o código retornado ou importar o arquivo .json.</span></div>
+        <div><span class="links-premium-dot"></span><span>O Antigravity deve retornar a estrutura JSON final com tópicos linkados.</span></div>
+        <div><span class="links-premium-dot"></span><span>Copie o código e clique em Importar Links, cole o código ou importe o arquivo .json.</span></div>
       </div>
     `
   });
@@ -1171,7 +1141,8 @@ function pctClass(p) {
 const MATERIAL_LOGOS = {
   estrategia: 'assets/material-logos/estrategia.png',
   qconcursos: 'assets/material-logos/qconcursos.png',
-  youtube: 'assets/material-logos/youtube.png'
+  youtube: 'assets/material-logos/youtube.png',
+  drive: 'assets/material-logos/google-drive.png'
 };
 
 const MATERIAL_TYPE_LABELS = {
@@ -1246,8 +1217,33 @@ function isEstrategiaUrl(url) {
   }
 }
 
+function isYoutubeUrl(url) {
+  try {
+    const host = new URL(String(url || '')).hostname.toLowerCase();
+    return host === 'youtube.com' || host === 'www.youtube.com' || host.endsWith('.youtube.com') || host === 'youtu.be';
+  } catch (e) {
+    return /(^|[./])(youtube\.com|youtu\.be)/i.test(String(url || ''));
+  }
+}
+
+function isGoogleDriveUrl(url) {
+  try {
+    const host = new URL(String(url || '')).hostname.toLowerCase();
+    return host === 'drive.google.com' || host === 'docs.google.com';
+  } catch (e) {
+    return /(^|[./])(drive|docs)\.google\.com/i.test(String(url || ''));
+  }
+}
+
+function isPdfMaterial(cad) {
+  const rotulo = materialRotulo(cad);
+  const url = String(cad && cad.url || '');
+  return rotulo === 'PDF' || /\.pdf(?:$|[?#])/i.test(url);
+}
+
 function materialIconHtml(cad) {
   const rotulo = materialRotulo(cad);
+  const url = String(cad && cad.url || '');
   if (isEstrategiaUrl(cad && cad.url)) {
     return `<img class="material-logo-img" src="${MATERIAL_LOGOS.estrategia}" alt="Estratégia Concursos" loading="lazy" draggable="false" ondragstart="event.preventDefault()" onerror="this.replaceWith(document.createTextNode('🦉'))">`;
   }
@@ -1257,7 +1253,46 @@ function materialIconHtml(cad) {
   if (rotulo === 'QUEST' && isQconcursosUrl(cad && cad.url)) {
     return `<img class="material-logo-img" src="${MATERIAL_LOGOS.qconcursos}" alt="Qconcursos" loading="lazy" draggable="false" ondragstart="event.preventDefault()" onerror="this.replaceWith(document.createTextNode('📓'))">`;
   }
+  if (isPdfMaterial(cad) && isGoogleDriveUrl(url)) {
+    return `<img class="material-logo-img" src="${MATERIAL_LOGOS.drive}" alt="Google Drive" loading="lazy" draggable="false" ondragstart="event.preventDefault()" onerror="this.replaceWith(document.createTextNode('☁'))">`;
+  }
   return `<span>${escapeHtml((cad && cad.emoji) || materialFallbackEmoji(rotulo))}</span>`;
+}
+
+function materialAccessLogoHtml(key) {
+  if (key === 'qconcursos') {
+    return `<span class="materials-access-logo" title="Cadernos de questões do Qconcursos"><img src="${MATERIAL_LOGOS.qconcursos}" alt="Qconcursos" loading="lazy" draggable="false" ondragstart="event.preventDefault()" onerror="this.parentElement.replaceWith(document.createTextNode('📓'))"></span>`;
+  }
+  if (key === 'estrategia') {
+    return `<span class="materials-access-logo" title="Materiais do Estratégia Concursos"><img src="${MATERIAL_LOGOS.estrategia}" alt="Estratégia" loading="lazy" draggable="false" ondragstart="event.preventDefault()" onerror="this.parentElement.replaceWith(document.createTextNode('🦉'))"></span>`;
+  }
+  if (key === 'youtube') {
+    return `<span class="materials-access-logo" title="Videoaulas do YouTube"><img src="${MATERIAL_LOGOS.youtube}" alt="YouTube" loading="lazy" draggable="false" ondragstart="event.preventDefault()" onerror="this.parentElement.replaceWith(document.createTextNode('🎥'))"></span>`;
+  }
+  if (key === 'drive') {
+    return `<span class="materials-access-logo drive" title="Materiais do Google Drive"><img src="${MATERIAL_LOGOS.drive}" alt="Google Drive" loading="lazy" draggable="false" ondragstart="event.preventDefault()" onerror="this.parentElement.replaceWith(document.createTextNode('☁'))"></span>`;
+  }
+  if (key === 'pdf') {
+    return `<span class="materials-access-logo pdf" title="PDFs">📕</span>`;
+  }
+  return '';
+}
+
+function materialAccessLogosHtml(cadernos) {
+  const ordem = ['qconcursos', 'pdf', 'drive', 'youtube', 'estrategia'];
+  const found = new Set();
+  (Array.isArray(cadernos) ? cadernos : []).forEach(cad => {
+    const rotulo = materialRotulo(cad);
+    const url = String(cad && cad.url || '');
+    if (rotulo === 'QUEST' && isQconcursosUrl(url)) found.add('qconcursos');
+    const isDrive = isGoogleDriveUrl(url);
+    if (isDrive) found.add('drive');
+    else if (isPdfMaterial(cad)) found.add('pdf');
+    if (isYoutubeUrl(url) || (rotulo === 'VIDEO' && !isGoogleDriveUrl(url))) found.add('youtube');
+    if (isEstrategiaUrl(url)) found.add('estrategia');
+  });
+  const html = ordem.filter(key => found.has(key)).map(materialAccessLogoHtml).join('');
+  return html ? `<span class="materials-access-icons" aria-label="Tipos de materiais disponíveis">${html}</span>` : '';
 }
 
 function materialTypeSelectorIconHtml(tipo) {
@@ -1344,8 +1379,10 @@ function materialAccessButtonHtml(cadernos, scope = {}) {
   const done = counts.estudados === counts.total;
   const countText = counts.total ? `${counts.estudados}/${counts.total}` : '+';
   const title = scope.sid ? 'Acessar materiais do subtópico' : 'Acessar materiais do tópico';
+  const logosHtml = materialAccessLogosHtml(cadernos);
   return `<button type="button" class="materials-access-btn${done ? ' done' : ''}" title="${title}" data-tid="${tid}" data-sid="${sid}" onclick="event.stopPropagation();abrirMateriaisDoItem(decodeURIComponent(this.dataset.tid || ''), decodeURIComponent(this.dataset.sid || ''))">
     <span class="materials-access-title">Acessar Materiais de Estudo</span>
+    ${logosHtml}
     <span class="materials-access-count">${countText}</span>
   </button>`;
 }
@@ -1653,6 +1690,33 @@ function iniciarCronometroLivreItem(event, tid, sid = '') {
   }, 60);
 }
 
+function jsArg(v) {
+  return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+}
+
+function abrirRevisaoNaAba(revisaoId) {
+  if (!revisaoId) return;
+  location.href = 'revisoes.html?revisaoId=' + encodeURIComponent(revisaoId);
+}
+
+function revisaoBadgeHtml(rev, hoje) {
+  if (!rev) return '';
+  let classe = 'agendada';
+  let texto = `🗓 rev. ${fmtDate(rev.data)}`;
+  if (rev.data < hoje) {
+    classe = 'atrasada';
+    texto = `🔴 ${diasAtraso(rev.data)}d atrasada`;
+  } else if (rev.data === hoje) {
+    classe = 'hoje';
+    texto = '🟡 Revisão hoje';
+  }
+  return `<button type="button" class="revisao-badge ${classe}" title="Abrir esta revisão na aba Revisões" onclick="event.stopPropagation();abrirRevisaoNaAba('${jsArg(rev.id)}')">${texto}</button>`;
+}
+
+function botaoMarcarRevisaoHtml(tid, sid) {
+  return `<button type="button" class="btn-marcar-revisao" title="Marcar revisão manualmente" onclick="event.stopPropagation();abrirPopupMarcarRevisao('${jsArg(tid || '')}','${jsArg(sid || '')}')">🗓 Marcar Revisão</button>`;
+}
+
 function renderTopicos() {
   const abertos = new Set();
   document.querySelectorAll('.topico-card.open').forEach(el => abertos.add(el.id));
@@ -1673,13 +1737,7 @@ function renderTopicos() {
     const subs  = CT.getSubtopicos(t.id);
     const q     = CT.calcStats(CT.getQuestoes({ topicoId: t.id }));
     const rev   = revisoes.find(r => CT.revisaoPertenceAoTopico(r, t.id) && !r.concluida);
-    const revBadge = rev
-      ? rev.data < hoje
-        ? `<span class="revisao-badge atrasada">🔴 ${diasAtraso(rev.data)}d atrasada</span>`
-        : rev.data === hoje
-          ? `<span class="revisao-badge hoje">🟡 Revisão hoje</span>`
-          : `<span class="revisao-badge agendada">🗓 rev. ${fmtDate(rev.data)}</span>`
-      : '';
+    const revBadge = revisaoBadgeHtml(rev, hoje);
 
     const pctBadge = q.pct != null
       ? `<span class="pct-badge ${pctClass(q.pct)}">${q.pct}%</span>`
@@ -1716,6 +1774,7 @@ function renderTopicos() {
           ${materialButton}
           ${revBadge}
           ${btnEst}
+          ${botaoMarcarRevisaoHtml(t.id, null)}
           <button onclick="event.stopPropagation();abrirOpcoes('${t.id}',null)" title="Opções do Tópico" style="padding:3px 8px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text3);font-family:var(--sans);font-size:14px;cursor:pointer;transition:all 0.15s;flex-shrink:0" onmouseover="this.style.borderColor='var(--text3)';this.style.color='var(--text)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text3)'">⋮</button>
         </div>
         <div style="width:65px; flex-shrink:0; display:flex; justify-content:flex-end; margin-left:8px">
@@ -1724,16 +1783,16 @@ function renderTopicos() {
       </div>
       <div class="topico-body">
         <div class="questoes-inline">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-            <div class="questoes-inline-title">📝 Questões</div>
-            <div style="display:flex;align-items:center;gap:12px">
-              <div class="quick-inputs">
-                <div class="quick-group"><span class="quick-label c">＋ Acertos</span>
-                  <input class="quick-field acertos" id="qa_${t.id}" type="number" min="0" placeholder="0" onkeydown="if(event.key==='Enter')lancarAmbos('${t.id}',null,this)"></div>
-                <div class="quick-group"><span class="quick-label e">＋ Erros</span>
-                  <input class="quick-field erros" id="qe_${t.id}" type="number" min="0" placeholder="0" onkeydown="if(event.key==='Enter')lancarAmbos('${t.id}',null,this)"></div>
-              </div>
-              <button class="btn-registrar-sessao" onclick="abrirModalSessaoQuestoes('${t.id}', null)" id="btnEditQ_${t.id}">Registrar sessão de questões e horas de estudo</button>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px">
+            <div class="questoes-title-row">
+              <div class="questoes-inline-title">📝 Questões</div>
+              <button type="button" class="btn-registrar-sessao" onclick="event.stopPropagation();abrirModalSessaoQuestoes('${t.id}', null)" id="btnEditQ_${t.id}">Registrar questões e horas de estudo</button>
+            </div>
+            <div class="quick-inputs">
+              <div class="quick-group"><span class="quick-label c">＋ Acertos</span>
+                <input class="quick-field acertos" id="qa_${t.id}" type="number" min="0" placeholder="0" onkeydown="if(event.key==='Enter')lancarAmbos('${t.id}',null,this)"></div>
+              <div class="quick-group"><span class="quick-label e">＋ Erros</span>
+                <input class="quick-field erros" id="qe_${t.id}" type="number" min="0" placeholder="0" onkeydown="if(event.key==='Enter')lancarAmbos('${t.id}',null,this)"></div>
             </div>
           </div>
 
@@ -1796,13 +1855,7 @@ function renderSubtopico(s) {
   const pctB = q.pct != null ? `<span class="pct-badge ${pctClass(q.pct)}">${q.pct}%</span>` : '';
   const rev  = CT.getRevisoes().find(r => CT.revisaoPertenceAoSubtopico(r, s.id) && !r.concluida);
   const hoje = CT._today();
-  const revBadge = rev
-    ? rev.data < hoje
-      ? `<span class="revisao-badge atrasada">🔴 ${diasAtraso(rev.data)}d atrasada</span>`
-      : rev.data === hoje
-        ? `<span class="revisao-badge hoje">🟡 Revisão hoje</span>`
-        : `<span class="revisao-badge agendada">🗓 rev. ${fmtDate(rev.data)}</span>`
-    : '';
+  const revBadge = revisaoBadgeHtml(rev, hoje);
 
   const materialButton = materialAccessButtonHtml(s.cadernos, { sid: s.id });
 
@@ -1838,6 +1891,7 @@ function renderSubtopico(s) {
         ${materialButton}
         ${revBadge}
         ${btnEst}
+        ${botaoMarcarRevisaoHtml(s.topicoId, s.id)}
         <button onclick="event.stopPropagation();abrirOpcoes(null,'${s.id}')" title="Opções" style="padding:3px 8px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text3);font-family:var(--sans);font-size:14px;cursor:pointer;transition:all 0.15s;flex-shrink:0" onmouseover="this.style.borderColor='var(--text3)';this.style.color='var(--text)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text3)'">⋮</button>
       </div>
       <div style="width:65px; flex-shrink:0; display:flex; justify-content:flex-end; margin-left:8px">
@@ -1845,9 +1899,11 @@ function renderSubtopico(s) {
       </div>
     </div>
     <div class="sub-body" style="display:none;padding:0 0 10px 16px">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px" onclick="event.stopPropagation()">
-        <div class="questoes-inline-title" style="font-size:12px">📝 Questões</div>
-        <button class="btn-registrar-sessao" onclick="abrirModalSessaoQuestoes('${s.topicoId}','${s.id}')" id="btnEditQ_${s.id}">Registrar sessão de questões e horas de estudo</button>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px" onclick="event.stopPropagation()">
+        <div class="questoes-title-row">
+          <div class="questoes-inline-title" style="font-size:12px">📝 Questões</div>
+          <button type="button" class="btn-registrar-sessao" onclick="event.stopPropagation();abrirModalSessaoQuestoes('${s.topicoId}','${s.id}')" id="btnEditQ_${s.id}">Registrar questões e horas de estudo</button>
+        </div>
       </div>
       ${qHist}
       <div id="editQ_${s.id}" style="display:none;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:10px;margin-bottom:8px">
@@ -1898,6 +1954,7 @@ function aplicarFocoRevisao() {
     document.querySelectorAll('.topico-card.open').forEach(el => {
       if (el !== topicoEl) el.classList.remove('open');
     });
+    document.querySelectorAll('.topico-card.sub-open').forEach(el => el.classList.remove('sub-open'));
     topicoEl.classList.add('open');
 
     let alvoEl = topicoEl;
@@ -1913,6 +1970,7 @@ function aplicarFocoRevisao() {
       const arrow = alvoEl.querySelector('.sub-expand');
       if (body) body.style.display = '';
       if (arrow) arrow.style.transform = 'rotate(90deg)';
+      topicoEl.classList.add('sub-open');
     }
 
     alvoEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1955,7 +2013,15 @@ function confirmarEstudado() {
     CT.marcarEstudado(popupTopicoId, dataRevisao);
   } else if (popupSubId) {
     const s = CT.getSubtopicos().find(x => x.id === popupSubId);
-    if (s) { s.estudado = true; s.estudadoEm = CT._today(); CT.saveSubtopico(s); }
+    if (s) {
+      if (typeof CT.registrarProgressoUnidadeEstudo === 'function') {
+        CT.registrarProgressoUnidadeEstudo({ concursoId: cId, materiaId: mId, topicoId: s.topicoId, subtopId: popupSubId, status: 'estudado' });
+      } else {
+        s.estudado = true;
+        s.estudadoEm = CT._today();
+        CT.saveSubtopico(s);
+      }
+    }
     if (dataRevisao) CT.agendarRevisao(popupSubId, dataRevisao);
   }
   closePopup();
@@ -1967,7 +2033,15 @@ function naoRevisar() {
   if (popupTopicoId) CT.marcarEstudado(popupTopicoId, null);
   else if (popupSubId) {
     const s = CT.getSubtopicos().find(x => x.id === popupSubId);
-    if (s) { s.estudado = true; CT.saveSubtopico(s); }
+    if (s) {
+      if (typeof CT.registrarProgressoUnidadeEstudo === 'function') {
+        CT.registrarProgressoUnidadeEstudo({ concursoId: cId, materiaId: mId, topicoId: s.topicoId, subtopId: popupSubId, status: 'estudado' });
+      } else {
+        s.estudado = true;
+        s.estudadoEm = CT._today();
+        CT.saveSubtopico(s);
+      }
+    }
   }
   closePopup();
   renderTopicos();
@@ -2849,7 +2923,16 @@ async function deletarSubtopico(sid) {
 function toggleTopico(id) {
   const target = document.getElementById(id); if (!target) return;
   const wasOpen = target.classList.contains('open');
-  document.querySelectorAll('.topico-card.open').forEach(c => c.classList.remove('open'));
+  document.querySelectorAll('.topico-card.open').forEach(c => {
+    c.classList.remove('open');
+    c.classList.remove('sub-open');
+    c.querySelectorAll('.subtopico-row').forEach(r => {
+      const body = r.querySelector('.sub-body');
+      const arrow = r.querySelector('.sub-expand');
+      if (body) body.style.display = 'none';
+      if (arrow) arrow.style.transform = '';
+    });
+  });
   if (!wasOpen) target.classList.add('open');
 }
 
@@ -2859,6 +2942,7 @@ function toggleSub(id) {
   const arrow = row.querySelector('.sub-expand'); if (!body) return;
   const wasOpen = body.style.display !== 'none';
   
+  document.querySelectorAll('.topico-card.sub-open').forEach(c => c.classList.remove('sub-open'));
   document.querySelectorAll('.subtopico-row').forEach(r => {
     const ob = r.querySelector('.sub-body'); const oa = r.querySelector('.sub-expand');
     if (ob) ob.style.display = 'none';
@@ -2868,6 +2952,8 @@ function toggleSub(id) {
   if (!wasOpen) {
     body.style.display = '';
     if (arrow) arrow.style.transform = 'rotate(90deg)';
+    const parentCard = row.closest('.topico-card');
+    if (parentCard) parentCard.classList.add('sub-open');
   }
 }
 
@@ -2875,6 +2961,119 @@ function toggleSub(id) {
 function closePopup() { document.getElementById('popup-overlay').classList.remove('visible'); }
 function closePopupOutside(e) { if (e.target.id === 'popup-overlay') closePopup(); }
 function selectOpt(el) { document.querySelectorAll('.popup-opt').forEach(o => o.classList.remove('selected')); el.classList.add('selected'); }
+
+function getAlvoRevisaoManual(tid, sid) {
+  if (sid) {
+    const sub = CT.getSubtopico ? CT.getSubtopico(sid) : CT.getSubtopicos().find(s => s.id === sid);
+    const top = sub ? CT.getTopico(sub.topicoId) : null;
+    return {
+      alvoId: sid,
+      nome: sub?.nome || 'Subtópico',
+      topico: top,
+      subtopico: sub
+    };
+  }
+  const top = tid ? CT.getTopico(tid) : null;
+  return {
+    alvoId: tid,
+    nome: top?.nome || 'Tópico',
+    topico: top,
+    subtopico: null
+  };
+}
+
+function fecharPopupMarcarRevisao() {
+  document.getElementById('modalManualReview')?.remove();
+  manualRevTopicoId = null;
+  manualRevSubId = null;
+}
+
+function selectManualReviewOpt(el) {
+  document.querySelectorAll('#modalManualReview .popup-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  const input = document.getElementById('manualReviewDate');
+  if (input) input.value = '';
+}
+
+function abrirPopupMarcarRevisao(tid, sid) {
+  const alvo = getAlvoRevisaoManual(tid, sid);
+  if (!alvo.alvoId) return;
+  manualRevTopicoId = tid || alvo.topico?.id || '';
+  manualRevSubId = sid || '';
+  document.getElementById('modalManualReview')?.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'modalManualReview';
+  overlay.className = 'popup-overlay visible';
+  overlay.onclick = e => { if (e.target === overlay) fecharPopupMarcarRevisao(); };
+  overlay.innerHTML = `
+    <div class="popup">
+      <div class="popup-icon">🗓️</div>
+      <div class="popup-title">Marcar Revisão</div>
+      <div class="popup-topico">${escapeHtml(alvo.nome)}</div>
+      <div class="popup-tip">
+        Escolha uma data para revisar este ${manualRevSubId ? 'subtópico' : 'tópico'}. Isso não marca o item como estudado.
+      </div>
+      <div class="popup-opts">
+        <div class="popup-opt selected" onclick="selectManualReviewOpt(this)">
+          <div class="popup-opt-num">5</div>
+          <div class="popup-opt-label">dias</div>
+        </div>
+        <div class="popup-opt" onclick="selectManualReviewOpt(this)">
+          <div class="popup-opt-num">7</div>
+          <div class="popup-opt-label">dias</div>
+        </div>
+        <div class="popup-opt" onclick="selectManualReviewOpt(this)">
+          <div class="popup-opt-num">15</div>
+          <div class="popup-opt-label">dias</div>
+        </div>
+        <div class="popup-opt" onclick="selectManualReviewOpt(this)">
+          <div class="popup-opt-num">30</div>
+          <div class="popup-opt-label">dias</div>
+        </div>
+      </div>
+      <label class="manual-review-date-label" for="manualReviewDate">Ou escolha uma data exata</label>
+      <div class="popup-custom">
+        <input id="manualReviewDate" type="date" min="${CT._today()}" oninput="document.querySelectorAll('#modalManualReview .popup-opt').forEach(o=>o.classList.remove('selected'))">
+      </div>
+      <div class="popup-btns">
+        <button class="popup-btn-skip" type="button" onclick="fecharPopupMarcarRevisao()">Cancelar</button>
+        <button class="popup-btn-ok" type="button" onclick="salvarRevisaoManual()">✓ Agendar revisão</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+}
+
+function salvarRevisaoManual() {
+  const alvo = getAlvoRevisaoManual(manualRevTopicoId, manualRevSubId);
+  if (!alvo.alvoId) return;
+  const inputData = document.getElementById('manualReviewDate')?.value || '';
+  const opt = document.querySelector('#modalManualReview .popup-opt.selected .popup-opt-num');
+  let dataRevisao = inputData;
+  if (!dataRevisao && opt) {
+    const d = new Date();
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() + parseInt(opt.textContent, 10));
+    dataRevisao = CT._dateString(d);
+  }
+  if (!dataRevisao) {
+    alert('Escolha uma data para a revisão.');
+    return;
+  }
+
+  CT.agendarRevisao(alvo.alvoId, dataRevisao);
+  if (alvo.subtopico) {
+    alvo.subtopico.revisaoData = dataRevisao;
+    CT.saveSubtopico(alvo.subtopico);
+  } else if (alvo.topico) {
+    alvo.topico.revisaoData = dataRevisao;
+    CT.saveTopico(alvo.topico);
+  }
+  fecharPopupMarcarRevisao();
+  renderTopicos();
+  updateProgresso();
+  if (CT.toast) CT.toast('Revisão marcada para ' + fmtDate(dataRevisao), '🗓️');
+}
 
 // ── SMART LINK ───────────────────────────
 function abrirModalLink(targetId, name, type) {
@@ -2931,45 +3130,11 @@ function abrirOpcoes(tid, sid) {
   const isTop = !!tid;
   const obj = isTop ? CT.getTopico(tid) : CT.getSubtopicos().find(x=>x.id===sid);
   if (!obj) return;
-  const cadernos = obj.cadernos || [];
   const old = document.getElementById('modalOpcoes'); if (old) old.remove();
   
   const overlay = document.createElement('div');
   overlay.id = 'modalOpcoes';
   overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:10000;display:flex;align-items:center;justify-content:center';
-  
-  const itens = cadernos.length ? cadernos.map((cad, i) => `<div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg3);border:1px solid var(--border);border-radius:8px">
-      ${materialOptionIconHtml(cad)}
-      <div style="flex:1;min-width:0">
-        <div style="display:flex;gap:5px;align-items:center">
-          <input type="text" id="cad_n_${i}" value="${escapeHtml(materialDisplayName(cad))}" style="flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:4px 8px;color:var(--text);font-family:var(--sans);font-size:12px;font-weight:600;outline:none" onkeydown="if(event.key==='Enter') salvarNomeCaderno('${tid||''}','${sid||''}',${i},this)">
-          <button onclick="salvarNomeCaderno('${tid||''}','${sid||''}',${i},document.getElementById('cad_n_${i}'))" style="background:none;border:none;color:var(--accent);cursor:pointer;font-size:12px;font-weight:700">✓</button>
-        </div>
-        <div style="font-size:10px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px">${escapeHtml(cad.url)}</div>
-      </div>
-      <button onclick="deletarCadernoTopicoModal('${tid||''}','${sid||''}',${i})" style="padding:6px;background:rgba(245,90,90,0.1);border:1px solid var(--red);border-radius:6px;color:var(--red);cursor:pointer">✕</button>
-    </div>`).join('') : '<div style="color:var(--text3);font-size:12px;padding:10px 0">Nenhum material associado.</div>';
-
-  let extraHtml = '';
-  if (isTop) {
-    const subs = CT.getSubtopicos(tid);
-    let subsHtml = '';
-    if (subs.length > 0) {
-       subsHtml = subs.map(sub => `
-        <div style="display:flex;gap:8px;margin-bottom:8px">
-          <input type="text" id="subNomeInput_${sub.id}" value="${sub.nome.replace(/"/g, '&quot;')}" style="flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:8px 12px;color:var(--text);font-family:var(--sans);font-size:13px;outline:none" onkeydown="if(event.key==='Enter') salvarNovoNomeSubOpcoes('${sub.id}', this.nextElementSibling)">
-          <button onclick="salvarNovoNomeSubOpcoes('${sub.id}', this)" style="padding:8px 12px;background:var(--accent);border:none;border-radius:8px;color:#fff;font-weight:600;cursor:pointer;font-size:12px;transition:all 0.15s">Salvar</button>
-          <button onclick="deletarSubtopicoDeOpcoes('${sub.id}', '${tid}')" style="padding:8px 14px;background:rgba(245,90,90,0.1);border:1px solid var(--red);border-radius:8px;color:var(--red);font-weight:600;cursor:pointer;font-size:12px;transition:all 0.15s" title="Excluir">✕</button>
-        </div>
-       `).join('');
-    } else {
-       subsHtml = '<div style="color:var(--text3);font-size:12px;padding:10px 0">Nenhum subtópico.</div>';
-    }
-    extraHtml = `
-      <div style="font-size:11px;font-weight:700;color:var(--text3);margin-top:16px;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px">Subtópicos</div>
-      <div style="display:flex;flex-direction:column;max-height:160px;overflow-y:auto;padding-right:4px">${subsHtml}</div>
-    `;
-  }
 
   overlay.innerHTML = `<div style="background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:24px;width:440px;max-width:92vw;box-shadow:0 30px 60px rgba(0,0,0,0.5);max-height:90vh;display:flex;flex-direction:column">
     <div style="display:flex;justify-content:space-between;margin-bottom:16px;flex-shrink:0"><div style="font-weight:700;font-size:16px">${isTop ? 'Configurações do Tópico' : 'Configurações do Subtópico'}</div><button onclick="document.getElementById('modalOpcoes').remove()" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px">✕</button></div>
@@ -2981,10 +3146,6 @@ function abrirOpcoes(tid, sid) {
         <button id="btnSalvarOpcoesNome" onclick="salvarNovoNomeOpcoes('${tid||''}','${sid||''}', this)" style="padding:8px 14px;background:var(--accent);border:none;border-radius:8px;color:#fff;font-weight:600;cursor:pointer;font-size:12px;transition:all 0.15s">Salvar</button>
       </div>
 
-      ${extraHtml}
-
-      <div style="font-size:11px;font-weight:700;color:var(--text3);margin-top:16px;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px">Materiais de Estudo</div>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:24px;">${itens}</div>
     </div>
 
     <div style="border-top:1px solid var(--border);padding-top:16px;flex-shrink:0;">
@@ -3251,10 +3412,160 @@ function renderHistoricoAjusteMateria() {
         <div class="adj-history-meta">${escapeHtml(item.contexto)}</div>
         <div class="adj-history-values">${item.valores.map(valor => `<span class="adj-history-pill${valor.cls ? ' ' + valor.cls : ''}">${escapeHtml(valor.label)}</span>`).join('')}</div>
       </div>
-      <button class="adj-history-delete" onclick="excluirLancamentoMateria('${item.tipo}','${item.id}')">Excluir</button>
+      <div class="adj-history-actions">
+        <button class="adj-history-edit" onclick="abrirEdicaoLancamentoMateria('${item.tipo}','${item.id}')">Editar</button>
+        <button class="adj-history-delete" onclick="excluirLancamentoMateria('${item.tipo}','${item.id}')">Excluir</button>
+      </div>
     </div>
   `).join('');
   updateAjusteHistoryToggle(historico.length);
+}
+
+function valorInteiroNaoNegativo(id) {
+  const value = parseInt(document.getElementById(id)?.value, 10);
+  return Number.isFinite(value) && value > 0 ? value : 0;
+}
+
+function dataHoraLancamento(entry) {
+  let data = entry && entry.data ? entry.data : CT._today();
+  let hora = '12:00';
+  if (entry && entry.horaInicio) {
+    const dt = new Date(entry.horaInicio);
+    if (!isNaN(dt.getTime())) {
+      data = CT._dateString ? CT._dateString(dt) : data;
+      hora = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+    }
+  }
+  return { data, hora };
+}
+
+function comporHoraInicioLancamento(data, hora) {
+  const safeData = /^\d{4}-\d{2}-\d{2}$/.test(data || '') ? data : CT._today();
+  const safeHora = /^\d{2}:\d{2}$/.test(hora || '') ? hora : '12:00';
+  const dt = new Date(`${safeData}T${safeHora}:00`);
+  return isNaN(dt.getTime()) ? new Date().toISOString() : dt.toISOString();
+}
+
+function obterLancamentoMateria(tipo, id) {
+  if (tipo === 'sessao') return CT.getSessoes().find(s => s.id === id) || null;
+  return CT.getQuestoes().find(q => q.id === id) || null;
+}
+
+function fecharEdicaoLancamentoMateria() {
+  document.getElementById('modalEditarLancamentoMateria')?.remove();
+}
+
+function abrirEdicaoLancamentoMateria(tipo, id) {
+  const entry = obterLancamentoMateria(tipo, id);
+  if (!entry) {
+    alert('Lancamento nao encontrado.');
+    return;
+  }
+  fecharEdicaoLancamentoMateria();
+  const quando = dataHoraLancamento(entry);
+  const contexto = contextoLancamentoMateria(entry);
+  const overlay = document.createElement('div');
+  overlay.id = 'modalEditarLancamentoMateria';
+  overlay.className = 'popup-overlay visible';
+  overlay.onclick = event => { if (event.target === overlay) fecharEdicaoLancamentoMateria(); };
+
+  let fields = '';
+  if (tipo === 'sessao') {
+    const segundos = Math.max(0, parseInt(entry.duracaoSegundos, 10) || 0);
+    const metricas = CT.getMetricasSessao ? CT.getMetricasSessao(entry) : { paginasPdf:0, videoMinutos:0 };
+    fields = `
+      <div class="section-label" style="margin-top:0">Tempo de Estudo</div>
+      <div class="adj-edit-grid">
+        <div class="adj-edit-field"><label>Horas</label><input id="editSessaoHoras" type="number" min="0" value="${Math.floor(segundos / 3600)}"></div>
+        <div class="adj-edit-field"><label>Minutos</label><input id="editSessaoMinutos" type="number" min="0" max="59" value="${Math.floor((segundos % 3600) / 60)}"></div>
+      </div>
+      <div class="section-label">Métricas opcionais</div>
+      <div class="adj-edit-grid">
+        <div class="adj-edit-field"><label>Páginas PDF/Livro</label><input id="editSessaoPaginas" type="number" min="0" value="${metricas.paginasPdf || 0}"></div>
+        <div class="adj-edit-field"><label>Minutos de vídeo</label><input id="editSessaoVideo" type="number" min="0" value="${metricas.videoMinutos || 0}"></div>
+      </div>
+    `;
+  } else {
+    fields = `
+      <div class="section-label" style="margin-top:0">Lançamento de Questões</div>
+      <div class="adj-edit-grid">
+        <div class="adj-edit-field"><label>Acertos</label><input id="editQuestAcertos" type="number" min="0" value="${Math.max(0, parseInt(entry.acertos, 10) || 0)}" style="color:var(--green)"></div>
+        <div class="adj-edit-field"><label>Erros</label><input id="editQuestErros" type="number" min="0" value="${Math.max(0, parseInt(entry.erros, 10) || 0)}" style="color:var(--red)"></div>
+      </div>
+    `;
+  }
+
+  overlay.innerHTML = `
+    <div class="popup adj-edit-modal">
+      <div class="popup-title">Editar ${tipo === 'sessao' ? 'sessão de estudo' : 'lançamento de questões'}</div>
+      <div class="adj-edit-context">${escapeHtml(contexto)}</div>
+      <div class="section-label">Data do lançamento</div>
+      <div class="adj-edit-grid">
+        <div class="adj-edit-field"><label>Data</label><input id="editLancData" type="date" max="${CT._today()}" value="${escapeHtml(quando.data)}"></div>
+        <div class="adj-edit-field"><label>Hora</label><input id="editLancHora" type="time" value="${escapeHtml(quando.hora)}"></div>
+      </div>
+      ${fields}
+      <div class="popup-btns">
+        <button class="popup-btn-skip" onclick="fecharEdicaoLancamentoMateria()">Cancelar</button>
+        <button class="popup-btn-ok" onclick="salvarEdicaoLancamentoMateria('${tipo}','${id}')">✓ Salvar Edição</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+}
+
+function salvarEdicaoLancamentoMateria(tipo, id) {
+  const entry = obterLancamentoMateria(tipo, id);
+  if (!entry) {
+    alert('Lancamento nao encontrado.');
+    return;
+  }
+  const data = document.getElementById('editLancData')?.value || CT._today();
+  if (data > CT._today()) {
+    alert('Escolha hoje ou uma data anterior para o lançamento.');
+    return;
+  }
+  const hora = document.getElementById('editLancHora')?.value || '12:00';
+  let ok = false;
+  if (tipo === 'sessao') {
+    const horas = valorInteiroNaoNegativo('editSessaoHoras');
+    const minutos = valorInteiroNaoNegativo('editSessaoMinutos');
+    const paginasPdf = valorInteiroNaoNegativo('editSessaoPaginas');
+    const videoMinutos = valorInteiroNaoNegativo('editSessaoVideo');
+    const duracaoSegundos = (horas * 3600) + (minutos * 60);
+    if (duracaoSegundos <= 0 && paginasPdf <= 0 && videoMinutos <= 0) {
+      alert('Informe tempo de estudo ou alguma métrica para manter a sessão.');
+      return;
+    }
+    ok = CT.atualizarSessao(id, {
+      data,
+      horaInicio: comporHoraInicioLancamento(data, hora),
+      duracaoSegundos,
+      metricas: { paginasPdf, videoMinutos }
+    });
+  } else {
+    const acertos = valorInteiroNaoNegativo('editQuestAcertos');
+    const erros = valorInteiroNaoNegativo('editQuestErros');
+    if (acertos + erros <= 0) {
+      alert('Informe ao menos uma questão resolvida.');
+      return;
+    }
+    ok = CT.atualizarLancamentoQuestoes(id, {
+      data,
+      horaInicio: comporHoraInicioLancamento(data, hora),
+      acertos,
+      erros,
+      resolvidas: acertos + erros
+    });
+  }
+  if (!ok) {
+    alert('Não foi possível salvar a edição.');
+    return;
+  }
+  fecharEdicaoLancamentoMateria();
+  abrirModalAjuste();
+  updateProgresso();
+  renderTopicos();
 }
 
 async function excluirLancamentoMateria(tipo, id) {

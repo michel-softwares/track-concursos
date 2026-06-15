@@ -80,17 +80,17 @@
   --text3: #56627a;
   --green: #156b52;
   --green2: #0f8a5a;
-  --yellow: #8a5b00;
+  --yellow: #ffd700;
   --orange: #a44a14;
   --red: #b93846;
   --score-excellent: #0f8a5a;
   --score-good: #156b52;
-  --score-ok: #8a5b00;
+  --score-ok: #ffd700;
   --score-mid: #a44a14;
   --score-low: #b93846;
   --score-excellent-bg: rgba(15, 138, 90, 0.12);
   --score-good-bg: rgba(21, 107, 82, 0.12);
-  --score-ok-bg: rgba(138, 91, 0, 0.12);
+  --score-ok-bg: rgba(255, 215, 0, 0.16);
   --score-mid-bg: rgba(164, 74, 20, 0.12);
   --score-low-bg: rgba(185, 56, 70, 0.12);
   --surface-subtle: rgba(22, 32, 51, 0.028);
@@ -100,7 +100,7 @@
   --accent-soft-strong: rgba(31, 95, 209, 0.14);
   --accent-border-soft: rgba(31, 95, 209, 0.2);
   --success-soft: rgba(21, 107, 82, 0.12);
-  --warning-soft: rgba(138, 91, 0, 0.12);
+  --warning-soft: rgba(255, 215, 0, 0.16);
   --danger-soft: rgba(185, 56, 70, 0.12);
   --shadow-soft: 0 14px 34px rgba(22, 32, 51, 0.08);
   --shadow-medium: 0 24px 56px rgba(22, 32, 51, 0.14);
@@ -155,6 +155,97 @@ body {
 
 .sidebar .nav {
   flex: 1 0 auto !important;
+}
+
+.nav-item .icon.tc-nav-icon {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 20px !important;
+  min-width: 20px;
+  height: 20px;
+  line-height: 1;
+  color: inherit;
+  flex: 0 0 20px;
+}
+
+.tc-nav-icon {
+  --tc-nav-icon-current: var(--tc-nav-icon-fill);
+}
+
+:root[data-theme="light"] .tc-nav-icon {
+  --tc-nav-icon-current: var(--tc-nav-icon-line);
+}
+
+.tc-nav-icon[data-nav-icon="dashboard"] {
+  --tc-nav-icon-line: url("assets/remix-nav/home-4-line.svg");
+  --tc-nav-icon-fill: url("assets/remix-nav/home-4-fill.svg");
+}
+
+.tc-nav-icon[data-nav-icon="cronograma"] {
+  --tc-nav-icon-line: url("assets/remix-nav/compass-3-line.svg");
+  --tc-nav-icon-fill: url("assets/remix-nav/compass-3-fill.svg");
+}
+
+.tc-nav-icon[data-nav-icon="revisoes"] {
+  --tc-nav-icon-line: url("assets/remix-nav/check-double-line.svg");
+  --tc-nav-icon-fill: url("assets/remix-nav/check-double-fill.svg");
+}
+
+.tc-nav-icon[data-nav-icon="flashcards"] {
+  --tc-nav-icon-line: url("assets/remix-nav/device-recover-line.svg");
+  --tc-nav-icon-fill: url("assets/remix-nav/device-recover-fill.svg");
+}
+
+.tc-nav-icon[data-nav-icon="historico"] {
+  --tc-nav-icon-line: url("assets/remix-nav/bar-chart-2-line.svg");
+  --tc-nav-icon-fill: url("assets/remix-nav/bar-chart-2-fill.svg");
+}
+
+.tc-nav-icon[data-nav-icon="simulados"] {
+  --tc-nav-icon-line: url("assets/remix-nav/article-line.svg");
+  --tc-nav-icon-fill: url("assets/remix-nav/article-fill.svg");
+}
+
+.tc-nav-icon[data-nav-icon="ajuda"] {
+  --tc-nav-icon-line: url("assets/remix-nav/information-line.svg");
+  --tc-nav-icon-fill: url("assets/remix-nav/information-fill.svg");
+}
+
+.tc-nav-icon::before {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask-image: var(--tc-nav-icon-current);
+  mask-image: var(--tc-nav-icon-current);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.page-title .tc-heading-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 8px;
+  color: var(--accent);
+  vertical-align: -4px;
+}
+
+.page-title .tc-heading-icon::before {
+  width: 23px;
+  height: 23px;
+}
+
+.sidebar-concurso:not([data-sidebar-canonical="1"]) {
+  visibility: hidden;
 }
 
 .sidebar a[href="ajuda.html"] span[style*="accent2"] {

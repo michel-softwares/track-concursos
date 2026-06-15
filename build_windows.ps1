@@ -1,6 +1,8 @@
 param(
     [string]$PythonVersion = "3.12",
-    [switch]$Clean
+    [switch]$Clean,
+    [ValidateSet("CxFreeze", "PyInstaller")]
+    [string]$Packager = "CxFreeze"
 )
 
 $ErrorActionPreference = "Stop"
@@ -29,12 +31,21 @@ $PythonExe = Join-Path $BuildVenv "Scripts\\python.exe"
 
 Push-Location $ProjectRoot
 try {
-    & $PythonExe -m PyInstaller --noconfirm --clean (Join-Path $ProjectRoot "TrackConcursos.spec")
+    if ($Packager -eq "PyInstaller") {
+        & $PythonExe -m PyInstaller --noconfirm --clean (Join-Path $ProjectRoot "TrackConcursos.spec")
+    }
+    else {
+        & $PythonExe (Join-Path $ProjectRoot "build-resources\\cxfreeze_track_setup.py") build_exe --build-exe (Join-Path $ProjectRoot "dist\\TrackConcursos")
+    }
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "Falha ao gerar build com $Packager."
+    }
 }
 finally {
     Pop-Location
 }
 
 Write-Host ""
-Write-Host "Build finalizado."
+Write-Host "Build finalizado com $Packager."
 Write-Host "Executavel: $(Join-Path $ProjectRoot 'dist\\TrackConcursos\\TrackConcursos.exe')"

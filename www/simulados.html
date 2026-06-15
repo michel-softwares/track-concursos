@@ -65,6 +65,22 @@
   .stat-card.yellow::before{background:var(--yellow);}
   .stat-card.purple::before{background:var(--accent2);}
   .stat-icon{font-size:18px;margin-bottom:10px;display:block;}
+  .sim-stat-main{display:flex;align-items:center;justify-content:center;gap:7px;min-height:28px;margin-bottom:5px;}
+  .sim-stat-icon{--sim-stat-icon-current:var(--sim-stat-icon-fill);display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:0 0 22px;color:var(--text3);}
+  :root[data-theme="light"] .sim-stat-icon{--sim-stat-icon-current:var(--sim-stat-icon-line);}
+  .sim-stat-icon::before{content:"";display:block;width:22px;height:22px;background:currentColor;-webkit-mask-image:var(--sim-stat-icon-current);mask-image:var(--sim-stat-icon-current);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain;}
+  .sim-stat-icon[data-sim-stat-icon="achievement"]{--sim-stat-icon-line:url("assets/custom-icons/medal-reward.svg");--sim-stat-icon-fill:url("assets/custom-icons/medal-reward.svg");}
+  .sim-stat-icon[data-sim-stat-icon="exam"]{--sim-stat-icon-line:url("assets/remix-stats/file-list-2-line.svg");--sim-stat-icon-fill:url("assets/remix-stats/file-list-2-fill.svg");}
+  .sim-stat-icon[data-sim-stat-icon="average"]{--sim-stat-icon-line:url("assets/custom-icons/chart-average.svg");--sim-stat-icon-fill:url("assets/custom-icons/chart-average.svg");}
+  .sim-stat-icon[data-sim-stat-icon="target"]{--sim-stat-icon-line:url("assets/remix-stats/target-line.svg");--sim-stat-icon-fill:url("assets/remix-stats/target-fill.svg");}
+  .sim-stat-icon[data-sim-stat-icon="target-color"]::before{background:transparent url("assets/custom-icons/target-color.svg") center/contain no-repeat;-webkit-mask-image:none;mask-image:none;}
+  .sim-panel-title{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px;}
+  .sim-panel-icon{--sim-panel-icon-current:var(--sim-panel-icon-fill);display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:0 0 18px;color:var(--accent);}
+  :root[data-theme="light"] .sim-panel-icon{--sim-panel-icon-current:var(--sim-panel-icon-line);}
+  .sim-panel-icon::before{content:"";display:block;width:18px;height:18px;background:currentColor;-webkit-mask-image:var(--sim-panel-icon-current);mask-image:var(--sim-panel-icon-current);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain;}
+  .sim-panel-icon[data-sim-panel-icon="line-chart"]{--sim-panel-icon-line:url("assets/remix-stats/line-chart-line.svg");--sim-panel-icon-fill:url("assets/remix-stats/line-chart-fill.svg");}
+  .sim-panel-icon[data-sim-panel-icon="pie-chart-2"]{--sim-panel-icon-line:url("assets/remix-stats/pie-chart-2-line.svg");--sim-panel-icon-fill:url("assets/remix-stats/pie-chart-2-fill.svg");color:var(--accent2);}
+  .sim-stat-value{font-family:var(--mono);font-size:20px;font-weight:700;line-height:1;}
   .stat-val{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--text);line-height:1;}
   .stat-label{font-size:12px;color:var(--text3);margin-top:5px;}
   .stat-delta{font-size:12px;font-weight:700;margin-top:3px;color:var(--green);}
@@ -220,11 +236,13 @@
   <nav class="nav">
     <div class="nav-label">Menu</div>
     <div class="nav-item" onclick="location.href='concursos.html'" style="cursor:pointer"><span class="icon"><img src="assets/michel-m-icon.png" alt="" style="width:18px;height:18px;object-fit:contain;display:block"></span> Meus Concursos</div>
-    <div class="nav-item" onclick="location.href='dashboard.html'" style="cursor:pointer"><span class="icon">🏠</span> Dashboard</div>
-    <div class="nav-item" onclick="location.href='revisoes.html'" style="cursor:pointer"><span class="icon">🔁</span> Revisões <span class="nav-badge" id="revBadge" style="display:none">0</span></div>
-    <div class="nav-item" onclick="location.href='historico.html'" style="cursor:pointer"><span class="icon">📈</span> Métricas</div>
-    <div class="nav-item active" onclick="location.href='simulados.html'" style="cursor:pointer"><span class="icon">🏆</span> Simulados</div>
-    <div class="nav-item" onclick="location.href='ajuda.html'" style="cursor:pointer"><span class="icon">❓</span> Ajuda</div>
+    <div class="nav-item" onclick="location.href='dashboard.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="dashboard" aria-hidden="true"></span> Dashboard</div>
+    <div class="nav-item" id="navCronogramaInteligente" onclick="location.href='cronograma_inteligente.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="cronograma" aria-hidden="true"></span> Cronograma Inteligente</div>
+    <div class="nav-item" onclick="location.href='revisoes.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="revisoes" aria-hidden="true"></span> Revisões <span class="nav-badge" id="revBadge" style="display:none">0</span></div>
+    <div class="nav-item" id="navFlashcardsDashboard" onclick="sessionStorage.setItem('ct_dashboard_tab','flashcards');location.href='dashboard.html#flashcards'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="flashcards" aria-hidden="true"></span> Flashcards <span class="nav-badge" id="flashTabBadge" style="display:none">0</span></div>
+    <div class="nav-item" onclick="location.href='historico.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="historico" aria-hidden="true"></span> Métricas</div>
+    <div class="nav-item active" onclick="location.href='simulados.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="simulados" aria-hidden="true"></span> Simulados</div>
+    <div class="nav-item" onclick="location.href='ajuda.html'" style="cursor:pointer"><span class="icon tc-nav-icon" data-nav-icon="ajuda" aria-hidden="true"></span> Ajuda</div>
   </nav>
   <div style="margin:0 12px 8px;text-align:center">
         <a href="ajuda.html" style="text-decoration:none">
@@ -254,7 +272,7 @@
   <!-- HEADER -->
   <div class="page-header">
     <div>
-      <div class="page-title">🏆 Simulados</div>
+      <div class="page-title"><span class="tc-heading-icon tc-nav-icon" data-nav-icon="simulados" aria-hidden="true"></span>Simulados</div>
       <div class="page-sub" id="simSub">Acompanhe sua evolução</div>
     </div>
     <button onclick="abrirModalSimulado(null)"
@@ -270,7 +288,7 @@
   <div class="sim-panels">
   <div class="sim-chart-stack">
     <div id="simChartWrap" class="sim-panel-card" style="display:none">
-      <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px">📈 Evolução da nota</div>
+      <div class="sim-panel-title"><span class="sim-panel-icon" data-sim-panel-icon="line-chart" aria-hidden="true"></span>Evolução da nota</div>
       <div style="font-size:12px;color:var(--text3);margin-bottom:16px" id="simChartSub"></div>
       <div id="chartSimStage" class="sim-chart-stage">
         <canvas id="chartSim"></canvas>
@@ -280,7 +298,7 @@
     <div id="simMateriaChartWrap" class="sim-panel-card" style="display:none">
       <div class="sim-toolbar" style="margin-bottom:16px">
         <div>
-          <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px">🔎 Raio-x por matéria</div>
+          <div class="sim-panel-title"><span class="sim-panel-icon" data-sim-panel-icon="pie-chart-2" aria-hidden="true"></span>Raio-x por matéria</div>
           <div style="font-size:12px;color:var(--text3)" id="simMateriaChartSub"></div>
         </div>
         <div class="sim-toolbar-controls">
@@ -501,14 +519,13 @@ function render() {
   }
 
   document.getElementById('simStats').innerHTML = [
-    { icon:'🏆', val: melhor!=null?melhor+'%':'—', label:'Melhor nota',    color: melhor!=null?pctColor(melhor):'var(--text3)' },
-    { icon:'📊', val: ultimo?ultimo.pct+'%':'—',   label:'Último simulado', color: ultimo?pctColor(ultimo.pct):'var(--text3)', extra: diffMediaHtml },
-    { icon:'📈', val: media!=null?media+'%':'—',   label:'Média geral',    color: media!=null?pctColor(media):'var(--text3)' },
-    { icon:'🎯', val: notaCorte?notaCorte+'%':'—', label:'Nota de corte <span style="font-size:11px;opacity:0.7">✏️</span>', color:'var(--yellow)', action:'abrirModalCorte()' },
+    { icon:'achievement', val: melhor!=null?melhor+'%':'—', label:'Melhor nota',    color: melhor!=null?pctColor(melhor):'var(--text3)', iconColor:'var(--yellow)' },
+    { icon:'exam', val: ultimo?ultimo.pct+'%':'—',   label:'Último simulado', color: ultimo?pctColor(ultimo.pct):'var(--text3)', iconColor:'var(--accent)', extra: diffMediaHtml },
+    { icon:'average', val: media!=null?media+'%':'—',   label:'Média geral',    color: media!=null?pctColor(media):'var(--text3)', iconColor:'var(--accent2)' },
+    { icon:'target-color', val: notaCorte?notaCorte+'%':'—', label:'Nota de corte <span style="font-size:11px;opacity:0.7">✏️</span>', color:'var(--yellow)', iconColor:'var(--green)', action:'abrirModalCorte()' },
   ].map(s=>`
     <div ${s.action?`onclick="${s.action}"`:''} class="stat-card" style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px 20px;text-align:center;${s.action?'cursor:pointer;transition:all 0.2s':''}" ${s.action?`onmouseover="this.style.borderColor='var(--yellow)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'"`:''}>
-      <div style="font-size:22px;margin-bottom:6px">${s.icon}</div>
-      <div style="font-family:var(--mono);font-size:20px;font-weight:700;color:${s.color}">${s.val}</div>
+      <div class="sim-stat-main"><span class="sim-stat-icon" data-sim-stat-icon="${s.icon}" aria-hidden="true" style="color:${s.iconColor || s.color}"></span><div class="sim-stat-value" style="color:${s.color}">${s.val}</div></div>
       <div style="font-size:12px;color:var(--text3);margin-top:4px">${s.label}</div>
       ${s.extra ? s.extra : ''}
     </div>`).join('');
@@ -1380,6 +1397,104 @@ function getSimPct(sim) {
   const pct = Number(sim?.pct);
   return Number.isFinite(pct) ? roundTo(pct, 1) : null;
 }
+function getSimTempoMinutos(sim) {
+  const raw = sim?.tempoMinutos ?? sim?.tempoGastoMinutos ?? sim?.duracaoMinutos;
+  const minutos = Number(raw);
+  return Number.isFinite(minutos) && minutos > 0 ? Math.round(minutos) : null;
+}
+function splitTempoSimulado(minutos) {
+  const total = Number(minutos);
+  if (!Number.isFinite(total) || total <= 0) return { horas: '', minutos: '' };
+  return { horas: Math.floor(total / 60), minutos: total % 60 };
+}
+function formatTempoSimulado(minutos) {
+  const total = Number(minutos);
+  if (!Number.isFinite(total) || total <= 0) return '—';
+  const h = Math.floor(total / 60);
+  const m = Math.round(total % 60);
+  if (h > 0 && m > 0) return `${h}h${String(m).padStart(2, '0')}`;
+  if (h > 0) return `${h}h`;
+  return `${m}min`;
+}
+function getPainelQuestoesFeitas(snapshot) {
+  if (!snapshot || typeof snapshot !== 'object') return null;
+  const explicit = Number(snapshot.questoesFeitas);
+  if (Number.isFinite(explicit) && explicit > 0) return Math.round(explicit);
+  const total = Number(snapshot.totalQuestoes);
+  const emBranco = Number(snapshot.totalEmBranco || 0);
+  if (Number.isFinite(total) && total > 0) {
+    return Math.max(0, Math.round(total - (Number.isFinite(emBranco) ? emBranco : 0)));
+  }
+  const acertos = Number(snapshot.totalAcertos);
+  const erros = Number(snapshot.totalErros || 0);
+  if (Number.isFinite(acertos) && Number.isFinite(erros)) return Math.max(0, Math.round(acertos + erros));
+  return null;
+}
+function getSimQuestoesFeitas(sim) {
+  const explicit = Number(sim?.questoesFeitas ?? sim?.questoesRespondidas ?? sim?.questoesResolvidas);
+  if (Number.isFinite(explicit) && explicit > 0) return Math.round(explicit);
+  const fromPainel = getPainelQuestoesFeitas(sim?.desempenhoPainel);
+  if (fromPainel != null) return fromPainel;
+  const total = Number(sim?.questoesTotal);
+  if (Number.isFinite(total) && total > 0) return Math.round(total);
+  return null;
+}
+function getSimMinutosPorQuestao(sim) {
+  const tempo = getSimTempoMinutos(sim);
+  const questoes = getSimQuestoesFeitas(sim);
+  if (!tempo || !questoes) return null;
+  return roundTo(tempo / questoes, 1);
+}
+function formatMinutosPorQuestao(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num) || num <= 0) return '—';
+  const rounded = Math.abs(num - Math.round(num)) < 0.05 ? Math.round(num) : roundTo(num, 1);
+  return `${ptText(String(rounded).replace(/\.0$/, ''))} min/q`;
+}
+function renderSimTempoMeta(sim) {
+  const tempo = getSimTempoMinutos(sim);
+  const questoes = getSimQuestoesFeitas(sim);
+  const ritmo = getSimMinutosPorQuestao(sim);
+  if (!tempo && !questoes) return '';
+  const partes = [];
+  if (tempo) partes.push(`Tempo: <strong style="color:var(--text2)">${formatTempoSimulado(tempo)}</strong>`);
+  if (questoes) partes.push(`<strong style="color:var(--text2)">${questoes}</strong> questões feitas`);
+  if (ritmo) partes.push(`<strong style="color:var(--accent)">${formatMinutosPorQuestao(ritmo)}</strong>`);
+  return `<div style="font-size:11px;color:var(--text3);margin-top:4px">${partes.join(' • ')}</div>`;
+}
+function readTempoSimuladoFromModal(options = {}) {
+  const horasEl = document.getElementById('simTempoHoras');
+  const minutosEl = document.getElementById('simTempoMinutos');
+  const rawHoras = String(horasEl?.value || '').trim();
+  const rawMinutos = String(minutosEl?.value || '').trim();
+  if (!rawHoras && !rawMinutos) return { ok: true, value: null };
+
+  const horas = rawHoras ? Number(rawHoras.replace(',', '.')) : 0;
+  const minutos = rawMinutos ? Number(rawMinutos.replace(',', '.')) : 0;
+  if (!Number.isFinite(horas) || horas < 0) {
+    if (!options.silent) highlightInput(horasEl);
+    return { ok: false, field: horasEl };
+  }
+  if (!Number.isFinite(minutos) || minutos < 0) {
+    if (!options.silent) highlightInput(minutosEl);
+    return { ok: false, field: minutosEl };
+  }
+
+  const total = Math.round(horas) * 60 + Math.round(minutos);
+  if (total <= 0) return { ok: true, value: null };
+  return { ok: true, value: total };
+}
+function readQuestoesFeitasManualFromModal(options = {}) {
+  const input = document.getElementById('simQuestoesFeitas');
+  const raw = String(input?.value || '').trim();
+  if (!raw) return { ok: true, value: null, empty: true, field: input };
+  const value = Number(raw.replace(',', '.'));
+  if (!Number.isFinite(value) || value <= 0) {
+    if (!options.silent) highlightInput(input);
+    return { ok: false, field: input };
+  }
+  return { ok: true, value: Math.round(value), field: input };
+}
 function getNotaCorteTipo(concurso) {
   return concurso?.notaCorteTipo === 'pontos' ? 'pontos' : 'percentual';
 }
@@ -2181,6 +2296,7 @@ function renderListaSimuladosDetalhada(sims, simsFeitos, simsPendentes) {
       const detalhado = sim.desempenhoPainel
         ? `<div style="font-size:11px;color:var(--text3);margin-top:4px">${sim.desempenhoPainel.totalAcertos}/${sim.desempenhoPainel.totalQuestoes} acertos • ${sim.desempenhoPainel.scoringMode === 'media_areas' ? `${formatGrade10(getPainelGrade10(sim.desempenhoPainel))}/10,0000` : `${formatPoints(sim.desempenhoPainel.totalPontosObtidos)}/${formatPoints(sim.desempenhoPainel.totalPontosMax)} pts`} <span style="color:var(--accent);font-weight:700;margin-left:6px">RAIO-X</span></div>`
         : '';
+      const tempoHtml = renderSimTempoMeta(sim);
       const minimosHtml = sim.desempenhoPainel ? renderPainelMinimumFailures(sim.desempenhoPainel.minimumFailures) : '';
       return `
       <div style="display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--border);flex-wrap:wrap">
@@ -2189,6 +2305,7 @@ function renderListaSimuladosDetalhada(sims, simsFeitos, simsPendentes) {
           <div style="font-size:12px;font-weight:700;color:var(--text)">${sim.nome || 'Simulado'}</div>
           ${sim.obs ? `<div style="font-size:12px;color:var(--text3);margin-top:2px">${sim.obs}</div>` : ''}
           ${detalhado}
+          ${tempoHtml}
           ${minimosHtml}
         </div>
         <div style="display:flex;align-items:center;gap:12px;flex-shrink:0">
@@ -2243,21 +2360,21 @@ render = function() {
     else if (diffMedia < 0) diffMediaHtml = `<div style="font-size:12px;font-weight:700;color:var(--red);margin-top:6px;font-family:var(--mono)">↓ ${String(roundTo(Math.abs(diffMedia), 1)).replace(/\.0$/, '')}%${suffix}</div>`;
     else diffMediaHtml = `<div style="font-size:12px;font-weight:700;color:var(--text3);margin-top:6px;font-family:var(--mono)">=${suffix}</div>`;
   }
+  const ritmoUltimoHtml = ultimo ? renderSimTempoMeta(ultimo) : '';
 
   document.getElementById('simStats').innerHTML = [
-    { icon: '🏆', val: melhor != null ? formatPercent(melhor) : '—', label: 'Melhor nota', color: melhor != null ? pctColor(melhor) : 'var(--text3)' },
-    { icon: '📊', val: ultimoPct != null ? formatPercent(ultimoPct) : '—', label: 'Último simulado', color: ultimoPct != null ? pctColor(ultimoPct) : 'var(--text3)', extra: diffMediaHtml },
-    { icon: '📈', val: media != null ? formatPercent(media) : '—', label: 'Média geral', color: media != null ? pctColor(media) : 'var(--text3)' },
-    { icon: '🎯', val: notaCorte != null ? formatPercent(notaCorte) : '—', label: 'Nota de corte <span style="font-size:11px;opacity:0.7">✏️</span>', color: 'var(--yellow)', action: 'abrirModalCorte()' }
+    { icon: 'achievement', val: melhor != null ? formatPercent(melhor) : '—', label: 'Melhor nota', color: melhor != null ? pctColor(melhor) : 'var(--text3)', iconColor: 'var(--yellow)' },
+    { icon: 'exam', val: ultimoPct != null ? formatPercent(ultimoPct) : '—', label: 'Último simulado', color: ultimoPct != null ? pctColor(ultimoPct) : 'var(--text3)', iconColor: 'var(--accent)', extra: diffMediaHtml + ritmoUltimoHtml },
+    { icon: 'average', val: media != null ? formatPercent(media) : '—', label: 'Média geral', color: media != null ? pctColor(media) : 'var(--text3)', iconColor: 'var(--accent2)' },
+    { icon: 'target-color', val: notaCorte != null ? formatPercent(notaCorte) : '—', label: 'Nota de corte <span style="font-size:11px;opacity:0.7">✏️</span>', color: 'var(--yellow)', iconColor: 'var(--green)', action: 'abrirModalCorte()' }
   ].map(stat => `
     <div ${stat.action ? `onclick="${stat.action}"` : ''} class="stat-card" style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px 20px;text-align:center;${stat.action ? 'cursor:pointer;transition:all 0.2s' : ''}" ${stat.action ? `onmouseover="this.style.borderColor='var(--yellow)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'"` : ''}>
-      <div style="font-size:22px;margin-bottom:6px">${stat.icon}</div>
-      <div style="font-family:var(--mono);font-size:20px;font-weight:700;color:${stat.color}">${stat.val}</div>
+      <div class="sim-stat-main"><span class="sim-stat-icon" data-sim-stat-icon="${stat.icon}" aria-hidden="true" style="color:${stat.iconColor || stat.color}"></span><div class="sim-stat-value" style="color:${stat.color}">${stat.val}</div></div>
       <div style="font-size:12px;color:var(--text3);margin-top:4px">${stat.label}</div>
       ${stat.extra || ''}
     </div>
   `).join('');
-  const corteStatValue = document.querySelector('#simStats .stat-card:last-child div:nth-child(2)');
+  const corteStatValue = document.querySelector('#simStats .stat-card:last-child .sim-stat-value');
   if (corteStatValue) corteStatValue.textContent = notaCorteMeta.value != null ? notaCorteMeta.display : '—';
 
   renderGraficoGeral(simsFeitos, tendencia, media, notaCorteMeta);
@@ -2485,6 +2602,8 @@ abrirModalSimulado = function(simId, concluirPendente = false) {
   const painelInfo = getPainelMateriaInfo();
   const tipoInicial = concluirPendente ? 'realizado' : (sim?.tipo || 'realizado');
   const modoInicial = getModoInicialSimulado(sim, concluirPendente);
+  const tempoInicial = splitTempoSimulado(getSimTempoMinutos(sim));
+  const questoesFeitasInicial = sim && !sim.desempenhoPainel ? (getSimQuestoesFeitas(sim) ?? '') : '';
   const notasMatHTML = materias.map(materia => {
     const val = sim?.notasMaterias?.[materia.id] ?? '';
     return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
@@ -2520,6 +2639,22 @@ abrirModalSimulado = function(simId, concluirPendente = false) {
           <input id="simData" type="date" value="${sim?.criadoEm || CT._today()}"
             style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;color:var(--text);font-family:var(--sans);font-size:12px;outline:none;box-sizing:border-box">
         </div>
+      </div>
+
+      <div id="simTempoWrap" style="margin-bottom:14px">
+        <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:6px">Tempo gasto</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <input id="simTempoHoras" type="number" min="0" step="1" value="${tempoInicial.horas}" placeholder="Horas" oninput="atualizarResumoPainelSimulado()"
+            style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;color:var(--text);font-family:var(--mono);font-size:13px;font-weight:700;text-align:center;outline:none;box-sizing:border-box">
+          <input id="simTempoMinutos" type="number" min="0" step="1" value="${tempoInicial.minutos}" placeholder="Minutos" oninput="atualizarResumoPainelSimulado()"
+            style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;color:var(--text);font-family:var(--mono);font-size:13px;font-weight:700;text-align:center;outline:none;box-sizing:border-box">
+        </div>
+      </div>
+
+      <div id="simQuestoesFeitasWrap" style="margin-bottom:14px;display:none">
+        <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:6px">Questões feitas</div>
+        <input id="simQuestoesFeitas" type="number" min="1" step="1" value="${questoesFeitasInicial}" placeholder="Ex: 60"
+          style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;color:var(--accent);font-family:var(--mono);font-size:14px;font-weight:700;text-align:center;outline:none;box-sizing:border-box">
       </div>
 
       <div id="simLinkWrap" style="margin-bottom:14px;display:none">
@@ -2600,8 +2735,16 @@ salvarSimulado = function() {
   let desempenhoPainel = null;
   let acertosTotal = null;
   let questoesTotal = null;
+  let questoesFeitas = null;
   let pontosObtidos = null;
   let pontosMax = null;
+  let tempoMinutos = null;
+
+  if (tipo === 'realizado') {
+    const tempoInfo = readTempoSimuladoFromModal();
+    if (!tempoInfo.ok) return;
+    tempoMinutos = tempoInfo.value;
+  }
 
   if (tipo === 'pendente') {
     if (!link) {
@@ -2620,6 +2763,7 @@ salvarSimulado = function() {
     desempenhoPainel = result.snapshot;
     acertosTotal = result.snapshot.totalAcertos;
     questoesTotal = result.snapshot.totalQuestoes;
+    questoesFeitas = getPainelQuestoesFeitas(result.snapshot);
     pontosObtidos = result.snapshot.totalPontosObtidos;
     pontosMax = result.snapshot.totalPontosMax;
   } else {
@@ -2638,6 +2782,15 @@ salvarSimulado = function() {
       if (Number.isFinite(val)) mapa[materia.id] = roundTo(Math.max(0, Math.min(100, val)), 1);
     });
     notasMaterias = Object.keys(mapa).length ? mapa : null;
+
+    const questoesInfo = readQuestoesFeitasManualFromModal();
+    if (!questoesInfo.ok) return;
+    if (tempoMinutos && !questoesInfo.value) {
+      highlightInput(questoesInfo.field);
+      alert('Informe quantas questões foram feitas para calcular minutos por questão.');
+      return;
+    }
+    questoesFeitas = questoesInfo.value;
   }
 
   const sim = {
@@ -2653,6 +2806,8 @@ salvarSimulado = function() {
     desempenhoPainel: tipo === 'realizado' ? desempenhoPainel : null,
     acertosTotal: tipo === 'realizado' ? acertosTotal : null,
     questoesTotal: tipo === 'realizado' ? questoesTotal : null,
+    questoesFeitas: tipo === 'realizado' ? questoesFeitas : null,
+    tempoMinutos: tipo === 'realizado' ? tempoMinutos : null,
     pontosObtidos: tipo === 'realizado' ? pontosObtidos : null,
     pontosMax: tipo === 'realizado' ? pontosMax : null
   };
@@ -3365,6 +3520,11 @@ function atualizarResumoPainelSimulado() {
   const pctPonderada = painelInfo.totalPontos > 0 ? roundTo((totalPontos / painelInfo.totalPontos) * 100, 1) : 0;
   const notaMediaAreas = isAreaMean ? roundTo(pctPonderada / 10, 4) : null;
   const minimumFailures = collectPainelMinimumFailures(previewItems);
+  const tempoInfo = readTempoSimuladoFromModal({ silent: true });
+  const tempoMinutos = tempoInfo.ok ? tempoInfo.value : null;
+  const questoesFeitas = Math.max(0, totalAcertos + totalErros);
+  const ritmo = tempoMinutos && questoesFeitas ? roundTo(tempoMinutos / questoesFeitas, 1) : null;
+  const questoesFeitasLabel = questoesFeitas === 1 ? 'questão feita' : 'questões feitas';
 
   summary.innerHTML = `
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap">
@@ -3385,6 +3545,7 @@ function atualizarResumoPainelSimulado() {
               ? `Média final: <span style="color:var(--text2);font-weight:700">${formatGrade10(notaMediaAreas)}/10,0000</span>`
               : `Nota ponderada: ${formatPercent(pctPonderada)}`)}
         </div>
+        ${tempoMinutos ? `<div style="font-size:11px;color:var(--text3);margin-top:5px">Tempo: <strong style="color:var(--text2)">${formatTempoSimulado(tempoMinutos)}</strong>${ritmo ? ` • <strong style="color:var(--accent)">${formatMinutosPorQuestao(ritmo)}</strong> em ${questoesFeitas} ${questoesFeitasLabel}` : ''}</div>` : ''}
       </div>
       <div style="text-align:right">
         <div style="font-size:11px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:0.8px">Campos preenchidos</div>
@@ -3493,6 +3654,7 @@ function buildPainelSnapshotFromModal() {
       totalEmBranco,
       totalErros,
       totalQuestoes: painelInfo.totalQuestoes,
+      questoesFeitas: Math.max(0, totalAcertos + totalErros),
       totalPontosObtidos: isAreaMean ? notaFinal10 : roundTo(totalPontos, 1),
       totalPontosMax: isAreaMean ? 10 : painelInfo.totalPontos,
       pct: isAreaMean ? roundTo(notaFinal10 * 10, 1) : pctTotal,
@@ -3520,6 +3682,8 @@ alternarCamposSimulado = function() {
   const painelWrap = document.getElementById('simPainelWrap');
   const modoWrap = document.getElementById('simModoWrap');
   const obsWrap = document.getElementById('simObsWrap');
+  const tempoWrap = document.getElementById('simTempoWrap');
+  const questoesFeitasWrap = document.getElementById('simQuestoesFeitasWrap');
   const painelInfo = getPainelMateriaInfo();
 
   if (baseGrid) baseGrid.style.gridTemplateColumns = pendente ? '1fr' : '1fr 1fr';
@@ -3527,6 +3691,8 @@ alternarCamposSimulado = function() {
   if (linkWrap) linkWrap.style.display = pendente ? '' : 'none';
   if (modoWrap) modoWrap.style.display = pendente ? 'none' : '';
   if (obsWrap) obsWrap.style.display = pendente ? 'none' : '';
+  if (tempoWrap) tempoWrap.style.display = pendente ? 'none' : '';
+  if (questoesFeitasWrap) questoesFeitasWrap.style.display = (!pendente && modo === 'manual') ? '' : 'none';
   if (notaWrap) notaWrap.style.display = (!pendente && modo === 'manual') ? '' : 'none';
   if (materiasWrap) materiasWrap.style.display = (!pendente && modo === 'manual') ? '' : 'none';
   if (painelWrap) painelWrap.style.display = (!pendente && modo === 'automatico') ? '' : 'none';

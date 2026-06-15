@@ -369,6 +369,93 @@
       margin-bottom: 12px;
     }
 
+    .step-badge-realizado {
+      background: rgba(255, 215, 0, 0.08);
+      border-color: rgba(255, 215, 0, 0.22);
+      color: var(--yellow);
+    }
+
+    .wizard-step-icon,
+    .wizard-result-icon,
+    .wizard-summary-result-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: inherit;
+      flex-shrink: 0;
+    }
+
+    .wizard-step-icon {
+      width: 14px;
+      height: 14px;
+    }
+
+    .wizard-result-icon {
+      width: 36px;
+      height: 36px;
+      margin: 0 auto 9px;
+    }
+
+    .wizard-summary-result-icon {
+      width: 18px;
+      height: 18px;
+      vertical-align: -3px;
+      margin-right: 6px;
+    }
+
+    .wizard-step-icon::before,
+    .wizard-result-icon::before,
+    .wizard-summary-result-icon::before {
+      content: "";
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: currentColor;
+      -webkit-mask-image: var(--wizard-icon-current);
+      mask-image: var(--wizard-icon-current);
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+      -webkit-mask-size: contain;
+      mask-size: contain;
+    }
+
+    .wizard-step-icon[data-step-icon="1"] { --wizard-icon-current: url("assets/remix-wizard/number-1.svg"); }
+    .wizard-step-icon[data-step-icon="2"] { --wizard-icon-current: url("assets/remix-wizard/number-2.svg"); }
+    .wizard-step-icon[data-step-icon="3"] { --wizard-icon-current: url("assets/remix-wizard/number-3.svg"); }
+    .wizard-step-icon[data-step-icon="4"] { --wizard-icon-current: url("assets/remix-wizard/number-4.svg"); }
+
+    .wizard-result-icon,
+    .wizard-summary-result-icon {
+      --wizard-icon-current: var(--wizard-icon-fill);
+    }
+
+    :root[data-theme="light"] .wizard-result-icon,
+    :root[data-theme="light"] .wizard-summary-result-icon {
+      --wizard-icon-current: var(--wizard-icon-line);
+    }
+
+    [data-result-icon="trophy"] {
+      --wizard-icon-line: url("assets/remix-wizard/trophy-line.svg");
+      --wizard-icon-fill: url("assets/remix-wizard/trophy-fill.svg");
+    }
+
+    [data-result-icon="certificate"] {
+      --wizard-icon-line: url("assets/remix-wizard/certificate-2-line.svg");
+      --wizard-icon-fill: url("assets/remix-wizard/certificate-2-fill.svg");
+    }
+
+    [data-result-icon="hourglass"] {
+      --wizard-icon-line: url("assets/remix-wizard/hourglass-line.svg");
+      --wizard-icon-fill: url("assets/remix-wizard/hourglass-fill.svg");
+    }
+
+    [data-result-icon="close"] {
+      --wizard-icon-line: url("assets/remix-wizard/close-large-line.svg");
+      --wizard-icon-fill: url("assets/remix-wizard/close-large-fill.svg");
+    }
+
     .step-title {
       font-size: 28px;
       font-weight: 700;
@@ -682,6 +769,10 @@
     .date-option-icon {
       font-size: 22px;
       margin-bottom: 8px;
+    }
+
+    .result-option .date-option-title {
+      color: inherit;
     }
 
     .date-option-title {
@@ -1219,7 +1310,7 @@
       <!-- STEP 1 — Informações Gerais -->
       <div class="step-panel" id="step-1">
         <div class="step-header">
-          <div class="step-badge">✦ Etapa 1 de 4</div>
+          <div class="step-badge"><span class="wizard-step-icon" data-step-icon="1" aria-hidden="true"></span> Etapa 1 de 4</div>
           <div class="step-title">Informações gerais</div>
           <div class="step-subtitle">Dê um nome ao concurso, adicione os logos e identifique a banca organizadora.</div>
         </div>
@@ -1285,7 +1376,7 @@
       <!-- STEP 2 — Data da Prova -->
       <div class="step-panel" id="step-2">
         <div class="step-header">
-          <div class="step-badge">✦ Etapa 2 de 4</div>
+          <div class="step-badge"><span class="wizard-step-icon" data-step-icon="2" aria-hidden="true"></span> Etapa 2 de 4</div>
           <div class="step-title">Data da prova</div>
           <div class="step-subtitle">O edital já foi publicado com data definida, ou você está estudando em modo
             pré-edital?</div>
@@ -1344,7 +1435,7 @@
       <!-- STEP 3 — Importar Edital -->
       <div class="step-panel" id="step-3">
         <div class="step-header">
-          <div class="step-badge">✦ Etapa 3 de 4</div>
+          <div class="step-badge"><span class="wizard-step-icon" data-step-icon="3" aria-hidden="true"></span> Etapa 3 de 4</div>
           <div class="step-title">Importar edital</div>
           <div class="step-subtitle">Cole o JSON gerado ou adicione as matérias manualmente.
             Atenção: Este processo automatizado pode apresentar inconsistências. Verifique se todos os tópicos e
@@ -1472,7 +1563,7 @@ Regras:
       <!-- STEP 4 — Revisar -->
       <div class="step-panel" id="step-4">
         <div class="step-header">
-          <div class="step-badge">✦ Etapa 4 de 4</div>
+          <div class="step-badge"><span class="wizard-step-icon" data-step-icon="4" aria-hidden="true"></span> Etapa 4 de 4</div>
           <div class="step-title">Revisar e salvar</div>
           <div class="step-subtitle">Confira o resumo do seu concurso antes de criar o dashboard.</div>
         </div>
@@ -1506,9 +1597,7 @@ Regras:
       <!-- R1 — Informações básicas -->
       <div class="step-panel" id="stepr-1">
         <div class="step-header">
-          <div class="step-badge"
-            style="background:rgba(245,200,66,0.08);border-color:rgba(245,200,66,0.2);color:var(--yellow)">⚔️ Etapa 1 de
-            4</div>
+          <div class="step-badge step-badge-realizado"><span class="wizard-step-icon" data-step-icon="1" aria-hidden="true"></span> Etapa 1 de 4</div>
           <div class="step-title">Informações básicas</div>
           <div class="step-subtitle">Dados gerais do concurso realizado.</div>
         </div>
@@ -1566,36 +1655,34 @@ Regras:
       <!-- R2 — Resultado -->
       <div class="step-panel" id="stepr-2">
         <div class="step-header">
-          <div class="step-badge"
-            style="background:rgba(245,200,66,0.08);border-color:rgba(245,200,66,0.2);color:var(--yellow)">⚔️ Etapa 2 de
-            4</div>
+          <div class="step-badge step-badge-realizado"><span class="wizard-step-icon" data-step-icon="2" aria-hidden="true"></span> Etapa 2 de 4</div>
           <div class="step-title">Resultado</div>
           <div class="step-subtitle">Como foi o resultado deste concurso?</div>
         </div>
         <div class="form-section">
           <div class="form-section-title">Status</div>
-          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px">
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px">
             <div class="date-option result-option" id="res_aprovado" onclick="selecionarResultado('aprovado')"
-              style="text-align:center;padding:20px 12px">
-              <div style="font-size:32px;margin-bottom:8px">🥇</div>
+              style="text-align:center;padding:20px 12px;color:var(--green)">
+              <span class="wizard-result-icon" data-result-icon="trophy" aria-hidden="true"></span>
               <div class="date-option-title" style="color:var(--green)">Aprovado</div>
               <div class="date-option-desc" style="font-size:11px">Dentro das vagas</div>
             </div>
             <div class="date-option result-option" id="res_cr" onclick="selecionarResultado('cr')"
-              style="text-align:center;padding:20px 12px">
-              <div style="font-size:32px;margin-bottom:8px">📋</div>
+              style="text-align:center;padding:20px 12px;color:var(--yellow)">
+              <span class="wizard-result-icon" data-result-icon="certificate" aria-hidden="true"></span>
               <div class="date-option-title" style="color:#f5d060">Class. CR</div>
               <div class="date-option-desc" style="font-size:11px">Cadastro de Reserva</div>
             </div>
             <div class="date-option result-option" id="res_aguardando" onclick="selecionarResultado('aguardando')"
-              style="text-align:center;padding:20px 12px">
-              <div style="font-size:32px;margin-bottom:8px">⏳</div>
+              style="text-align:center;padding:20px 12px;color:var(--text)">
+              <span class="wizard-result-icon" data-result-icon="hourglass" aria-hidden="true"></span>
               <div class="date-option-title" style="color:var(--text)">Aguardando</div>
               <div class="date-option-desc" style="font-size:11px">Aguardando Resultado</div>
             </div>
             <div class="date-option result-option" id="res_reprovado" onclick="selecionarResultado('reprovado')"
-              style="text-align:center;padding:20px 12px">
-              <div style="font-size:32px;margin-bottom:8px">❌</div>
+              style="text-align:center;padding:20px 12px;color:var(--red)">
+              <span class="wizard-result-icon" data-result-icon="close" aria-hidden="true"></span>
               <div class="date-option-title" style="color:var(--red)">Reprovado</div>
               <div class="date-option-desc" style="font-size:11px">Não passou desta vez</div>
             </div>
@@ -1631,9 +1718,7 @@ Regras:
       <!-- R3 — Gabarito -->
       <div class="step-panel" id="stepr-3">
         <div class="step-header">
-          <div class="step-badge"
-            style="background:rgba(245,200,66,0.08);border-color:rgba(245,200,66,0.2);color:var(--yellow)">⚔️ Etapa 3 de
-            4</div>
+          <div class="step-badge step-badge-realizado"><span class="wizard-step-icon" data-step-icon="3" aria-hidden="true"></span> Etapa 3 de 4</div>
           <div class="step-title">Gabarito</div>
           <div class="step-subtitle">Compare sua marcação com o gabarito oficial. Tudo é opcional — preencha o que
             tiver.</div>
@@ -1704,9 +1789,7 @@ Regras:
       <!-- R4 — Confirmar -->
       <div class="step-panel" id="stepr-4">
         <div class="step-header">
-          <div class="step-badge"
-            style="background:rgba(245,200,66,0.08);border-color:rgba(245,200,66,0.2);color:var(--yellow)">⚔️ Etapa 4 de
-            4</div>
+          <div class="step-badge step-badge-realizado"><span class="wizard-step-icon" data-step-icon="4" aria-hidden="true"></span> Etapa 4 de 4</div>
           <div class="step-title">Confirmar registro</div>
           <div class="step-subtitle">Revise os dados antes de salvar no seu mural de batalhas.</div>
         </div>
@@ -1729,7 +1812,7 @@ Regras:
           <div class="step-counter">4 / 4</div>
           <button class="btn-next"
             style="background:linear-gradient(135deg,var(--yellow),var(--orange));box-shadow:0 4px 16px rgba(245,200,66,0.3)"
-            onclick="salvarRealizado()">⚔️ Salvar no mural</button>
+            onclick="salvarRealizado()">✓ Salvar no mural</button>
         </div>
       </div>
 
@@ -1962,6 +2045,22 @@ Regras:
       const actBtn = document.getElementById(`res_${tipo}`);
       if (actBtn) actBtn.classList.add('selected');
     }
+
+    function resultadoVisual(tipo) {
+      const mapa = {
+        aprovado: { label: 'Aprovado', icon: 'trophy', color: 'var(--green)' },
+        cr: { label: 'Cadastro de Reserva', icon: 'certificate', color: 'var(--yellow)' },
+        aguardando: { label: 'Aguardando Resultado', icon: 'hourglass', color: 'var(--text)' },
+        reprovado: { label: 'Reprovado', icon: 'close', color: 'var(--red)' }
+      };
+      return mapa[tipo] || null;
+    }
+
+    function resultadoIconeResumo(tipo) {
+      const info = resultadoVisual(tipo);
+      return info ? `<span class="wizard-summary-result-icon" data-result-icon="${info.icon}" aria-hidden="true"></span>` : '';
+    }
+
     function preencherResumoRealizado() {
       const nome = document.getElementById('r_nome')?.value || '—';
       const banca = document.getElementById('r_banca')?.value || '—';
@@ -1976,15 +2075,9 @@ Regras:
       const pts = document.getElementById('r_pontuacao')?.value || '—';
       const ptsMax = document.getElementById('r_pontuacao_maxima')?.value || '';
 
-      const resLabel = resultadoSelecionado === 'aprovado' ? '🥇 Aprovado'
-        : resultadoSelecionado === 'cr' ? '📋 Cadastro de Reserva'
-          : resultadoSelecionado === 'aguardando' ? '⏳ Aguardando Resultado'
-            : resultadoSelecionado === 'reprovado' ? '❌ Reprovado' : '— não selecionado';
-
-      const resColor = resultadoSelecionado === 'aprovado' ? '#f5d060'
-        : resultadoSelecionado === 'cr' ? 'var(--yellow)'
-          : resultadoSelecionado === 'aguardando' ? 'var(--text)'
-            : resultadoSelecionado === 'reprovado' ? 'var(--red)' : 'var(--text3)';
+      const resInfo = resultadoVisual(resultadoSelecionado);
+      const resLabel = resInfo ? `${resultadoIconeResumo(resultadoSelecionado)}${resInfo.label}` : '— não selecionado';
+      const resColor = resInfo ? resInfo.color : 'var(--text3)';
 
       const dataFmt = data ? data.split('-').reverse().join('/') : '—';
 

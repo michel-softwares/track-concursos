@@ -285,6 +285,13 @@
     localStorage.setItem(key, JSON.stringify(next));
     window.dispatchEvent(new CustomEvent('ct-cycle-updated', { detail: { concursoId: getCid(), data: next } }));
   }
+  function saveCycleRawSilent(raw) {
+    var key = cycleKey();
+    if (!key || key === 'ct_ciclo_') return null;
+    var next = normalizeCycleRawPointer(raw || {});
+    localStorage.setItem(key, JSON.stringify(next));
+    return next;
+  }
   function isCyclePendingItem(item) {
     if (!item || item.status === 'done' || item.status === 'skipped') return false;
     var target = Math.max(0, parseInt(item.targetSeconds, 10) || 0);
@@ -1032,11 +1039,13 @@
       + '.crono-cycle-chip{background:var(--cor);border-radius:8px;padding:7px 10px;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.8);cursor:pointer;display:flex;align-items:flex-start;gap:8px;user-select:none;max-width:100%;transition:transform .15s ease;text-transform:uppercase;}'
       + '.crono-cycle-chip:hover{transform:scale(1.02);box-shadow:0 4px 12px rgba(0,0,0,0.2);}'
       + '.crono-cycle-list{display:flex;flex-direction:column;gap:6px;}'
-      + '.crono-cycle-card{position:relative;display:grid;grid-template-columns:22px minmax(0,1fr) 90px;gap:8px;align-items:center;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:4px 8px;transition:border-color .15s ease,box-shadow .15s ease;}'
+      + '.crono-cycle-card{position:relative;display:grid;grid-template-columns:22px minmax(0,1fr) 90px;gap:8px;align-items:center;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:4px 8px;transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease,opacity .15s ease;}'
       + '.crono-cycle-card.current{border-color:var(--accent);box-shadow:0 0 0 1px rgba(79,142,247,.18);}'
       + '.crono-cycle-card.done{border-color:rgba(62,207,142,.45);background:rgba(62,207,142,.07);}'
       + '.crono-cycle-card.skipped{border-color:rgba(245,200,66,.45);}'
       + '.crono-cycle-card.drag-over{border-color:var(--accent2);box-shadow:0 0 0 1px rgba(124,92,252,.24);}'
+      + '.crono-cycle-card.dragging{opacity:.42;transform:scale(.985);border-color:var(--accent);box-shadow:0 0 0 2px rgba(79,142,247,.18);}'
+      + '.crono-cycle-placeholder{min-height:44px;border:1.5px dashed var(--accent);border-radius:8px;background:rgba(79,142,247,.10);box-shadow:inset 0 0 0 1px rgba(79,142,247,.08);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;}'
       + '.crono-cycle-slot{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;background:rgba(255,255,255,.05);font-size:9px;font-weight:700;color:var(--text2);}'
       + '.crono-cycle-left{min-width:0;}'
       + '.crono-cycle-name{font-size:11px;font-weight:700;color:var(--text);line-height:1.15;word-break:break-word;padding-right:12px;text-transform:uppercase;}'
@@ -1080,21 +1089,87 @@
       chip.style.minHeight = '30px';
     });
   }
+  function removeSmartShareControls(header) {
+    var wrap = header && header.querySelector('.smart-share-wrap');
+    if (wrap) wrap.remove();
+    var card = header && header.closest ? header.closest('.dashboard-crono-card') : null;
+    if (card) card.classList.remove('smart-share-enabled');
+  }
+
+  function ensureSmartShareControls(header, mainButton) {
+    if (!header) return;
+    var card = header.closest ? header.closest('.dashboard-crono-card') : null;
+    if (card) card.classList.add('smart-share-enabled');
+    var wrap = header.querySelector('.smart-share-wrap');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.className = 'smart-share-wrap';
+      wrap.innerHTML = ''
+        + '<button class="smart-share-btn" type="button" aria-haspopup="true" aria-expanded="false" title="Compartilhar estudos de hoje">'
+        + '<span class="smart-share-icon">↗</span><span class="smart-share-label">Compartilhar</span>'
+        + '</button>'
+        + '<div class="smart-share-menu" role="menu">'
+        + '<button class="smart-share-option" type="button" data-smart-share="pdf" role="menuitem"><span>Gerar PDF</span><small>Estudos de hoje</small></button>'
+        + '<button class="smart-share-option" type="button" data-smart-share="whatsapp_pdf" role="menuitem"><span>Enviar PDF por WhatsApp</span><small>Anexo pronto</small></button>'
+        + '<button class="smart-share-option" type="button" data-smart-share="telegram_pdf" role="menuitem"><span>Enviar PDF por Telegram</span><small>Anexo pronto</small></button>'
+        + '<button class="smart-share-option" type="button" data-smart-share="copy" role="menuitem"><span>Copiar resumo</span><small>Texto simples</small></button>'
+        + '</div>';
+
+      var toggle = wrap.querySelector('.smart-share-btn');
+      var menu = wrap.querySelector('.smart-share-menu');
+      toggle.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        var open = menu.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      wrap.querySelectorAll('[data-smart-share]').forEach(function (option) {
+        option.addEventListener('click', function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          menu.classList.remove('open');
+          toggle.setAttribute('aria-expanded', 'false');
+          smartShareToday(option.getAttribute('data-smart-share'));
+        });
+      });
+
+      if (!window.__smartShareGlobalClose) {
+        window.__smartShareGlobalClose = true;
+        document.addEventListener('click', function () {
+          document.querySelectorAll('.smart-share-menu.open').forEach(function (openMenu) {
+            openMenu.classList.remove('open');
+            var btn = openMenu.parentElement && openMenu.parentElement.querySelector('.smart-share-btn');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+    }
+
+    if (mainButton && mainButton.parentElement === header && wrap.parentElement !== header) {
+      header.insertBefore(wrap, mainButton);
+    } else if (wrap.parentElement !== header) {
+      header.appendChild(wrap);
+    }
+  }
+
   function updateDashboardCardHeader() {
     var grid = document.getElementById('cronoGrid');
     if (!grid || !grid.parentElement) return;
     var header = grid.parentElement.querySelector('.card-header');
     if (!header) return;
     var title = header.querySelector('.card-title');
-    var button = header.querySelector('button');
+    var button = header.querySelector('[data-crono-main-action="1"]') || header.querySelector('button');
+    if (button) button.setAttribute('data-crono-main-action', '1');
     if (getSmartAgendadoConfig()) {
       if (title) title.textContent = 'Estudos de Hoje';
       if (button) {
         button.textContent = 'Abrir';
         button.onclick = function () { window.location.href = 'cronograma_inteligente.html'; };
       }
+      removeSmartShareControls(header);
       return;
     }
+    removeSmartShareControls(header);
     var mode = getViewMode();
     if (button) button.onclick = function () { window.abrirModalCrono(); };
     if (title) title.innerHTML = mode === 'cycle' ? '🔄 Ciclo de estudos' : '📅 Cronograma semanal';
@@ -1752,13 +1827,16 @@
     cicloModo: 'sugerido',
     agendadoSetupDone: false,
     agendadoSetupStep: 1,
+    materiasSelecionadas: {},
     materiaAfinidade: {},
+    materiaPrioridades: {},
     ritmo: 'equilibrado',
     horas: { seg: 2, ter: 2, qua: 2, qui: 2, sex: 2, sab: 0, dom: 0 },
     revisaoPct: 25,
     questoesPct: 20,
     minutosTopico: 60,
-    minutosSubtopico: 40
+    minutosSubtopico: 40,
+    maxTopicosDia: 0
   };
 
   function smartReadJson(key, fallback) {
@@ -1782,7 +1860,9 @@
     var saved = smartReadJson('ct_cronograma_inteligente_' + cid, {});
     var cfg = Object.assign({}, SMART_DEFAULT_CONFIG, saved || {});
     cfg.horas = Object.assign({}, SMART_DEFAULT_CONFIG.horas, (saved && saved.horas) || {});
+    cfg.materiasSelecionadas = saved && saved.materiasSelecionadas && typeof saved.materiasSelecionadas === 'object' ? saved.materiasSelecionadas : {};
     cfg.materiaAfinidade = saved && saved.materiaAfinidade && typeof saved.materiaAfinidade === 'object' ? saved.materiaAfinidade : {};
+    cfg.materiaPrioridades = saved && saved.materiaPrioridades && typeof saved.materiaPrioridades === 'object' ? saved.materiaPrioridades : {};
     cfg.tipo = saved && saved.tipo ? saved.tipo : '';
     cfg.cicloModo = saved && saved.cicloModo ? saved.cicloModo : 'sugerido';
     cfg.ritmo = saved && saved.ritmo ? saved.ritmo : 'equilibrado';
@@ -1791,7 +1871,29 @@
     cfg.questoesPct = smartClampNumber(cfg.questoesPct, 0, 80, SMART_DEFAULT_CONFIG.questoesPct);
     cfg.minutosTopico = smartClampNumber(cfg.minutosTopico, 10, 240, SMART_DEFAULT_CONFIG.minutosTopico);
     cfg.minutosSubtopico = smartClampNumber(cfg.minutosSubtopico, 10, 240, SMART_DEFAULT_CONFIG.minutosSubtopico);
+    cfg.maxTopicosDia = smartClampNumber(cfg.maxTopicosDia, 0, 20, SMART_DEFAULT_CONFIG.maxTopicosDia);
     return cfg.tipo === 'agendado' && cfg.agendadoSetupDone ? cfg : null;
+  }
+
+  function smartMateriaSelectionMap(cfg) {
+    return cfg && cfg.materiasSelecionadas && typeof cfg.materiasSelecionadas === 'object'
+      ? cfg.materiasSelecionadas
+      : {};
+  }
+
+  function smartIsMateriaSelected(cfg, materiaId) {
+    var map = smartMateriaSelectionMap(cfg);
+    var key = String(materiaId || '');
+    if (!key || !Object.prototype.hasOwnProperty.call(map, key)) return true;
+    return map[key] !== false;
+  }
+
+  function smartFilterSelectedMaterias(cfg, materias) {
+    var list = Array.isArray(materias) ? materias : [];
+    var selected = list.filter(function (materia) {
+      return smartIsMateriaSelected(cfg, materia && materia.id);
+    });
+    return selected.length ? selected : list;
   }
 
   function ensureSmartScheduleStyles() {
@@ -1821,6 +1923,17 @@
       + '.smart-pill.overdue{background:rgba(245,90,90,0.16);color:var(--red);border-color:rgba(245,90,90,0.32);font-weight:900;}'
       + '.smart-pill.warning,.smart-pill.drop{background:rgba(245,90,90,.12);color:var(--red);border-color:rgba(245,90,90,.24);}'
       + '.smart-pill.recovery,.smart-pill.dominate{background:rgba(62,207,142,.12);color:var(--green);border-color:rgba(62,207,142,.22);}'
+      + '.smart-day-item.finalized{border-left-color:var(--green) !important;background:rgba(62,207,142,0.08) !important;opacity:0.85;}'
+      + '.smart-day-item.finalized .smart-topic{text-decoration:line-through;color:var(--text3) !important;opacity:0.75;}'
+      + '.smart-day-item.finalized .smart-mat{text-decoration:line-through;opacity:0.7;}'
+      + '.smart-day-item.extra-finalized{border-left-color:#ffd700 !important;background:rgba(255,215,0,0.08) !important;border-color:rgba(255,215,0,0.18) !important;box-shadow:0 0 0 1px rgba(255,215,0,0.03),0 0 18px rgba(255,215,0,0.04);opacity:0.88;}'
+      + '.smart-day-item.extra-finalized .smart-topic{text-decoration:line-through;color:#ffd700 !important;opacity:0.9;}'
+      + '.smart-day-item.extra-finalized .smart-mat{text-decoration:line-through;opacity:0.72;}'
+      + '.smart-day-item.studied{border-left-color:var(--orange) !important;background:rgba(245,135,74,0.08) !important;}'
+      + '.smart-badge-done{border:1px solid rgba(62,207,142,.35);background:rgba(62,207,142,.13);color:var(--green);border-radius:8px;padding:8px 10px;font-size:11px;font-weight:900;text-align:center;white-space:nowrap;display:inline-block;cursor:default;}'
+      + '.smart-badge-extra-done{border:1px solid rgba(255,215,0,.36);background:rgba(255,215,0,.12);color:#ffd700;border-radius:8px;padding:8px 10px;font-size:11px;font-weight:900;text-align:center;white-space:nowrap;display:inline-block;cursor:default;}'
+      + '.smart-pill.started{background:rgba(245,135,74,.12);color:var(--orange);border-color:rgba(245,135,74,.24);}'
+      + '.smart-pill.extra-finalized{background:rgba(255,215,0,.14);color:#ffd700;border-color:rgba(255,215,0,.32);}'
       + '.smart-start{border:1px solid rgba(79,142,247,.35);background:rgba(79,142,247,.13);color:var(--accent);border-radius:8px;padding:8px 10px;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap;}'
       + '.smart-start:hover{background:var(--accent);color:#fff;}'
       + '.smart-load-card{border:1px solid var(--border);background:var(--bg3);border-radius:12px;padding:11px 12px;cursor:pointer;text-align:left;color:var(--text);transition:border-color .16s,background .16s,transform .16s;}'
@@ -1854,7 +1967,19 @@
       + '.smart-empty-day-emoji{font-size:32px;display:block;margin-bottom:10px;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.1));}'
       + '.smart-empty-day-title{font-weight:800;font-size:14px;color:var(--text);margin-bottom:6px;}'
       + '.smart-empty-day-desc{font-size:11px;color:var(--text3);line-height:1.5;max-width:290px;margin:0 auto;}'
-      + '@media(max-width:760px){.smart-day-item{grid-template-columns:1fr}.smart-start{width:100%;}.smart-load-row{grid-template-columns:1fr}.smart-load-value.goal{text-align:left}.smart-analysis-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.smart-analysis-row{grid-template-columns:1fr;}}';
+      + '.dashboard-crono-card.smart-share-enabled{overflow:visible !important;}'
+      + '.smart-share-wrap{position:relative;margin-left:auto;margin-right:8px;display:flex;align-items:center;z-index:20;}'
+      + '.smart-share-btn{border:1px solid rgba(79,142,247,.36);background:rgba(79,142,247,.10);color:var(--accent);border-radius:8px;padding:7px 10px;font-size:11px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;gap:6px;line-height:1;white-space:nowrap;}'
+      + '.smart-share-btn:hover{background:rgba(79,142,247,.18);border-color:rgba(79,142,247,.58);}'
+      + '.smart-share-icon{font-size:13px;line-height:1;}'
+      + '.smart-share-menu{display:none;position:absolute;right:0;top:calc(100% + 7px);width:190px;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;box-shadow:0 16px 34px rgba(0,0,0,.42);padding:6px;z-index:50;}'
+      + '.smart-share-menu.open{display:flex;flex-direction:column;gap:4px;}'
+      + '.smart-share-option{width:100%;border:0;background:transparent;color:var(--text);border-radius:8px;padding:9px 10px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;}'
+      + '.smart-share-option:hover{background:rgba(79,142,247,.12);}'
+      + '.smart-share-option span{font-size:12px;font-weight:900;}'
+      + '.smart-share-option small{font-size:9px;font-weight:800;color:var(--text3);white-space:nowrap;}'
+      + '@media(max-width:760px){.smart-day-item{grid-template-columns:1fr}.smart-start{width:100%;}.smart-load-row{grid-template-columns:1fr}.smart-load-value.goal{text-align:left}.smart-analysis-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.smart-analysis-row{grid-template-columns:1fr;}}'
+      + '@media(max-width:520px){.smart-share-wrap{margin-left:auto;margin-right:6px}.smart-share-label{display:none}.smart-share-btn{width:34px;height:32px;justify-content:center;padding:0}.smart-share-menu{right:-42px;}}';
     document.head.appendChild(style);
   }
 
@@ -2003,7 +2128,7 @@
 
   function smartBuildMateriasRows(cfg, units) {
     var cid = getCid();
-    var materias = CT.getMaterias(cid) || [];
+    var materias = smartFilterSelectedMaterias(cfg, CT.getMaterias(cid) || []);
     var allQuestions = CT.getQuestoes({ concursoId: cid }) || [];
     var allSessions = CT.getSessoes({ concursoId: cid }) || [];
     var painel = smartPainelMeta(cid, materias);
@@ -2053,6 +2178,9 @@
           priority = Math.max(40, priority);
         }
       }
+      var autoPriority = priority;
+      var manualPriority = smartManualPriorityLevel(cfg, materia.id);
+      priority = smartApplyManualMateriaPriority(cfg, materia.id, autoPriority);
       return {
         materia: materia,
         meta: meta,
@@ -2065,6 +2193,8 @@
         doneUnits: doneUnits,
         remainingUnits: remainingUnitsCount,
         coveragePct: coveragePct,
+        autoPriority: autoPriority,
+        manualPriority: manualPriority,
         priority: priority
       };
     }).sort(function (a, b) { return b.priority - a.priority; });
@@ -2081,6 +2211,22 @@
     var typeBonus = unit.tipo === 'materia' ? 8 : (unit.tipo === 'topico' ? 4 : 0);
     var raw = (24 + (relevance * 42) + trendBonus + typeBonus) * affinityMultiplier * rhythmMultiplier;
     return Math.round(Math.max(20, Math.min(95, raw)));
+  }
+
+  function smartDailyTopicLimit(cfg, hours) {
+    var minutesPerTopic = Math.max(1, Number(cfg && cfg.minutosTopico) || SMART_DEFAULT_CONFIG.minutosTopico || 60);
+    var availableMinutes = Math.max(0, Number(hours) || 0) * 60;
+    if (availableMinutes <= 0) return 0;
+    var automaticLimit = Math.max(1, Math.floor(availableMinutes / minutesPerTopic));
+    var manualCap = Math.max(0, Math.min(20, parseInt(cfg && cfg.maxTopicosDia, 10) || 0));
+    return manualCap ? Math.min(automaticLimit, manualCap) : automaticLimit;
+  }
+
+  function smartDailyMateriaLimit(maxItems, eligibleMateriaCount) {
+    var itemLimit = Math.max(1, parseInt(maxItems, 10) || 1);
+    var materiaCount = Math.max(1, parseInt(eligibleMateriaCount, 10) || 1);
+    if (materiaCount >= itemLimit) return 1;
+    return Math.max(1, Math.ceil(itemLimit / materiaCount));
   }
 
   function smartIdEq(a, b) {
@@ -2106,7 +2252,7 @@
   function buildSmartUnits(cfg) {
     var cid = getCid();
     if (!cid || typeof CT === 'undefined') return [];
-    var materias = (CT.getMaterias(cid) || []);
+    var materias = smartFilterSelectedMaterias(cfg, CT.getMaterias(cid) || []);
     var allQuestions = (CT.getQuestoes({ concursoId: cid }) || []);
     var allSessions = (CT.getSessoes({ concursoId: cid }) || []);
     var painel = smartPainelMeta(cid, materias);
@@ -2198,6 +2344,23 @@
     var m = String(date.getMonth() + 1).padStart(2, '0');
     var d = String(date.getDate()).padStart(2, '0');
     return y + '-' + m + '-' + d;
+  }
+
+  function smartGetEntryDateKey(entry) {
+    if (entry && typeof entry.data === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(entry.data.trim())) {
+      return entry.data.trim();
+    }
+    var raw = entry && (entry.horaInicio || entry.createdAt || entry.updatedAt);
+    if (raw) {
+      var d = new Date(raw);
+      if (!isNaN(d.getTime())) {
+        var year = d.getFullYear();
+        var month = String(d.getMonth() + 1).padStart(2, '0');
+        var day = String(d.getDate()).padStart(2, '0');
+        return year + '-' + month + '-' + day;
+      }
+    }
+    return '';
   }
 
   function smartAddDays(date, amount) {
@@ -2312,10 +2475,11 @@
       if (hours <= 0) continue;
       var reserved = Math.min(.85, Math.max(0, ((cfg.revisaoPct || 0) + (cfg.questoesPct || 0)) / 100));
       var capacity = Math.max(20, hours * 60 * (1 - reserved));
+      var maxItems = smartDailyTopicLimit(cfg, hours);
       var items = [];
       var usedMateria = new Set();
       var safety = 0;
-      while (remaining.length && capacity >= 18 && safety < 30) {
+      while (remaining.length && capacity >= 18 && items.length < maxItems && safety < 30) {
         safety += 1;
         var unit = pickScheduleUnit({ support: false, capacity: capacity, usedMateria: usedMateria, dayIndex: i, hasItems: items.length > 0 });
         if (!unit) break;
@@ -2357,13 +2521,15 @@
     return scheduledIds;
   }
 
-  function buildSmartSchedule(cfg, remainingUnits, materiasRows) {
+  function buildSmartSchedule(cfg, remainingUnits, materiasRows, customStartDate, customDayLimit) {
     var remaining = (remainingUnits || []).slice().sort(function (a, b) { return b.priority - a.priority; });
     var lastDayByMateria = new Map();
     var consecutiveDaysByMateria = new Map();
     var days = [];
     var today = new Date();
     today.setHours(0, 0, 0, 0);
+    var start = customStartDate || smartAddDays(today, 1);
+    var limit = customDayLimit || 420;
     
     var studyDayIndex = 0;
     
@@ -2374,15 +2540,17 @@
 
     var JS_DAY_TO_KEY = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
 
-    for (var i = 0; i < 420 && remaining.length; i++) {
-      var date = smartAddDays(today, i);
+    for (var i = 0; i < limit && remaining.length; i++) {
+      var date = smartAddDays(start, i);
       var dayKey = JS_DAY_TO_KEY[date.getDay()];
       var hours = Number(cfg && cfg.horas && cfg.horas[dayKey]) || 0;
       if (hours <= 0) continue;
       
       var capacity = hours * 60;
+      var maxItems = smartDailyTopicLimit(cfg, hours);
       var items = [];
       var usedMateria = new Set();
+      var materiaUseCount = new Map();
 
       // Check eligibility of all candidate materias
       var eligibleMateriaIds = new Set();
@@ -2408,6 +2576,18 @@
         }
       });
 
+      var maxPerMateria = smartDailyMateriaLimit(maxItems, eligibleMateriaIds.size);
+      var markMateriaUsed = function (materiaId) {
+        var id = String(materiaId || '');
+        if (!id) return;
+        usedMateria.add(id);
+        materiaUseCount.set(id, (materiaUseCount.get(id) || 0) + 1);
+      };
+      var canUseMateria = function (materiaId) {
+        var id = String(materiaId || '');
+        return (materiaUseCount.get(id) || 0) < maxPerMateria;
+      };
+
       // 1. Force schedule Tier 1 (Máxima) and Tier 2 (Alta Streak Continuation) subjects to guarantee study cadences
       var forceCandidates = (materiasRows || [])
         .filter(function (r) { return eligibleMateriaIds.has(String(r.materia.id)); })
@@ -2426,6 +2606,7 @@
         .sort(function (a, b) { return a.forceTier - b.forceTier || b.row.priority - a.row.priority; });
 
       forceCandidates.forEach(function (item) {
+        if (items.length >= maxItems) return;
         var idx = remaining.findIndex(function (u) {
           return String(u.materiaId) === String(item.row.materia.id) && unitFits(u, capacity, items.length > 0);
         });
@@ -2433,14 +2614,14 @@
           var unit = remaining.splice(idx, 1)[0];
           unit.scheduleLane = 'core';
           items.push(unit);
-          usedMateria.add(unit.materiaId);
+          markMateriaUsed(unit.materiaId);
           lastDayByMateria.set(unit.materiaId, studyDayIndex);
           capacity -= unit.estimateMinutes;
         }
       });
       
       var safety = 0;
-      while (remaining.length && capacity >= 18 && safety < 100) {
+      while (remaining.length && capacity >= 18 && items.length < maxItems && safety < 100) {
         safety += 1;
         
         // Find all remaining units that fit the capacity and are eligible
@@ -2448,6 +2629,8 @@
           return eligibleMateriaIds.has(String(unit.materiaId)) && unitFits(unit, capacity, items.length > 0);
         });
         if (!candidates.length) break;
+        var cappedCandidates = candidates.filter(function (unit) { return canUseMateria(unit.materiaId); });
+        if (cappedCandidates.length) candidates = cappedCandidates;
         
         // Check which materias have units in candidates
         var candidateMateriaIds = new Set(candidates.map(function (u) { return String(u.materiaId); }));
@@ -2493,7 +2676,7 @@
         var bestPriority = targetMateriaRows[0] ? targetMateriaRows[0].priority : 50;
         unit.scheduleLane = bestPriority < 55 ? 'support' : 'core';
         items.push(unit);
-        usedMateria.add(unit.materiaId);
+        markMateriaUsed(unit.materiaId);
         lastDayByMateria.set(unit.materiaId, studyDayIndex);
         capacity -= unit.estimateMinutes;
       }
@@ -2557,6 +2740,28 @@
     if (n >= 55) return 'Prioridade Alta';
     if (n >= 40) return 'Prioridade Média';
     return 'Prioridade Baixa';
+  }
+
+  var SMART_PRIORITY_LEVELS = {
+    baixa: 32,
+    media: 47,
+    alta: 62,
+    maxima: 78
+  };
+
+  function smartNormalizePriorityLevel(value) {
+    var key = String(value || '').toLowerCase();
+    return Object.prototype.hasOwnProperty.call(SMART_PRIORITY_LEVELS, key) ? key : '';
+  }
+
+  function smartManualPriorityLevel(cfg, materiaId) {
+    var map = cfg && cfg.materiaPrioridades && typeof cfg.materiaPrioridades === 'object' ? cfg.materiaPrioridades : {};
+    return smartNormalizePriorityLevel(map[String(materiaId || '')]);
+  }
+
+  function smartApplyManualMateriaPriority(cfg, materiaId, autoPriority) {
+    var level = smartManualPriorityLevel(cfg, materiaId);
+    return level ? SMART_PRIORITY_LEVELS[level] : Math.round(Number(autoPriority) || 0);
   }
 
   function smartTotalWeeklyHours(cfg) {
@@ -2829,11 +3034,18 @@
     return stats && stats.resolvidas ? Math.round(stats.pct || 0) + '%' : '';
   }
 
-  function smartPillsHtml(unit) {
+  function smartPillsHtml(unit, status) {
     var alertPills = [];
     var pills = [];
     if (unit.overdue) {
       alertPills.push({ label: 'Acumulado / Atrasado ⏳', cls: 'overdue' });
+    }
+    if (unit && unit._extraToday && status === 'finalized') {
+      alertPills.push({ label: 'Estudo Extra Concluído! 🔥', cls: 'extra-finalized' });
+    } else if (status === 'studied') {
+      alertPills.push({ label: 'Estudo Iniciado 📙', cls: 'started' });
+    } else if (status === 'finalized') {
+      alertPills.push({ label: 'Finalizado 🎉', cls: 'recovery' });
     }
     if (unit.general && unit.general.resolvidas) pills.push({ label:'Geral: ' + smartPctText(unit.general), cls:'' });
     else pills.push({ label:'Sem questões', cls:'' });
@@ -2879,34 +3091,1002 @@
     if (typeof window._refreshTimerState === 'function') window._refreshTimerState();
   }
 
-  function renderSmartDashboard() {
-    ensureSmartScheduleStyles();
-    var grid = document.getElementById('cronoGrid');
-    if (!grid) return;
-    grid.setAttribute('data-dashboard-mode', 'smart');
+  function smartScheduleItemKey(unit) {
+    if (!unit) return '';
+    if (unit.subtopId) return 'sub:' + unit.subtopId;
+    if (unit.topicoId) return 'top:' + unit.topicoId;
+    if (unit.materiaId) return 'mat:' + unit.materiaId;
+    return '';
+  }
+
+  function smartDashboardSnapshotKey(cid) {
+    return 'ct_crono_dia_snapshot_' + cid;
+  }
+
+  function smartReadDashboardSnapshots(cid) {
+    if (!cid) return {};
+    try {
+      var parsed = JSON.parse(localStorage.getItem(smartDashboardSnapshotKey(cid)) || '{}');
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function smartWriteDashboardSnapshot(cid, dayKey, items, overwrite) {
+    if (!cid || !dayKey || !Array.isArray(items) || !items.length) return;
+    var plannedItems = items.filter(function (unit) { return unit && !unit._extraToday; });
+    if (!plannedItems.length) return;
+    var snapshots = smartReadDashboardSnapshots(cid);
+    if (!overwrite && snapshots[dayKey] && Array.isArray(snapshots[dayKey].items) && snapshots[dayKey].items.length) return;
+    snapshots[dayKey] = {
+      data: dayKey,
+      createdAt: (snapshots[dayKey] && snapshots[dayKey].createdAt) || new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      items: plannedItems.map(function (unit) {
+        return {
+          id: unit.id || '',
+          key: smartScheduleItemKey(unit),
+          priority: Number(unit.priority) || 0,
+          scheduleLane: unit.scheduleLane || '',
+          estimateMinutes: Number(unit.estimateMinutes || unit.minutes) || 0
+        };
+      }).filter(function (entry) { return entry.id || entry.key; })
+    };
+    localStorage.setItem(smartDashboardSnapshotKey(cid), JSON.stringify(snapshots));
+  }
+
+  function smartFindSnapshotUnit(units, entry) {
+    var id = typeof entry === 'string' ? entry : (entry && entry.id);
+    var key = typeof entry === 'string' ? '' : (entry && entry.key);
+    if (id) {
+      var byId = units.find(function (unit) { return String(unit.id || '') === String(id); });
+      if (byId) return byId;
+    }
+    if (!key) return null;
+    if (key.indexOf('sub:') === 0) {
+      var subId = key.slice(4);
+      return units.find(function (unit) { return String(unit.subtopId || '') === String(subId); }) || null;
+    }
+    if (key.indexOf('top:') === 0) {
+      var topId = key.slice(4);
+      return units.find(function (unit) { return String(unit.topicoId || '') === String(topId) && !unit.subtopId; }) || null;
+    }
+    if (key.indexOf('mat:') === 0) {
+      var matId = key.slice(4);
+      return units.find(function (unit) { return String(unit.id || '') === key || String(unit.materiaId || '') === String(matId); }) || null;
+    }
+    return null;
+  }
+
+  function smartCloneDashboardUnit(unit, fromSnapshot) {
+    return unit ? Object.assign({}, unit, {
+      _fromTodaySnapshot: !!fromSnapshot,
+      _extraToday: !!(unit && unit._extraToday)
+    }) : null;
+  }
+
+  function smartSnapshotItemsForDay(cid, dayKey, units) {
+    var snapshots = smartReadDashboardSnapshots(cid);
+    var snapshot = snapshots[dayKey];
+    if (!snapshot || !Array.isArray(snapshot.items) || !snapshot.items.length) return null;
+    var items = snapshot.items.map(function (entry) {
+      var unit = smartCloneDashboardUnit(smartFindSnapshotUnit(units, entry), true);
+      if (unit && entry && typeof entry === 'object') {
+        if (Number.isFinite(Number(entry.priority)) && Number(entry.priority) > 0) unit.priority = Number(entry.priority);
+        if (entry.scheduleLane) unit.scheduleLane = entry.scheduleLane;
+        if (Number.isFinite(Number(entry.estimateMinutes)) && Number(entry.estimateMinutes) > 0) {
+          unit.estimateMinutes = Number(entry.estimateMinutes);
+          unit.minutes = Number(entry.estimateMinutes);
+        }
+      }
+      return unit;
+    }).filter(Boolean);
+    return items.length ? items : null;
+  }
+
+  function smartApplyTodayCompletionRecovery(items, units, todayKey) {
+    var result = (items || []).map(function (unit) {
+      return smartCloneDashboardUnit(unit, unit && unit._fromTodaySnapshot);
+    }).filter(Boolean);
+    var ids = new Set();
+    result.forEach(function (unit) {
+      if (unit.id) ids.add(String(unit.id));
+      var key = smartScheduleItemKey(unit);
+      if (key) ids.add(key);
+    });
+    var completedToday = (units || []).filter(function (unit) {
+      return unit && unit.done && unit.doneAt === todayKey;
+    });
+
+    completedToday.forEach(function (doneUnit) {
+      var doneId = String(doneUnit.id || '');
+      var doneKey = smartScheduleItemKey(doneUnit);
+      if ((doneId && ids.has(doneId)) || (doneKey && ids.has(doneKey))) return;
+
+      var clone = smartCloneDashboardUnit(doneUnit, false);
+      clone._extraToday = true;
+      clone.scheduleLane = 'extra';
+      result.push(clone);
+      if (doneId) ids.add(doneId);
+      if (doneKey) ids.add(doneKey);
+    });
+
+    return result;
+  }
+
+  function smartTrimTodayItems(items, units, todayKey, maxItems) {
+    var limit = Math.max(0, parseInt(maxItems, 10) || 0);
+    if (!Array.isArray(items)) return [];
+    var extras = items.filter(function (unit) { return unit && unit._extraToday; });
+    var planned = items.filter(function (unit) { return unit && !unit._extraToday; });
+    if (!limit || planned.length <= limit) return planned.concat(extras);
+    var unitById = new Map((units || []).map(function (unit) { return [String(unit.id || ''), unit]; }));
+    var selected = [];
+    var selectedIds = new Set();
+
+    function isDoneToday(unit) {
+      var realUnit = unitById.get(String(unit.id || '')) || unit;
+      return !!(realUnit && realUnit.done && realUnit.doneAt === todayKey);
+    }
+
+    planned.forEach(function (unit) {
+      if (selected.length >= limit) return;
+      if (!isDoneToday(unit)) return;
+      selected.push(unit);
+      selectedIds.add(String(unit.id || ''));
+    });
+
+    planned.forEach(function (unit) {
+      if (selected.length >= limit) return;
+      var id = String(unit.id || '');
+      if (selectedIds.has(id)) return;
+      selected.push(unit);
+      selectedIds.add(id);
+    });
+
+    return selected.concat(extras);
+  }
+
+  function smartRebalanceTodayItems(items, units, todayKey, maxItems) {
+    var limit = Math.max(0, parseInt(maxItems, 10) || 0);
+    if (!Array.isArray(items)) return [];
+    var extras = items.filter(function (unit) { return unit && unit._extraToday; });
+    var plannedItems = items.filter(function (unit) { return unit && !unit._extraToday; });
+    if (!limit || plannedItems.length <= 1) return plannedItems.concat(extras);
+    var unitById = new Map((units || []).map(function (unit) { return [String(unit.id || ''), unit]; }));
+    var selected = [];
+    var selectedIds = new Set();
+    var selectedMateria = new Set();
+    var done = [];
+    var pending = [];
+
+    function isDoneToday(unit) {
+      var realUnit = unitById.get(String(unit.id || '')) || unit;
+      return !!(realUnit && realUnit.done && realUnit.doneAt === todayKey);
+    }
+
+    function add(unit) {
+      if (!unit || selected.length >= limit) return false;
+      var id = String(unit.id || '');
+      var key = id || smartScheduleItemKey(unit);
+      if (key && selectedIds.has(key)) return false;
+      selected.push(unit);
+      if (key) selectedIds.add(key);
+      if (unit.materiaId) selectedMateria.add(String(unit.materiaId));
+      return true;
+    }
+
+    plannedItems.forEach(function (unit) {
+      if (isDoneToday(unit)) done.push(unit);
+      else pending.push(unit);
+    });
+
+    done.forEach(add);
+    pending.forEach(function (unit) {
+      if (selected.length >= limit) return;
+      var materiaId = String(unit.materiaId || '');
+      if (materiaId && selectedMateria.has(materiaId)) return;
+      add(unit);
+    });
+    pending.forEach(add);
+
+    return selected.concat(extras);
+  }
+
+  function smartSnapshotNeedsRebalance(items, maxItems) {
+    if (!Array.isArray(items) || items.length < 3) return false;
+    var counts = {};
+    items.forEach(function (unit) {
+      var id = String(unit && unit.materiaId || '');
+      if (!id) return;
+      counts[id] = (counts[id] || 0) + 1;
+    });
+    var values = Object.keys(counts).map(function (id) { return counts[id]; });
+    if (!values.length) return false;
+    var maxCount = Math.max.apply(null, values);
+    var distinct = values.length;
+    var expectedMinimum = Math.min(items.length, Math.max(2, Math.ceil((parseInt(maxItems, 10) || items.length) / 2)));
+    return maxCount > 2 || (items.length >= 4 && distinct < expectedMinimum);
+  }
+
+  function smartItemsIdentitySet(items) {
+    var set = new Set();
+    (items || []).forEach(function (unit) {
+      if (!unit) return;
+      if (unit.id) set.add(String(unit.id));
+      var key = smartScheduleItemKey(unit);
+      if (key) set.add(key);
+    });
+    return set;
+  }
+
+  function smartSnapshotHasExtraCompletion(snapshotItems, computedItems, units, todayKey) {
+    if (!Array.isArray(snapshotItems) || !snapshotItems.length || !Array.isArray(computedItems) || !computedItems.length) return false;
+    var computedIds = smartItemsIdentitySet(computedItems);
+    var unitById = new Map((units || []).map(function (unit) { return [String(unit.id || ''), unit]; }));
+
+    return snapshotItems.some(function (unit) {
+      if (!unit) return false;
+      var realUnit = unitById.get(String(unit.id || '')) || unit;
+      if (!(realUnit && realUnit.done && realUnit.doneAt === todayKey)) return false;
+      var id = String(unit.id || '');
+      var key = smartScheduleItemKey(unit);
+      return (!id || !computedIds.has(id)) && (!key || !computedIds.has(key));
+    });
+  }
+
+  function smartResolveTodayDashboardItems(cid, todayKey, computedItems, units, maxItems) {
+    var snapshotItems = smartSnapshotItemsForDay(cid, todayKey, units);
+    var rebuildSnapshot = !!(snapshotItems && (
+      smartSnapshotNeedsRebalance(snapshotItems, maxItems) ||
+      smartSnapshotHasExtraCompletion(snapshotItems, computedItems, units, todayKey)
+    ));
+    var useSnapshot = !!snapshotItems && !rebuildSnapshot;
+    var sourceItems = useSnapshot ? snapshotItems : (computedItems || []);
+    var items = sourceItems.map(function (unit) {
+      return smartCloneDashboardUnit(unit, useSnapshot || !!(unit && unit._fromTodaySnapshot));
+    }).filter(Boolean);
+    items = smartApplyTodayCompletionRecovery(items, units, todayKey);
+    items = smartRebalanceTodayItems(items, units, todayKey, maxItems);
+    items = smartTrimTodayItems(items, units, todayKey, maxItems);
+    if (items.length) smartWriteDashboardSnapshot(cid, todayKey, items, !!snapshotItems || rebuildSnapshot);
+    return items;
+  }
+
+  function smartGetDailyStatusMap(cid, dayKey) {
+    if (!cid || !dayKey || typeof window.CT === 'undefined' || typeof window.CT.getCronogramaDiarioStatus !== 'function') return {};
+    return window.CT.getCronogramaDiarioStatus(cid, dayKey) || {};
+  }
+
+  function smartUnitHasActivityToday(unit, allSessions, allQuestions, todayKey) {
+    function matches(entry) {
+      if (unit.subtopId) {
+        return String(entry.subtopId || entry.subtopicoId || '') === String(unit.subtopId) ||
+          (String(entry.topicoId || '') === String(unit.topicoId) && !(entry.subtopId || entry.subtopicoId));
+      }
+      if (unit.topicoId) return String(entry.topicoId || '') === String(unit.topicoId);
+      return String(entry.materiaId || '') === String(unit.materiaId);
+    }
+
+    var hasSession = (allSessions || []).some(function (s) {
+      return smartGetEntryDateKey(s) === todayKey && matches(s);
+    });
+    if (hasSession) return true;
+    return (allQuestions || []).some(function (q) {
+      return smartGetEntryDateKey(q) === todayKey && matches(q);
+    });
+  }
+
+  function smartDashboardUnitStatus(unit, units, dailyStatusMap, allSessions, allQuestions, todayKey) {
+    var realUnit = (units || []).find(function (u) { return String(u.id || '') === String(unit.id || ''); }) || unit;
+    var record = dailyStatusMap[smartScheduleItemKey(unit)] || null;
+
+    if (realUnit && realUnit.done && (realUnit.doneAt === todayKey || unit._fromTodaySnapshot || (record && record.status === 'estudado'))) {
+      return 'finalized';
+    }
+    if (record && record.status === 'em_estudo' && !(realUnit && realUnit.done)) {
+      return 'studied';
+    }
+    if (smartUnitHasActivityToday(unit, allSessions, allQuestions, todayKey)) {
+      return 'studied';
+    }
+    return 'pending';
+  }
+
+  function smartBuildTodayDashboardState() {
     var cfg = getSmartAgendadoConfig();
-    if (!cfg) return;
+    if (!cfg) return null;
     var units = buildSmartUnits(cfg);
     var materiasRows = smartBuildMateriasRows(cfg, units);
 
-    // Align unit priorities with their parent subject's calculated priority for total consistency
     var materiaPriorityMap = new Map(materiasRows.map(function (r) { return [String(r.materia.id), r.priority]; }));
     units.forEach(function (unit) {
       var sPriority = materiaPriorityMap.get(String(unit.materiaId)) || 50;
       unit.priority = sPriority;
     });
 
-    var remainingUnits = units.filter(function (u) { return !u.done; });
-    var schedule = buildSmartSchedule(cfg, remainingUnits, materiasRows);
     var today = new Date();
     today.setHours(0, 0, 0, 0);
     var todayKey = smartDateKey(today);
-    var targetDay = (schedule.days || []).find(function (day) { return day.key === todayKey; }) || null;
+    var cid = getCid();
+
+    var historyStart = today;
+    if (cfg.agendadoStartDate) {
+      var parts = cfg.agendadoStartDate.split('-').map(Number);
+      if (parts.length === 3) {
+        historyStart = new Date(parts[0], parts[1] - 1, parts[2]);
+        historyStart.setHours(0, 0, 0, 0);
+      }
+    }
+
+    var simUnits = units.map(function (u) {
+      var simDone = u.done;
+      var simPriority = u.priority;
+      if (u.done && u.doneAt) {
+        if (u.doneAt >= smartDateKey(historyStart)) {
+          simDone = false;
+          simPriority = u.priority + 24;
+        }
+      }
+      return Object.assign({}, u, { done: simDone, priority: simPriority });
+    });
+
+    var simRemainingUnits = simUnits.filter(function (u) { return !u.done; });
+    var tomorrow = smartAddDays(today, 1);
+    var diffMs = Math.abs(tomorrow.getTime() - historyStart.getTime());
+    var diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+    var historySchedule = buildSmartSchedule(cfg, simRemainingUnits, materiasRows, historyStart, diffDays);
+    var targetDay = (historySchedule.days || []).find(function (day) { return day.key === todayKey; }) || null;
+    var todayDayKey = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'][today.getDay()];
+    var todayHours = targetDay ? targetDay.hours : (Number(cfg && cfg.horas && cfg.horas[todayDayKey]) || 0);
+    var todayMaxItems = smartDailyTopicLimit(cfg, todayHours);
+    var todayItems = smartResolveTodayDashboardItems(cid, todayKey, targetDay ? targetDay.items : [], units, todayMaxItems);
+    var allSessions = (typeof CT !== 'undefined' && CT.getSessoes) ? (CT.getSessoes({ concursoId: cid }) || []) : [];
+    var allQuestions = (typeof CT !== 'undefined' && CT.getQuestoes) ? (CT.getQuestoes({ concursoId: cid }) || []) : [];
+    var dailyStatusMap = smartGetDailyStatusMap(cid, todayKey);
+
+    return {
+      cfg: cfg,
+      units: units,
+      materiasRows: materiasRows,
+      cid: cid,
+      today: today,
+      todayKey: todayKey,
+      todayHours: todayHours,
+      todayMaxItems: todayMaxItems,
+      todayItems: todayItems,
+      allSessions: allSessions,
+      allQuestions: allQuestions,
+      dailyStatusMap: dailyStatusMap
+    };
+  }
+
+  function smartShareUrlHost(url) {
+    try {
+      return new URL(String(url || '')).hostname.toLowerCase();
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function smartShareIsHttpUrl(url) {
+    return /^https?:\/\//i.test(String(url || '').trim());
+  }
+
+  function smartShareMaterialType(cad, url) {
+    var rotulo = String(cad && cad.rotulo || cad && cad.tipo || '').trim().toUpperCase();
+    var host = smartShareUrlHost(url);
+    if (host === 'qconcursos.com' || host === 'www.qconcursos.com' || host.endsWith('.qconcursos.com')) return 'Caderno de questões Qconcursos';
+    if (host === 'youtube.com' || host === 'www.youtube.com' || host.endsWith('.youtube.com') || host === 'youtu.be') return 'Videoaula YouTube';
+    if (host === 'drive.google.com' || host === 'docs.google.com') return 'Google Drive';
+    if (host === 'estrategiaconcursos.com.br' || host === 'www.estrategiaconcursos.com.br' || host.endsWith('.estrategiaconcursos.com.br')) return 'Estratégia Concursos';
+    if (rotulo === 'QUEST') return 'Caderno de questões';
+    if (rotulo === 'VIDEO') return 'Videoaula';
+    if (rotulo === 'PDF' || /\.pdf(?:$|[?#])/i.test(String(url || ''))) return 'PDF';
+    if (rotulo === 'FLASH') return 'Flashcards';
+    return 'Material';
+  }
+
+  function smartCollectShareMaterials(unit) {
+    if (typeof CT === 'undefined') return { links: [], total: 0 };
+    var sub = unit && unit.subtopId && CT.getSubtopico ? CT.getSubtopico(unit.subtopId) : null;
+    var top = unit && unit.topicoId && CT.getTopico ? CT.getTopico(unit.topicoId) : null;
+    if (!top && sub && sub.topicoId && CT.getTopico) top = CT.getTopico(sub.topicoId);
+    var materia = unit && unit.materiaId && CT.getMateria ? CT.getMateria(unit.materiaId) : null;
+    var owners = [];
+    if (sub) owners.push(sub);
+    if (top) owners.push(top);
+
+    var rows = [];
+    var seen = new Set();
+    function addFrom(owner) {
+      (Array.isArray(owner && owner.cadernos) ? owner.cadernos : []).forEach(function (cad) {
+        var url = String(cad && (cad.url || cad.link || cad.href) || '').trim();
+        if (!smartShareIsHttpUrl(url)) return;
+        var key = url.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        rows.push({
+          label: String(cad && (cad.nome || cad.titulo || cad.name) || '').trim() || smartShareMaterialType(cad, url),
+          type: smartShareMaterialType(cad, url),
+          url: url
+        });
+      });
+    }
+
+    owners.forEach(addFrom);
+    if (!rows.length && materia) addFrom(materia);
+    return { links: rows.slice(0, 4), total: rows.length };
+  }
+
+  function smartShareStatusLabel(status, unit) {
+    if (status === 'finalized' && unit && unit._extraToday) return 'Estudo extra concluído';
+    if (status === 'finalized') return 'Concluído';
+    if (status === 'studied') return 'Estudo iniciado';
+    return 'Pendente';
+  }
+
+  function smartBuildTodayShareMessage() {
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+    var currentKey = smartDateKey(today);
+    var cached = window.__smartTodayShareState;
+    var state = cached && cached.todayKey === currentKey ? cached : smartBuildTodayDashboardState();
+    if (!state) return '';
+    window.__smartTodayShareState = state;
+    var concurso = (typeof CT !== 'undefined' && CT.getConcurso) ? CT.getConcurso(state.cid) : null;
+    var dateLabel = state.today.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
+    var total = (state.todayItems || []).length;
+    var lines = [
+      'Estudos de hoje - Track Concursos',
+      'Concurso: ' + ((concurso && concurso.nome) || 'Concurso atual'),
+      'Data: ' + dateLabel,
+      'Plano: ' + total + (total === 1 ? ' tópico' : ' tópicos')
+    ];
+
+    if (!total) {
+      lines.push('', 'Nenhum estudo sugerido para hoje.');
+      return lines.join('\n');
+    }
+
+    (state.todayItems || []).forEach(function (unit, index) {
+      var status = smartDashboardUnitStatus(unit, state.units, state.dailyStatusMap, state.allSessions, state.allQuestions, state.todayKey);
+      var materials = smartCollectShareMaterials(unit);
+      lines.push('');
+      lines.push((index + 1) + '. ' + (unit.materiaNome || 'Matéria'));
+      lines.push('   Estudo: ' + smartUnitStudyName(unit));
+      lines.push('   Prioridade: ' + smartPriorityTierLabel(unit.priority).replace(/^Prioridade\s+/i, ''));
+      lines.push('   Status: ' + smartShareStatusLabel(status, unit));
+      if (materials.links.length) {
+        lines.push('   Materiais:');
+        materials.links.forEach(function (item) {
+          var label = item.label === item.type ? item.label : item.type + ' - ' + item.label;
+          lines.push('   - ' + label + ': ' + item.url);
+        });
+        if (materials.total > materials.links.length) {
+          lines.push('   - +' + (materials.total - materials.links.length) + ' material(is) no app');
+        }
+      }
+    });
+
+    lines.push('', 'Bom estudo!');
+    return lines.join('\n');
+  }
+
+  function smartCopyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      try {
+        var area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.cssText = 'position:fixed;left:-9999px;top:-9999px;';
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+        resolve();
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
+
+  function smartShareToast(text, icon) {
+    if (typeof CT !== 'undefined' && CT.toast) CT.toast(text, icon || 'OK');
+    else alert(text);
+  }
+
+  async function smartOpenExternalShareUrl(url) {
+    try {
+      if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.open_external_url === 'function') {
+        var res = await window.pywebview.api.open_external_url(url);
+        if (res && res.ok) return;
+      }
+    } catch (e) {}
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  function smartTodayPdfFileDate(date) {
+    var d = date || new Date();
+    return String(d.getDate()).padStart(2, '0') + '-'
+      + String(d.getMonth() + 1).padStart(2, '0') + '-'
+      + d.getFullYear();
+  }
+
+  function smartPdfContestLine(concurso) {
+    var parts = [];
+    if (concurso && concurso.nome) parts.push(concurso.nome);
+    if (concurso && concurso.cargo) parts.push(concurso.cargo);
+    return parts.join(' - ') || 'Concurso atual';
+  }
+
+  function smartPdfProfileName() {
+    if (typeof CT !== 'undefined' && CT.getBackupNome) {
+      var name = CT.getBackupNome();
+      if (name) return name;
+    }
+    return localStorage.getItem('ct_backup_nome') || 'Perfil do usuário';
+  }
+
+  function smartPdfEntryMatches(unit, entry) {
+    if (!unit || !entry) return false;
+    var unitSubId = unit.subtopId || unit.subtopicoId;
+    var entrySubId = entry.subtopId || entry.subtopicoId;
+    if (unitSubId) {
+      return String(entrySubId || '') === String(unitSubId) ||
+        (String(entry.topicoId || '') === String(unit.topicoId || '') && !entrySubId);
+    }
+    if (unit.topicoId) return String(entry.topicoId || '') === String(unit.topicoId);
+    return String(entry.materiaId || '') === String(unit.materiaId || '');
+  }
+
+  function smartPdfUnitMetrics(unit, state) {
+    var seconds = 0;
+    var resolvidas = 0;
+    var acertos = 0;
+    (state.allSessions || []).forEach(function (sessao) {
+      if (smartGetEntryDateKey(sessao) !== state.todayKey || !smartPdfEntryMatches(unit, sessao)) return;
+      seconds += Number(sessao.duracaoSegundos) || 0;
+    });
+    (state.allQuestions || []).forEach(function (questao) {
+      if (smartGetEntryDateKey(questao) !== state.todayKey || !smartPdfEntryMatches(unit, questao)) return;
+      resolvidas += Number(questao.resolvidas) || 0;
+      acertos += Number(questao.acertos) || 0;
+    });
+    return {
+      seconds: seconds,
+      horas: seconds > 0 ? formatCycleClock(seconds) : '',
+      questoes: resolvidas > 0 ? String(resolvidas) : '',
+      acertos: resolvidas > 0 ? String(acertos) : ''
+    };
+  }
+
+  function smartBuildTodayPdfGroups(state) {
+    var groups = [];
+    var byKey = new Map();
+    (state.todayItems || []).forEach(function (unit) {
+      var key = String(unit.materiaId || unit.materiaNome || 'sem-materia');
+      if (!byKey.has(key)) {
+        var group = { key: key, materia: unit.materiaNome || 'Sem matéria', items: [] };
+        byKey.set(key, group);
+        groups.push(group);
+      }
+      var status = smartDashboardUnitStatus(unit, state.units, state.dailyStatusMap, state.allSessions, state.allQuestions, state.todayKey);
+      var materials = smartCollectShareMaterials(unit);
+      byKey.get(key).items.push({
+        unit: unit,
+        nome: smartUnitStudyName(unit),
+        prioridade: smartPriorityTierLabel(unit.priority).replace(/^Prioridade\s+/i, ''),
+        status: smartShareStatusLabel(status, unit),
+        metrics: smartPdfUnitMetrics(unit, state),
+        materials: materials.links.slice(0, 2)
+      });
+    });
+    return groups;
+  }
+
+  function smartTodayPdfTotals(groups) {
+    return groups.reduce(function (acc, group) {
+      group.items.forEach(function (item) {
+        acc.seconds += item.metrics.seconds || 0;
+        acc.questoes += Number(item.metrics.questoes) || 0;
+        acc.acertos += Number(item.metrics.acertos) || 0;
+        acc.topicos += 1;
+      });
+      return acc;
+    }, { seconds: 0, questoes: 0, acertos: 0, topicos: 0 });
+  }
+
+  function smartSplitTodayPdfPages(groups) {
+    var pages = [];
+    var page = [];
+    var weight = 0;
+    var maxWeight = 23;
+    function pushPage() {
+      if (page.length) pages.push(page);
+      page = [];
+      weight = 0;
+    }
+    groups.forEach(function (group) {
+      var headerWeight = 1.1;
+      if (weight + headerWeight > maxWeight) pushPage();
+      page.push({ type: 'subject', label: group.materia });
+      weight += headerWeight;
+      group.items.forEach(function (item) {
+        var rowWeight = 1.45 + (item.materials && item.materials.length ? 0.45 : 0);
+        if (weight + rowWeight > maxWeight && page.length) {
+          pushPage();
+          page.push({ type: 'subject', label: group.materia + ' (continuação)' });
+          weight += headerWeight;
+        }
+        page.push({ type: 'item', item: item });
+        weight += rowWeight;
+      });
+    });
+    pushPage();
+    return pages.length ? pages : [[{ type: 'empty' }]];
+  }
+
+  function smartTodayPdfRowHtml(row, indexRef) {
+    if (row.type === 'subject') {
+      return '<tr class="smart-pdf-subject"><td colspan="4">' + escapeHtml(row.label) + '</td></tr>';
+    }
+    if (row.type === 'empty') {
+      return '<tr><td colspan="4" class="smart-pdf-empty">Nenhum estudo sugerido para hoje.</td></tr>';
+    }
+    indexRef.value += 1;
+    var item = row.item;
+    var materialHtml = '';
+    if (item.materials && item.materials.length) {
+      materialHtml = '<div class="smart-pdf-links">Materiais: '
+        + item.materials.map(function (material) {
+          return escapeHtml(material.type + ' - ' + material.url);
+        }).join('<br>')
+        + '</div>';
+    }
+    return '<tr>'
+      + '<td class="smart-pdf-topic">'
+      + '<div class="smart-pdf-topic-name">' + indexRef.value + '. ' + escapeHtml(item.nome) + '</div>'
+      + '<div class="smart-pdf-topic-meta">Prioridade ' + escapeHtml(item.prioridade) + ' | ' + escapeHtml(item.status) + '</div>'
+      + materialHtml
+      + '</td>'
+      + '<td class="smart-pdf-control">' + escapeHtml(item.metrics.horas) + '</td>'
+      + '<td class="smart-pdf-control">' + escapeHtml(item.metrics.questoes) + '</td>'
+      + '<td class="smart-pdf-control">' + escapeHtml(item.metrics.acertos) + '</td>'
+      + '</tr>';
+  }
+
+  function smartBuildTodayPdfDom(state, groups) {
+    var concurso = (typeof CT !== 'undefined' && CT.getConcurso) ? CT.getConcurso(state.cid) : null;
+    var contestLine = smartPdfContestLine(concurso);
+    var profileName = smartPdfProfileName();
+    var dateLabel = state.today.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
+    var totals = smartTodayPdfTotals(groups);
+    var pages = smartSplitTodayPdfPages(groups);
+    var root = document.createElement('div');
+    root.className = 'smart-pdf-export-root';
+    root.style.cssText = 'position:fixed;left:-12000px;top:0;width:794px;background:#fff;color:#111;z-index:-1;';
+    var indexRef = { value: 0 };
+    root.innerHTML = '<style>'
+      + '.smart-pdf-page{width:794px;min-height:1123px;background:#fff;color:#111;padding:34px 34px 28px;font-family:Arial,Helvetica,sans-serif;box-sizing:border-box;display:flex;flex-direction:column;}'
+      + '.smart-pdf-head{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:16px;align-items:start;margin-bottom:12px;}'
+      + '.smart-pdf-title{font-size:24px;font-weight:800;line-height:1.1;margin:0 0 5px;color:#111;}'
+      + '.smart-pdf-contest{font-size:13px;font-weight:700;color:#1b2433;margin-bottom:3px;}'
+      + '.smart-pdf-profile{font-size:12px;color:#3d4b60;}'
+      + '.smart-pdf-logo{width:66px;height:66px;object-fit:contain;justify-self:end;}'
+      + '.smart-pdf-rule{height:1px;background:#8d99aa;margin-bottom:18px;}'
+      + '.smart-pdf-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}'
+      + '.smart-pdf-summary-card{border:1px solid #b9c4d4;background:#f5f7fb;padding:7px 9px;min-height:44px;}'
+      + '.smart-pdf-summary-label{font-size:8px;font-weight:800;color:#34445a;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;}'
+      + '.smart-pdf-summary-value{font-size:14px;font-weight:800;color:#111;}'
+      + '.smart-pdf-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px;}'
+      + '.smart-pdf-table th,.smart-pdf-table td{border:1px solid #aeb9ca;padding:5px 7px;vertical-align:middle;}'
+      + '.smart-pdf-table thead th{background:#dbe5f4;color:#000;text-align:center;font-size:9px;text-transform:uppercase;font-weight:900;}'
+      + '.smart-pdf-table .topic-col{text-align:left;width:auto;}'
+      + '.smart-pdf-table .control-col{width:96px;}'
+      + '.smart-pdf-subject td{background:#dbe5f4;text-align:center;font-weight:900;text-transform:uppercase;font-size:13px;color:#000;}'
+      + '.smart-pdf-topic-name{font-size:11px;font-weight:700;line-height:1.25;color:#000;}'
+      + '.smart-pdf-topic-meta{font-size:8px;text-transform:uppercase;letter-spacing:.3px;color:#526174;margin-top:2px;font-weight:700;}'
+      + '.smart-pdf-links{font-size:7.6px;line-height:1.25;color:#2463b6;margin-top:3px;word-break:break-all;}'
+      + '.smart-pdf-control{text-align:center;font-size:11px;font-weight:700;color:#111;background:#fbfcff;}'
+      + '.smart-pdf-empty{text-align:center;padding:28px;color:#526174;}'
+      + '.smart-pdf-footer{margin-top:auto;padding-top:10px;font-size:9px;color:#66758a;display:flex;justify-content:space-between;}'
+      + '</style>'
+      + pages.map(function (rows, pageIndex) {
+        return '<div class="smart-pdf-page">'
+          + '<div class="smart-pdf-head">'
+          + '<div>'
+          + '<h1 class="smart-pdf-title">Estudos de hoje</h1>'
+          + '<div class="smart-pdf-contest">' + escapeHtml(contestLine) + '</div>'
+          + '<div class="smart-pdf-profile">' + escapeHtml(profileName) + '</div>'
+          + '</div>'
+          + '<img class="smart-pdf-logo" src="assets/logo-oficial-track-concursos.png" alt="Track Concursos">'
+          + '</div>'
+          + '<div class="smart-pdf-rule"></div>'
+          + '<div class="smart-pdf-summary">'
+          + '<div class="smart-pdf-summary-card"><div class="smart-pdf-summary-label">Data</div><div class="smart-pdf-summary-value">' + escapeHtml(dateLabel) + '</div></div>'
+          + '<div class="smart-pdf-summary-card"><div class="smart-pdf-summary-label">Tópicos</div><div class="smart-pdf-summary-value">' + totals.topicos + '</div></div>'
+          + '<div class="smart-pdf-summary-card"><div class="smart-pdf-summary-label">Horas registradas</div><div class="smart-pdf-summary-value">' + escapeHtml(totals.seconds ? formatCycleClock(totals.seconds) : '-') + '</div></div>'
+          + '<div class="smart-pdf-summary-card"><div class="smart-pdf-summary-label">Questões / Acertos</div><div class="smart-pdf-summary-value">' + totals.questoes + ' / ' + totals.acertos + '</div></div>'
+          + '</div>'
+          + '<table class="smart-pdf-table">'
+          + '<thead><tr><th class="topic-col">Conteúdo programado</th><th class="control-col">Horas de Estudo</th><th class="control-col">Questões feitas</th><th class="control-col">Acertos</th></tr></thead>'
+          + '<tbody>' + rows.map(function (row) { return smartTodayPdfRowHtml(row, indexRef); }).join('') + '</tbody>'
+          + '</table>'
+          + '<div class="smart-pdf-footer"><span>Track Concursos</span><span>Página ' + (pageIndex + 1) + ' de ' + pages.length + '</span></div>'
+          + '</div>';
+      }).join('');
+    document.body.appendChild(root);
+    return root;
+  }
+
+  function smartLoadScriptOnce(globalName, url) {
+    if (window[globalName]) return Promise.resolve(window[globalName]);
+    var pendingKey = '__loading_' + globalName;
+    if (window[pendingKey]) return window[pendingKey];
+    window[pendingKey] = new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = url;
+      script.async = true;
+      script.onload = function () { resolve(window[globalName]); };
+      script.onerror = function () { reject(new Error('Falha ao carregar ' + globalName)); };
+      document.head.appendChild(script);
+    });
+    return window[pendingKey];
+  }
+
+  function smartEnsureHtml2Canvas() {
+    return smartLoadScriptOnce('html2canvas', 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  }
+
+  function smartWaitForImages(root) {
+    var images = Array.from(root.querySelectorAll('img'));
+    return Promise.all(images.map(function (img) {
+      if (img.complete) return Promise.resolve();
+      return new Promise(function (resolve) {
+        img.onload = resolve;
+        img.onerror = resolve;
+      });
+    }));
+  }
+
+  function smartBase64ToBytes(base64) {
+    var raw = atob(base64);
+    var bytes = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    return bytes;
+  }
+
+  function smartCanvasToJpegBytes(canvas) {
+    var dataUrl = canvas.toDataURL('image/jpeg', 0.94);
+    var base64 = dataUrl.split(',')[1] || '';
+    return {
+      bytes: smartBase64ToBytes(base64),
+      width: canvas.width,
+      height: canvas.height
+    };
+  }
+
+  function smartCreatePdfBlobFromImages(images) {
+    var encoder = new TextEncoder();
+    var parts = [];
+    var offsets = [];
+    var byteLength = 0;
+    function push(part) {
+      var bytes = typeof part === 'string' ? encoder.encode(part) : part;
+      parts.push(bytes);
+      byteLength += bytes.length;
+    }
+    function addObject(id, writeBody) {
+      offsets[id] = byteLength;
+      push(id + ' 0 obj\n');
+      writeBody();
+      push('\nendobj\n');
+    }
+    var pageW = 595.28;
+    var pageH = 841.89;
+    var totalObjects = 2 + images.length * 3;
+    var pageIds = images.map(function (_, index) { return 3 + index * 3; });
+
+    push('%PDF-1.3\n%\n');
+    addObject(1, function () {
+      push('<< /Type /Catalog /Pages 2 0 R >>');
+    });
+    addObject(2, function () {
+      push('<< /Type /Pages /Kids [' + pageIds.map(function (id) { return id + ' 0 R'; }).join(' ') + '] /Count ' + images.length + ' >>');
+    });
+    images.forEach(function (image, index) {
+      var pageId = 3 + index * 3;
+      var contentId = pageId + 1;
+      var imageId = pageId + 2;
+      var imageName = 'Im' + (index + 1);
+      addObject(pageId, function () {
+        push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pageW + ' ' + pageH + '] /Resources << /XObject << /' + imageName + ' ' + imageId + ' 0 R >> >> /Contents ' + contentId + ' 0 R >>');
+      });
+      addObject(contentId, function () {
+        var content = 'q\n' + pageW + ' 0 0 ' + pageH + ' 0 0 cm\n/' + imageName + ' Do\nQ\n';
+        push('<< /Length ' + encoder.encode(content).length + ' >>\nstream\n' + content + 'endstream');
+      });
+      addObject(imageId, function () {
+        push('<< /Type /XObject /Subtype /Image /Width ' + image.width + ' /Height ' + image.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + image.bytes.length + ' >>\nstream\n');
+        push(image.bytes);
+        push('\nendstream');
+      });
+    });
+    var xrefOffset = byteLength;
+    push('xref\n0 ' + (totalObjects + 1) + '\n');
+    push('0000000000 65535 f \n');
+    for (var id = 1; id <= totalObjects; id++) {
+      push(String(offsets[id] || 0).padStart(10, '0') + ' 00000 n \n');
+    }
+    push('trailer\n<< /Size ' + (totalObjects + 1) + ' /Root 1 0 R >>\nstartxref\n' + xrefOffset + '\n%%EOF');
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+
+  function smartDownloadBlob(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+
+  async function smartGenerateTodayPdfBlob() {
+    var state = smartBuildTodayDashboardState();
+    if (!state) {
+      return null;
+    }
+    window.__smartTodayShareState = state;
+    var groups = smartBuildTodayPdfGroups(state);
+    var root = smartBuildTodayPdfDom(state, groups);
+    try {
+      await smartEnsureHtml2Canvas();
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      await smartWaitForImages(root);
+      var pages = Array.from(root.querySelectorAll('.smart-pdf-page'));
+      var images = [];
+      for (var i = 0; i < pages.length; i++) {
+        var canvas = await html2canvas(pages[i], {
+          backgroundColor: '#ffffff',
+          scale: 2,
+          useCORS: true,
+          logging: false
+        });
+        images.push(smartCanvasToJpegBytes(canvas));
+      }
+      var pdf = smartCreatePdfBlobFromImages(images);
+      return {
+        blob: pdf,
+        filename: 'Estudos de hoje ' + smartTodayPdfFileDate(state.today) + '.pdf',
+        state: state
+      };
+    } catch (err) {
+      console.error(err);
+      smartShareToast('Não foi possível gerar o PDF agora.', 'Erro');
+    } finally {
+      root.remove();
+    }
+  }
+
+  async function smartExportTodayPdf() {
+    smartShareToast('Gerando PDF dos estudos de hoje...', 'PDF');
+    var result = await smartGenerateTodayPdfBlob();
+    if (!result) {
+      smartShareToast('Nenhum cronograma inteligente ativo para gerar PDF.', 'Aviso');
+      return;
+    }
+    smartDownloadBlob(result.blob, result.filename);
+    smartShareToast('PDF dos estudos de hoje gerado.', 'PDF');
+  }
+
+  function smartPdfFallbackMessage(channel, filename) {
+    var label = channel === 'telegram' ? 'Telegram' : 'WhatsApp';
+    return 'Segue meu PDF de estudos de hoje gerado no Track Concursos.\n\n'
+      + 'Arquivo: ' + filename + '\n\n'
+      + 'Se o arquivo nao aparecer anexado automaticamente, anexe o PDF baixado pelo app nesta conversa do ' + label + '.';
+  }
+
+  async function smartShareTodayPdfFile(channel) {
+    var label = channel === 'telegram' ? 'Telegram' : 'WhatsApp';
+    try {
+      smartShareToast('Gerando PDF para enviar pelo ' + label + '...', 'PDF');
+      var result = await smartGenerateTodayPdfBlob();
+      if (!result) {
+        smartShareToast('Nenhum cronograma inteligente ativo para gerar PDF.', 'Aviso');
+        return;
+      }
+      var file = null;
+      try {
+        file = new File([result.blob], result.filename, { type: 'application/pdf' });
+      } catch (e) {}
+
+      if (file && navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+        try {
+          await navigator.share({
+            title: 'Estudos de hoje',
+            text: 'PDF dos estudos de hoje - Track Concursos',
+            files: [file]
+          });
+          smartShareToast('PDF pronto para envio pelo app escolhido.', 'PDF');
+          return;
+        } catch (shareErr) {
+          if (shareErr && String(shareErr.name || '').toLowerCase() === 'aborterror') return;
+        }
+      }
+
+      smartDownloadBlob(result.blob, result.filename);
+      var fallbackText = smartPdfFallbackMessage(channel, result.filename);
+      try { await smartCopyText(fallbackText); } catch (copyErr) {}
+      if (channel === 'telegram') {
+        await smartOpenExternalShareUrl('https://t.me/share/url?url=&text=' + encodeURIComponent(fallbackText));
+      } else {
+        await smartOpenExternalShareUrl('https://wa.me/?text=' + encodeURIComponent(fallbackText));
+      }
+      smartShareToast('PDF baixado. Anexe o arquivo no ' + label + ' se ele nao for anexado automaticamente.', 'PDF');
+    } catch (err) {
+      console.error(err);
+      smartShareToast('Nao foi possivel preparar o PDF para envio.', 'Erro');
+    }
+  }
+
+  async function smartShareToday(channel) {
+    var message = smartBuildTodayShareMessage();
+    if (!message) {
+      smartShareToast('Nenhum estudo de hoje encontrado para compartilhar.', 'Aviso');
+      return;
+    }
+    if (channel === 'pdf') {
+      smartExportTodayPdf();
+      return;
+    }
+    if (channel === 'whatsapp_pdf') {
+      smartShareTodayPdfFile('whatsapp');
+      return;
+    }
+    if (channel === 'telegram_pdf') {
+      smartShareTodayPdfFile('telegram');
+      return;
+    }
+    if (channel === 'copy') {
+      try {
+        await smartCopyText(message);
+        smartShareToast('Texto dos estudos de hoje copiado.', 'Copiado');
+      } catch (e) {
+        smartShareToast('Não foi possível copiar o texto automaticamente.', 'Erro');
+      }
+      return;
+    }
+    smartShareToast('Opção de compartilhamento não encontrada.', 'Aviso');
+  }
+
+  function renderSmartDashboard() {
+    ensureSmartScheduleStyles();
+    var grid = document.getElementById('cronoGrid');
+    if (!grid) return;
+    grid.setAttribute('data-dashboard-mode', 'smart');
+    var state = smartBuildTodayDashboardState();
+    if (!state) return;
+    window.__smartTodayShareState = state;
+    var cfg = state.cfg;
+    var units = state.units;
+    var todayKey = state.todayKey;
+    var cid = state.cid;
+    var todayItems = state.todayItems;
+    var allSessions = state.allSessions;
+    var allQuestions = state.allQuestions;
+    var dailyStatusMap = state.dailyStatusMap;
 
     grid.innerHTML = '';
     updateDashboardCardHeader();
 
-    if (!targetDay) {
+    if (!todayItems.length) {
       var emptyShell = document.createElement('div');
       emptyShell.className = 'smart-dash-shell';
       emptyShell.innerHTML = ''
@@ -2926,9 +4106,15 @@
     card.className = 'smart-day-card';
     card.innerHTML = '<div class="smart-day-items"></div>';
     var list = card.querySelector('.smart-day-items');
-    targetDay.items.forEach(function (unit) {
+
+    todayItems.forEach(function (unit) {
+      var status = smartDashboardUnitStatus(unit, units, dailyStatusMap, allSessions, allQuestions, todayKey);
+
       var row = document.createElement('div');
-      row.className = 'smart-day-item ' + smartUnitClass(unit);
+      var rowStatusClass = status === 'finalized'
+        ? (unit && unit._extraToday ? 'extra-finalized ' : 'finalized ')
+        : (status === 'studied' ? 'studied ' : '');
+      row.className = 'smart-day-item ' + rowStatusClass + smartUnitClass(unit);
 
       var contentDiv = document.createElement('div');
       contentDiv.style.cssText = 'min-width:0; cursor:pointer;';
@@ -2938,7 +4124,7 @@
         + '<div class="smart-mat" style="text-decoration:none;">' + escapeHtml(unit.materiaNome || '') + '</div>'
         + '<div class="smart-topic" style="transition: color 0.15s; font-weight: 800;">' + escapeHtml(smartUnitStudyName(unit)) + '</div>'
         + '<div class="smart-meta">' + escapeHtml(smartPriorityTierLabel(unit.priority)) + '</div>'
-        + smartPillsHtml(unit);
+        + smartPillsHtml(unit, status);
 
       contentDiv.addEventListener('mouseover', function () {
         var topicEl = contentDiv.querySelector('.smart-topic');
@@ -2959,14 +4145,21 @@
 
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'smart-start';
-      btn.textContent = 'Iniciar';
-      btn.title = 'Iniciar cronômetro livre para este tópico';
-      btn.addEventListener('click', function (event) {
-        event.preventDefault();
-        event.stopPropagation();
-        openSmartScheduleTimer(unit);
-      });
+      if (status === 'finalized') {
+        btn.className = unit && unit._extraToday ? 'smart-badge-extra-done' : 'smart-badge-done';
+        btn.textContent = unit && unit._extraToday ? 'Extra ✓' : 'Concluído ✓';
+        btn.title = unit && unit._extraToday ? 'Estudo extra concluído!' : 'Tópico concluído!';
+        btn.disabled = true;
+      } else {
+        btn.className = 'smart-start';
+        btn.textContent = status === 'studied' ? 'Continuar' : 'Iniciar';
+        btn.title = status === 'studied' ? 'Continuar estudos deste tópico' : 'Iniciar cronômetro livre para este tópico';
+        btn.addEventListener('click', function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          openSmartScheduleTimer(unit);
+        });
+      }
       row.appendChild(btn);
       list.appendChild(row);
     });
@@ -3248,6 +4441,179 @@ cyclePaletteLabel.textContent = 'Matérias disponíveis - arraste para ordenar o
     cycleList.className = 'crono-cycle-list';
     back.body.appendChild(cycleList);
 
+    var cycleDragState = null;
+
+    function startCycleDrag(type, id, sourceEl) {
+      cycleDragState = { type: type, id: id, sourceEl: sourceEl || null, finalized: false };
+      if (sourceEl) sourceEl.classList.add('dragging');
+    }
+
+    function ensureCyclePlaceholder() {
+      var ph = document.getElementById('cronoCyclePlaceholder');
+      if (!ph) {
+        ph = document.createElement('div');
+        ph.id = 'cronoCyclePlaceholder';
+        ph.className = 'crono-cycle-placeholder';
+        ph.textContent = 'Solte aqui';
+      }
+      return ph;
+    }
+
+    function clearCycleDragVisuals() {
+      var ph = document.getElementById('cronoCyclePlaceholder');
+      if (ph) ph.remove();
+      if (cycleDragState && cycleDragState.sourceEl) {
+        cycleDragState.sourceEl.classList.remove('dragging');
+        cycleDragState.sourceEl.style.opacity = '';
+      }
+      cycleList.querySelectorAll('.crono-cycle-card.dragging,.crono-cycle-card.drag-over').forEach(function (el) {
+        el.classList.remove('dragging', 'drag-over');
+        el.style.opacity = '';
+      });
+      var end = cycleList.querySelector('.crono-cycle-drop-end');
+      if (end) end.classList.remove('drag-over');
+    }
+
+    function updateCycleVisibleSlots() {
+      Array.from(cycleList.querySelectorAll('.crono-cycle-card[data-cycle-entry-id]')).forEach(function (card, index) {
+        var slot = card.querySelector('.crono-cycle-slot');
+        if (slot) slot.textContent = String(index + 1).padStart(2, '0');
+      });
+    }
+
+    function persistCycleDomOrder(silent) {
+      var order = Array.from(cycleList.querySelectorAll('.crono-cycle-card[data-cycle-entry-id]'))
+        .map(function (card) { return card.getAttribute('data-cycle-entry-id'); })
+        .filter(Boolean);
+      if (!order.length) return;
+      var raw = loadCycleRaw();
+      raw.entries = Array.isArray(raw.entries) ? raw.entries.slice() : [];
+      var byId = {};
+      raw.entries.forEach(function (entry) { if (entry && entry.id) byId[entry.id] = entry; });
+      var nextEntries = [];
+      order.forEach(function (id) {
+        if (byId[id]) {
+          nextEntries.push(byId[id]);
+          delete byId[id];
+        }
+      });
+      raw.entries.forEach(function (entry) {
+        if (entry && entry.id && byId[entry.id]) nextEntries.push(entry);
+      });
+      raw.entries = nextEntries;
+      if (silent) saveCycleRawSilent(raw);
+      else saveCycleRaw(raw);
+    }
+
+    function cycleInsertBeforeForCard(card, clientY) {
+      if (!card) return null;
+      var rect = card.getBoundingClientRect();
+      return clientY > rect.top + rect.height / 2 ? card.nextSibling : card;
+    }
+
+    function moveCycleDraggedEntry(card, clientY) {
+      if (!cycleDragState || cycleDragState.type !== 'entry' || !cycleDragState.sourceEl || !card) return;
+      var dragging = cycleDragState.sourceEl;
+      if (dragging === card) return;
+      var ref = cycleInsertBeforeForCard(card, clientY);
+      if (ref === dragging || ref === dragging.nextSibling) return;
+      cycleList.insertBefore(dragging, ref);
+      updateCycleVisibleSlots();
+      persistCycleDomOrder(true);
+    }
+
+    function moveCyclePlaceholder(card, clientY) {
+      if (!cycleDragState || cycleDragState.type !== 'base' || !card) return;
+      var placeholder = ensureCyclePlaceholder();
+      var ref = cycleInsertBeforeForCard(card, clientY);
+      if (ref === placeholder) return;
+      cycleList.insertBefore(placeholder, ref);
+    }
+
+    function moveCycleDragToEnd() {
+      if (!cycleDragState) return;
+      var endDrop = cycleList.querySelector('.crono-cycle-drop-end');
+      if (cycleDragState.type === 'entry' && cycleDragState.sourceEl) {
+        cycleList.insertBefore(cycleDragState.sourceEl, endDrop || null);
+        updateCycleVisibleSlots();
+        persistCycleDomOrder(true);
+      } else if (cycleDragState.type === 'base') {
+        cycleList.insertBefore(ensureCyclePlaceholder(), endDrop || null);
+      }
+    }
+
+    function cyclePlaceholderIndex(fallback) {
+      var placeholder = document.getElementById('cronoCyclePlaceholder');
+      if (!placeholder || !placeholder.parentElement) return fallback;
+      var index = 0;
+      var children = Array.from(cycleList.children);
+      for (var i = 0; i < children.length; i++) {
+        if (children[i] === placeholder) return index;
+        if (children[i].classList && children[i].classList.contains('crono-cycle-card')) index++;
+      }
+      return fallback;
+    }
+
+    function finishCycleEntryDrag() {
+      if (!cycleDragState || cycleDragState.type !== 'entry' || cycleDragState.finalized) return;
+      cycleDragState.finalized = true;
+      persistCycleDomOrder(false);
+      clearCycleDragVisuals();
+      cycleDragState = null;
+    }
+
+    function finishCycleBaseDrop(fallbackIndex) {
+      if (!cycleDragState || cycleDragState.type !== 'base' || cycleDragState.finalized) return;
+      cycleDragState.finalized = true;
+      var draggedId = cycleDragState.id;
+      var index = cyclePlaceholderIndex(fallbackIndex);
+      clearCycleDragVisuals();
+      cycleDragState = null;
+      if (!draggedId) return;
+      placeCycleItem(draggedId, index);
+      renderCycleList();
+    }
+
+    function cancelCycleDrag() {
+      clearCycleDragVisuals();
+      cycleDragState = null;
+    }
+
+    cycleList.addEventListener('dragover', function (e) {
+      if (!cycleDragState) return;
+      if (e.target.closest && (e.target.closest('.crono-cycle-card') || e.target.closest('.crono-cycle-drop-end'))) return;
+      e.preventDefault();
+      var cards = Array.from(cycleList.querySelectorAll('.crono-cycle-card[data-cycle-entry-id]'))
+        .filter(function (card) { return !cycleDragState.sourceEl || card !== cycleDragState.sourceEl; });
+      var ref = cards.find(function (card) {
+        var rect = card.getBoundingClientRect();
+        return e.clientY < rect.top + rect.height / 2;
+      }) || null;
+      if (!ref) {
+        moveCycleDragToEnd();
+        return;
+      }
+      if (cycleDragState.type === 'entry' && cycleDragState.sourceEl) {
+        if (ref !== cycleDragState.sourceEl && ref !== cycleDragState.sourceEl.nextSibling) {
+          cycleList.insertBefore(cycleDragState.sourceEl, ref);
+          updateCycleVisibleSlots();
+          persistCycleDomOrder(true);
+        }
+      } else if (cycleDragState.type === 'base') {
+        cycleList.insertBefore(ensureCyclePlaceholder(), ref);
+      }
+    });
+
+    cycleList.addEventListener('drop', function (e) {
+      if (!cycleDragState) return;
+      e.preventDefault();
+      if (cycleDragState.type === 'entry') {
+        finishCycleEntryDrag();
+      } else if (cycleDragState.type === 'base') {
+        finishCycleBaseDrop(cycleList.querySelectorAll('.crono-cycle-card[data-cycle-entry-id]').length);
+      }
+    });
+
     function renderMatsChips() {
       var mats = window._getCronoMats();
       chipsArea.innerHTML = '';
@@ -3310,7 +4676,9 @@ hint.textContent = 'Crie matérias acima e arraste para os dias.';
         e.preventDefault();
         var draggedId = e.dataTransfer.getData('text/cycle-entry');
         if (!draggedId) return;
+        if (cycleDragState) cycleDragState.finalized = true;
         removeCycleItem(draggedId);
+        cancelCycleDrag();
         renderCycleList();
       };
       if (!mats.length) {
@@ -3350,9 +4718,13 @@ emptyPalette.textContent = 'Crie matérias no cronograma para organizar o ciclo.
         chip.addEventListener('dragstart', function (e) {
           e.dataTransfer.setData('text/cycle-base', baseIdFromName(m.nome));
           e.dataTransfer.effectAllowed = 'copy';
+          startCycleDrag('base', baseIdFromName(m.nome), chip);
           chip.style.opacity = '0.45';
         });
-        chip.addEventListener('dragend', function () { chip.style.opacity = '1'; });
+        chip.addEventListener('dragend', function () {
+          chip.style.opacity = '1';
+          if (cycleDragState && cycleDragState.type === 'base') cancelCycleDrag();
+        });
 // ... [existing label/del code removed to simplify chunk replacement as it was duplicated logic]
         var label = document.createElement('span');
         label.className = 'crono-chip-full';
@@ -3393,7 +4765,9 @@ empty.textContent = 'Arraste matérias aqui para montar a ordem do ciclo';
           var draggedBaseId = e.dataTransfer.getData('text/cycle-base');
           var draggedId = draggedEntryId || draggedBaseId;
           if (!draggedId) return;
+          if (cycleDragState) cycleDragState.finalized = true;
           placeCycleItem(draggedId, 0);
+          cancelCycleDrag();
           renderCycleList();
         });
         cycleList.appendChild(empty);
@@ -3410,23 +4784,35 @@ empty.textContent = 'Arraste matérias aqui para montar a ordem do ciclo';
           + (item.status === 'done' ? ' done' : '')
           + (item.status === 'skipped' ? ' skipped' : '');
         card.draggable = true;
+        card.setAttribute('data-cycle-entry-id', item.id);
         card.addEventListener('dragstart', function (e) {
           e.dataTransfer.setData('text/cycle-entry', item.id);
           e.dataTransfer.effectAllowed = 'move';
+          startCycleDrag('entry', item.id, card);
           card.style.opacity = '0.45';
         });
         card.addEventListener('dragend', function () {
           card.style.opacity = '1';
-          card.classList.remove('drag-over');
+          if (cycleDragState && cycleDragState.type === 'entry') finishCycleEntryDrag();
         });
         card.addEventListener('dragover', function (e) {
           e.preventDefault();
           card.classList.add('drag-over');
+          if (cycleDragState && cycleDragState.type === 'entry') moveCycleDraggedEntry(card, e.clientY);
+          else if (cycleDragState && cycleDragState.type === 'base') moveCyclePlaceholder(card, e.clientY);
         });
         card.addEventListener('dragleave', function () { card.classList.remove('drag-over'); });
         card.addEventListener('drop', function (e) {
           e.preventDefault();
           card.classList.remove('drag-over');
+          if (cycleDragState && cycleDragState.type === 'entry') {
+            finishCycleEntryDrag();
+            return;
+          }
+          if (cycleDragState && cycleDragState.type === 'base') {
+            finishCycleBaseDrop(idx);
+            return;
+          }
           var draggedEntryId = e.dataTransfer.getData('text/cycle-entry');
           var draggedBaseId = e.dataTransfer.getData('text/cycle-base');
           var draggedId = draggedEntryId || draggedBaseId;
@@ -3521,11 +4907,20 @@ empty.textContent = 'Arraste matérias aqui para montar a ordem do ciclo';
       endDrop.addEventListener('dragover', function (e) {
         e.preventDefault();
         endDrop.classList.add('drag-over');
+        moveCycleDragToEnd();
       });
       endDrop.addEventListener('dragleave', function () { endDrop.classList.remove('drag-over'); });
       endDrop.addEventListener('drop', function (e) {
         e.preventDefault();
         endDrop.classList.remove('drag-over');
+        if (cycleDragState && cycleDragState.type === 'entry') {
+          finishCycleEntryDrag();
+          return;
+        }
+        if (cycleDragState && cycleDragState.type === 'base') {
+          finishCycleBaseDrop(data.items.length);
+          return;
+        }
         var draggedEntryId = e.dataTransfer.getData('text/cycle-entry');
         var draggedBaseId = e.dataTransfer.getData('text/cycle-base');
         var draggedId = draggedEntryId || draggedBaseId;
@@ -3653,6 +5048,9 @@ empty.textContent = 'Arraste matérias aqui para montar a ordem do ciclo';
     var cid = getCid();
     if (!cid) return {};
     var cfg = smartReadJson('ct_cronograma_inteligente_' + cid, {});
+    if (cfg && (!cfg.materiasSelecionadas || typeof cfg.materiasSelecionadas !== 'object')) {
+      cfg.materiasSelecionadas = {};
+    }
     if (cfg && cfg.tipo === 'ciclo' && (!cfg.cicloModo || cfg.cicloModo === 'agendado')) {
       cfg.cicloModo = 'sugerido';
     }
@@ -3660,7 +5058,8 @@ empty.textContent = 'Arraste matérias aqui para montar a ordem do ciclo';
   }
 
   function calculateCycleSubjectPriorities(cid) {
-    var materias = window.CT.getMaterias(cid) || [];
+    var cfg = getCronogramaConfig();
+    var materias = smartFilterSelectedMaterias(cfg, window.CT.getMaterias(cid) || []);
     var allQuestions = window.CT.getQuestoes ? window.CT.getQuestoes({ concursoId: cid }) : [];
     
     var painel = smartPainelMeta(cid, materias);
@@ -3685,7 +5084,6 @@ empty.textContent = 'Arraste matérias aqui para montar a ordem do ciclo';
     }
 
     function getMateriaAffinity(materiaId) {
-      var cfg = smartReadJson('ct_cronograma_inteligente_' + cid, {});
       var n = Number(cfg && cfg.materiaAfinidade && cfg.materiaAfinidade[materiaId]);
       return Number.isFinite(n) ? Math.min(5, Math.max(1, n)) : 3;
     }
@@ -3897,9 +5295,14 @@ empty.textContent = 'Arraste matérias aqui para montar a ordem do ciclo';
   }
   
   function buildLivreCycleData(cid) {
+    var cfg = getCronogramaConfig();
     var mats = window._getCronoMats().filter(function (mat) {
       return mat && mat.nome && !isSpecialNeutralName(mat.nome);
     });
+    var selectedMats = mats.filter(function (mat) {
+      return smartIsMateriaSelected(cfg, mat.materiaId || mat.id || resolveMateriaId(mat.nome));
+    });
+    if (selectedMats.length) mats = selectedMats;
     if (!mats.length) return null;
     
     var entries = mats.map(function (mat) {
