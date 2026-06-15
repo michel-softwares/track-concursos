@@ -41,6 +41,8 @@
 - Estudos de Hoje: tópicos extras concluídos não substituem mais tópicos originalmente sugeridos para o dia.
 - Estudos de Hoje: o número de tópicos sugeridos passa a respeitar a configuração de tempo disponível, minutos por tópico e limite manual de tópicos por dia.
 - Cronograma inteligente agendado: melhorada a diversidade diária por matéria, reduzindo casos em que várias sugestões da mesma matéria ocupavam o mesmo dia apesar de existirem outras matérias elegíveis.
+- Cronograma Inteligente: o botão de avançar/continuar do assistente de criação agora mantém toda a área clicável em telas pequenas.
+- Cronograma Inteligente: a seção **Matérias por prioridade** não limita mais a listagem às 8 primeiras matérias; todas as matérias do plano aparecem no grid.
 - Alertas de Foco: alertas personalizados definidos pelo usuário agora também aparecem na aba **Revisões**, não apenas os alertas críticos padrão do sistema.
 - Alertas de Foco: o campo de meta aceita corretamente valores de 65 a 99, sem pular para outro número durante a digitação.
 
