@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.0.6] - 2026-06-11
+## [1.0.6] 
 
 ### Adicionado
 - Cronograma Inteligente: criação de cronograma/ciclo agora permite escolher quais matérias entram no plano automático. Por padrão todas vêm selecionadas; matérias desmarcadas não entram nas sugestões, prioridades, calendário, ciclo sugerido nem na estimativa, que passa a ser exibida como conclusão das matérias selecionadas quando o plano for parcial.
@@ -17,15 +17,12 @@
 - Aba Matéria: **Prompt Gemini Google Drive** foi renomeado para **Prompt Google Drive**. O conteúdo copiado agora fica limpo, começando apenas por `JSON DA MATERIA:` seguido da estrutura JSON da matéria.
 - Aba Matéria: o botão **Exportar Template .JSON** foi removido do topo, mantendo o fluxo de IA concentrado em **Prompt Google Drive** e **Importar Links**.
 - Dashboard: em **+ Adicionar Matéria > Clonar Matéria**, os cards dos concursos agora exibem também o nome do cargo, facilitando diferenciar concursos com nomes parecidos.
-- Ciclo de Estudos: o modal **Editar ciclo** agora reorganiza os cards em tempo real durante o arraste, abrindo espaço visual para a matéria segurada antes de soltar.
 - Sidebar: ícones principais do menu foram substituídos por Remix Icons profissionais, alternando automaticamente entre versão preenchida no modo escuro e contornada no modo claro.
 - Dashboard e Métricas: os cards principais de estatísticas agora usam ícones profissionais para horas estudadas, questões resolvidas, taxa de acertos, último simulado e tópicos concluídos.
 - Simulados: cards e painéis passaram a usar ícones profissionais para melhor nota, último simulado, média geral, nota de corte, evolução da nota e raio-x por matéria.
 - Cronograma Inteligente: as telas de ritmo e estimativa passaram a mostrar um aviso de planejamento reforçando que as metas são apenas estimativas e que tópicos não finalizados serão empurrados automaticamente para os próximos dias de estudo.
 
 ### Corrigido
-- Build Windows: a distribuição padrão foi migrada de PyInstaller para cx_Freeze para evitar falso positivo do Panda Dome (`Trj/GdSda.A`) que colocava o `TrackConcursos.exe` em quarentena. O release agora mantém PyInstaller apenas como fallback manual.
-- Release Windows: adicionado smoke test obrigatório do executável antes de gerar o instalador; se o `.exe` não abrir, sumir ou for bloqueado durante o teste, a release é abortada.
 - Aba Matéria/Revisões: badges de revisão agendada agora são clicáveis e levam para a aba **Revisões** com a revisão correspondente em destaque.
 - Aba Matéria: o botão de sessão foi movido para junto do título **Questões** e renomeado para **Registrar questões e horas de estudo**.
 - Aba Matéria: ao abrir um subtópico, a caixa de questões do tópico mãe fica temporariamente ocultada para reduzir poluição visual.
@@ -35,11 +32,10 @@
 - Biblioteca de Editais Premium: detecção de materiais linkados ficou restrita aos links reais vinculados em `cadernos` ou a metadados explícitos, incluindo a linha `Materiais linkados:` no `.txt`, evitando falsos positivos por menções soltas em textos, prompts ou arquivos.
 - Biblioteca de Editais Premium: cards com destaque de materiais linkados passaram a manter a mesma altura visual dos demais cards da grade.
 - Biblioteca de Editais Premium: ao abrir a tela, o filtro de nível volta para **Todos** em vez de prender a listagem em **Não informado**.
-- Biblioteca de Editais Premium: melhorada a detecção de escolaridade/nível a partir dos `.txt`, reconhecendo descrições como `Ensino Médio completo`.
 - Cronograma Inteligente: no calendário, tópicos pendentes no dia atual agora exibem aviso informativo em vez de vermelho, com a mensagem "Se o tópico não for finalizado hoje, será empurrado para o próximo dia de estudo.".
 - Cronograma inteligente agendado: corrigido o bug onde matérias finalizadas ou estudadas no dia de hoje sumiam da grade do dia em vez de exibir o status correto.
 - Calendário inteligente: ajustada a exibição e modal de detalhes para tratar o dia atual corretamente e sem oscilações visuais dinâmicas.
-- Cronograma inteligente agendado: concluídos que foram sugeridos no dia deixam de aparecer como **Estudo Extra Concluído** no calendário. O rótulo de estudo extra agora fica reservado apenas para tópicos que não estavam agendados naquele dia e mesmo assim foram concluídos.
+- Cronograma inteligente agendado: tópicos concluídos que foram sugeridos no dia deixam de aparecer como **Estudo Extra Concluído** no calendário. O rótulo de estudo extra agora fica reservado apenas para tópicos que não estavam agendados naquele dia e mesmo assim foram concluídos.
 - Estudos de Hoje: o planejamento diário agora usa snapshot estável do dia, evitando que um tópico concluído desapareça e seja substituído automaticamente por outro que deveria entrar apenas no dia seguinte.
 - Estudos de Hoje: tópicos extras concluídos hoje aparecem com destaque dourado, igual ao calendário, em vez de verde de tópico originalmente agendado.
 - Estudos de Hoje: tópicos extras concluídos não substituem mais tópicos originalmente sugeridos para o dia.
@@ -48,7 +44,11 @@
 - Alertas de Foco: alertas personalizados definidos pelo usuário agora também aparecem na aba **Revisões**, não apenas os alertas críticos padrão do sistema.
 - Alertas de Foco: o campo de meta aceita corretamente valores de 65 a 99, sem pular para outro número durante a digitação.
 
-### Planejado
+### Planejado 🔮
 - Compartilhamento dos **Estudos de Hoje** com PDF e envio por WhatsApp/Telegram será retomado em uma versão futura, quando estiver pronto para lançamento.
 - Raio-X da banca e cargo, extraído do Qconcursos ou Tec Concursos.
 - Versão Web voltada principalmente para mobile.
+- Sincronização de flashcards com o Anki
+- Cadernos de Anotações por tópico/subtópico permitindo o usuário registrar anotações, mapas mentais e infográficos sobre o assunto
+
+Envie sugestões e reportes de bugs 🐛 Bons estudos!
